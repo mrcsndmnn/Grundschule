@@ -1,0 +1,820 @@
+{
+ "figuren": {
+  "ordner": "kern/figuren",
+  "seiten": [
+   {
+    "raster": "4x1",
+    "art": "objekt",
+    "dateien": [
+     "mia",
+     "ben",
+     "emre",
+     "lina"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "mia-zeigt",
+     "mia-denkt",
+     "mia-meldet",
+     "mia-freut",
+     "ben-zeigt",
+     "ben-denkt",
+     "ben-meldet",
+     "ben-freut"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "emre-zeigt",
+     "emre-denkt",
+     "emre-meldet",
+     "emre-freut",
+     "lina-zeigt",
+     "lina-denkt",
+     "lina-meldet",
+     "lina-freut"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "mia-erklaert",
+     "ben-erklaert",
+     "emre-erklaert",
+     "lina-erklaert",
+     "mia-unsicher",
+     "ben-unsicher",
+     "emre-unsicher",
+     "lina-unsicher"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "gefuehl-froh",
+     "gefuehl-traurig",
+     "gefuehl-wuetend",
+     "gefuehl-aengstlich",
+     "gefuehl-ueberrascht",
+     "gefuehl-muede",
+     "gefuehl-stolz",
+     "gefuehl-aufgeregt"
+    ]
+   }
+  ]
+ },
+ "symbole": {
+  "ordner": "kern/symbole",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "auftrag-lesen",
+     "auftrag-schreiben",
+     "auftrag-rechnen",
+     "auftrag-legen",
+     "auftrag-zeichnen",
+     "auftrag-sprechen",
+     "auftrag-zuhoeren",
+     "auftrag-nachdenken"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "sozial-allein",
+     "sozial-partner",
+     "sozial-gruppe",
+     "sozial-sitzkreis",
+     "regel-leise",
+     "regel-fluestern",
+     "regel-melden",
+     "regel-aufraeumen"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "strategie-schwingen",
+     "strategie-verlaengern",
+     "strategie-ableiten",
+     "strategie-zerlegen",
+     "strategie-merken",
+     "strategie-nachschlagen",
+     "strategie-mitsprechen",
+     "strategie-detektiv"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "fach-deutsch",
+     "fach-mathe",
+     "fach-sachunterricht",
+     "fach-englisch",
+     "fach-sport",
+     "fach-musik",
+     "fach-kunst",
+     "fach-religion"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "tag-fruehstueck",
+     "tag-pause",
+     "tag-mittagessen",
+     "tag-morgenkreis",
+     "tag-klassenrat",
+     "tag-buecherei",
+     "tag-ausflug",
+     "tag-schulschluss"
+    ]
+   }
+  ]
+ },
+ "mathe-zaehlen": {
+  "ordner": "inhalte/bilder/mathe",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "apfel",
+     "birne",
+     "banane",
+     "erdbeere",
+     "kirsche",
+     "muffin",
+     "keks",
+     "ei"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "ball",
+     "murmel",
+     "stift",
+     "buch",
+     "spielauto",
+     "teddy",
+     "kreisel",
+     "baustein"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "blume",
+     "marienkaefer",
+     "fisch",
+     "vogel",
+     "schmetterling",
+     "schnecke",
+     "muschel",
+     "kastanie"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "teller",
+     "korb",
+     "schale",
+     "tuete",
+     "vase",
+     "kiste",
+     "aquarium",
+     "keksdose"
+    ]
+   },
+   {
+    "raster": "2x2",
+    "art": "szene",
+    "dateien": [
+     "szene-baeckerei",
+     "szene-markt",
+     "szene-zoo",
+     "szene-schulfest"
+    ]
+   },
+   {
+    "raster": "2x2",
+    "art": "szene",
+    "dateien": [
+     "szene-bus",
+     "szene-spielplatz",
+     "szene-supermarkt",
+     "szene-schwimmbad"
+    ]
+   }
+  ]
+ },
+ "mathe-raum": {
+  "ordner": "inhalte/bilder/mathe",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "koerper-spielwuerfel",
+     "koerper-geschenk",
+     "koerper-schuhkarton",
+     "koerper-ziegel",
+     "koerper-orange",
+     "koerper-dose",
+     "koerper-eistuete",
+     "koerper-zelt"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "koerper-kerze",
+     "koerper-pylone",
+     "koerper-murmel",
+     "koerper-tetrapack",
+     "koerper-pyramide",
+     "koerper-rolle",
+     "koerper-partyhut",
+     "koerper-bauklotz"
+    ]
+   },
+   {
+    "raster": "1x1",
+    "art": "szene",
+    "dateien": [
+     "szene-kinderzimmer"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "lage-katze",
+     "lage-hund",
+     "lage-maus",
+     "lage-schuh",
+     "lage-muetze",
+     "lage-hase",
+     "lage-rucksack",
+     "lage-lampe"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "weg-roboter-oben",
+     "weg-roboter-vorne",
+     "weg-kaefer-oben",
+     "weg-flagge",
+     "weg-schatztruhe",
+     "weg-baum-oben",
+     "weg-stein-oben",
+     "weg-haus-oben"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "sym-schmetterling",
+     "sym-schmetterling-2",
+     "sym-kaefer",
+     "sym-ahornblatt",
+     "sym-lindenblatt",
+     "sym-libelle",
+     "sym-schneeflocke",
+     "sym-tannenbaum"
+    ]
+   }
+  ]
+ },
+ "mathe-groessen": {
+  "ordner": "inhalte/bilder/mathe",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "stuetz-finger",
+     "stuetz-tuer",
+     "stuetz-schokolade",
+     "stuetz-butter",
+     "stuetz-mehl",
+     "stuetz-wasserflasche",
+     "stuetz-bueroklammer",
+     "stuetz-auto"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "gewicht-elefant",
+     "gewicht-ananas",
+     "gewicht-kuerbis",
+     "gewicht-feder",
+     "raum-teeloeffel",
+     "raum-tasse",
+     "raum-eimer",
+     "raum-badewanne"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "mess-bleistift",
+     "mess-radiergummi",
+     "mess-spitzer",
+     "mess-schluessel",
+     "mess-schere",
+     "mess-buntstift",
+     "mess-loeffel",
+     "mess-klammer"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "daten-nachricht",
+     "daten-foto",
+     "daten-lied",
+     "daten-video",
+     "daten-hoerbuch",
+     "daten-spiel",
+     "daten-email",
+     "daten-ebook"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "eis-erdbeere",
+     "eis-schoko",
+     "eis-vanille",
+     "eis-pistazie",
+     "eis-waffel",
+     "kleid-tshirt-rot",
+     "kleid-tshirt-blau",
+     "kleid-tshirt-gelb"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "kleid-hose-jeans",
+     "kleid-hose-gruen",
+     "tier-hamster",
+     "tier-kaninchen",
+     "tier-meerschweinchen",
+     "tier-wellensittich",
+     "tier-goldfisch",
+     "tier-schildkroete"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "weg-fuss",
+     "weg-fahrrad",
+     "weg-roller",
+     "wetter-sonne",
+     "wetter-wolke",
+     "wetter-regen",
+     "wetter-schnee",
+     "wetter-gewitter"
+    ]
+   }
+  ]
+ },
+ "deutsch-anlaute": {
+  "ordner": "inhalte/bilder/deutsch/anlaute",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "ameise",
+     "aehre",
+     "auto",
+     "baer",
+     "dose",
+     "esel",
+     "eis",
+     "eule"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "fisch",
+     "gabel",
+     "hut",
+     "igel",
+     "jojo",
+     "kerze",
+     "leiter",
+     "maus"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "nase",
+     "ofen",
+     "oel",
+     "pinsel",
+     "qualle",
+     "rakete",
+     "sonne",
+     "schaf"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "spinne",
+     "stern",
+     "tomate",
+     "uhu",
+     "tuete",
+     "vogel",
+     "wal",
+     "zebra"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "hexe",
+     "pony",
+     "ring",
+     "pferd",
+     "clown",
+     "buch",
+     "biene",
+     "ei"
+    ]
+   }
+  ]
+ },
+ "deutsch-woerter-1": {
+  "ordner": "inhalte/bilder/deutsch/woerter",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "schokolade",
+     "krokodil",
+     "papagei",
+     "giraffe",
+     "lokomotive",
+     "melone",
+     "salat",
+     "limonade"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "hund",
+     "berg",
+     "korb",
+     "zwerg",
+     "rad",
+     "zug",
+     "kleid",
+     "brot"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "baum",
+     "baeume",
+     "haus",
+     "haeuser",
+     "hand",
+     "haende",
+     "apfel",
+     "aepfel"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "tuer",
+     "haustuer",
+     "schnee",
+     "mann",
+     "schneemann",
+     "fuss",
+     "fussball",
+     "handschuh"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "regen",
+     "schirm",
+     "regenschirm",
+     "sonnenblume",
+     "apfelbaum",
+     "tisch",
+     "tischlampe",
+     "hausschuh"
+    ]
+   }
+  ]
+ },
+ "deutsch-woerter-2": {
+  "ordner": "inhalte/bilder/deutsch/woerter",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "verb-laufen",
+     "verb-springen",
+     "verb-lesen",
+     "verb-schreiben",
+     "verb-malen",
+     "verb-singen",
+     "verb-schlafen",
+     "verb-essen"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "verb-trinken",
+     "verb-lachen",
+     "verb-weinen",
+     "verb-schwimmen",
+     "verb-werfen",
+     "verb-tanzen",
+     "verb-klettern",
+     "verb-rufen"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "adj-gross",
+     "adj-klein",
+     "adj-heiss",
+     "adj-kalt",
+     "adj-nass",
+     "adj-trocken",
+     "adj-voll",
+     "adj-leer"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "adj-alt",
+     "adj-neu",
+     "adj-dick",
+     "adj-duenn",
+     "adj-schnell",
+     "adj-langsam",
+     "adj-lang",
+     "adj-kurz"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "bett",
+     "kamm",
+     "puppe",
+     "tasse",
+     "hose",
+     "rose",
+     "hase",
+     "jacke"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "glocke",
+     "blitz",
+     "pfuetze",
+     "decke",
+     "brille",
+     "katze",
+     "muetze",
+     "socke"
+    ]
+   }
+  ]
+ },
+ "su-sinne-tiere": {
+  "ordner": "inhalte/bilder/su",
+  "seiten": [
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "sinn-auge",
+     "sinn-ohr",
+     "sinn-nase",
+     "sinn-mund",
+     "sinn-zunge",
+     "sinn-hand",
+     "sinn-gehirn",
+     "sinn-haut"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "reiz-zitrone",
+     "reiz-honig",
+     "reiz-chips",
+     "reiz-rose",
+     "reiz-kaese",
+     "reiz-trommel",
+     "reiz-feder",
+     "reiz-kaktus"
+    ]
+   },
+   {
+    "raster": "2x2",
+    "art": "szene",
+    "dateien": [
+     "raum-wald",
+     "raum-wiese",
+     "raum-teich",
+     "raum-garten"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "tier-reh",
+     "tier-fuchs",
+     "tier-eichhoernchen",
+     "tier-specht",
+     "tier-wildschwein",
+     "tier-dachs",
+     "tier-hirsch",
+     "tier-igel"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "tier-biene",
+     "tier-regenwurm",
+     "tier-maulwurf",
+     "tier-feldhase",
+     "tier-grashuepfer",
+     "tier-frosch",
+     "tier-ente",
+     "tier-libelle"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "tier-amsel",
+     "tier-taube",
+     "futter-nuesse",
+     "futter-beeren",
+     "futter-gras",
+     "futter-laub",
+     "futter-kaefer",
+     "futter-samen"
+    ]
+   }
+  ]
+ },
+ "su-wald-strom": {
+  "ordner": "inhalte/bilder/su",
+  "seiten": [
+   {
+    "raster": "1x1",
+    "art": "szene",
+    "dateien": [
+     "wald-stockwerke"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "blatt-eiche",
+     "frucht-eichel",
+     "blatt-buche",
+     "frucht-buchecker",
+     "blatt-ahorn",
+     "frucht-ahorn",
+     "blatt-kastanie",
+     "frucht-kastanie"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "zweig-fichte",
+     "zapfen-fichte",
+     "zweig-kiefer",
+     "zapfen-kiefer",
+     "baum-eiche",
+     "baum-buche",
+     "baum-fichte",
+     "baum-ahorn"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "strom-flachbatterie",
+     "strom-rundbatterie",
+     "strom-gluehlampe",
+     "strom-fassung",
+     "strom-schalter-offen",
+     "strom-schalter-zu",
+     "strom-kabel",
+     "strom-summer"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "leiter-nagel",
+     "leiter-alufolie",
+     "leiter-muenze",
+     "nicht-holzstab",
+     "nicht-plastikloeffel",
+     "nicht-wolle",
+     "nicht-gummiband",
+     "nicht-korken"
+    ]
+   },
+   {
+    "raster": "4x2",
+    "art": "objekt",
+    "dateien": [
+     "geraet-toaster",
+     "geraet-wasserkocher",
+     "geraet-ladekabel",
+     "gefahr-steckdose",
+     "gefahr-kabel",
+     "gefahr-drachen",
+     "energie-windrad",
+     "energie-solar"
+    ]
+   }
+  ]
+ }
+}
