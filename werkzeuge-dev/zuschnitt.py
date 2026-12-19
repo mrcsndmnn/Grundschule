@@ -19,6 +19,15 @@ ZUORDNUNG = WURZEL / "auftraege" / "grafiken-zuordnung.json"
 
 # Ausgabeformat je Bogen: "quadrat" = 600×600 mit 6 % Rand; "frei" = Seitenverhältnis bleibt, Höhe 900 px
 FORMAT = {"figuren": "frei"}
+# Trennung der Motive: "flecken" = zusammenhängende Flächen zählen (Standard);
+# "raster" = jedes Teil gehört zu der Rasterzelle, in der es liegt (für Symbole aus mehreren
+# getrennten Teilen, z. B. Auge über Buch, Sonnenstrahlen). Teile, die über eine Zellgrenze
+# ragen, und leere Zellen werden gemeldet statt geraten.
+TRENNUNG = {"symbole": "raster"}
+MIN_PIXEL = 60
+# Eingeschlossene weiße Flächen: bei Figuren werden große durchsichtig (Lücke zwischen Arm und Körper),
+# bei Symbolen bleiben alle weiß (Buchseiten, Blatt, Teller, Kerze)
+INNEN_WEISS = {"symbole"}       # Raster-Modus: kleinere Flecken gelten als Rauschen
 WEISS = 232          # ab diesem Wert (kleinster Farbkanal) gilt ein Pixel als Hintergrund
 MIN_ANTEIL = 0.002   # kleinere Flecken werden dem nächsten Motiv zugeschlagen
 
@@ -55,7 +64,61 @@ def motive_finden(arr, anzahl, raster):
     return [lab == i for i in sorted(gross, key=schluessel)], None
 
 
-def freistellen(arr, maske):
+def grenzen(belegt, anzahl):
+    """Teilt eine Achse an den breitesten leeren Streifen in `anzahl` Abschnitte; liefert die Trennstellen."""
+    luecken, start = [], None
+    innen = np.where(belegt)[0]
+    if len(innen) == 0:
+        return None
+    for i in range(innen[0], innen[-1] + 1):
+        if not belegt[i] and start is None:
+            start = i
+        elif belegt[i] and start is not None:
+            luecken.append((i - start, (start + i) // 2)); start = None
+    if len(luecken) < anzahl - 1:
+        return None
+    return sorted(m for _, m in sorted(luecken, reverse=True)[:anzahl - 1])
+
+
+def motive_im_raster(arr, anzahl, raster):
+    fg = vordergrund(arr)
+    lab, n = ndimage.label(ndimage.binary_closing(fg, iterations=2))
+    spalten, reihen = (int(x) for x in raster.split("x"))
+    if spalten * reihen != anzahl:
+        return None, f"Raster {raster} passt nicht zu {anzahl} Motiven"
+    # Teile ohne Rauschen; Zeilen- und Spaltengrenzen aus den leeren Streifen dazwischen
+    teile = [(k, sl) for k, sl in enumerate(ndimage.find_objects(lab), 1) if (lab[sl] == k).sum() >= MIN_PIXEL]
+    sauber = np.isin(lab, [k for k, _ in teile])
+    rg = grenzen(sauber.any(axis=1), reihen)
+    if rg is None:
+        return None, "Reihen lassen sich nicht trennen"
+    rg = [0] + rg + [fg.shape[0]]
+    sg = []
+    for r in range(reihen):
+        g = grenzen(sauber[rg[r]:rg[r + 1]].any(axis=0), spalten)
+        if g is None:
+            return None, f"Reihe {r + 1}: Spalten lassen sich nicht trennen"
+        sg.append([0] + g + [fg.shape[1]])
+    def zelle(y, x):
+        r = int(np.searchsorted(rg, y, side="right") - 1)
+        c = int(np.searchsorted(sg[r], x, side="right") - 1)
+        return r, c
+    masken = [np.zeros_like(fg) for _ in range(anzahl)]
+    fehler = []
+    for k, sl in teile:
+        y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        a, b = zelle(y0, x0), zelle(y1 - 1, x1 - 1)
+        if a != b:
+            fehler.append(f"Teil bei x={x0}–{x1}, y={y0}–{y1} ragt über eine Rastergrenze")
+            continue
+        masken[a[0] * spalten + a[1]][sl] |= lab[sl] == k
+    leer = [i + 1 for i, m in enumerate(masken) if m.sum() < 0.002 * fg.size]
+    if leer:
+        fehler.append(f"Position {leer} ohne Motiv")
+    return (None, "; ".join(fehler)) if fehler else (masken, None)
+
+
+def freistellen(arr, maske, innen_weiss=False):
     ys, xs = np.where(maske)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     teil = arr[y0:y1, x0:x1]
@@ -68,7 +131,7 @@ def freistellen(arr, maske):
     hg = (hell_lab == rand)[1:-1, 1:-1] | ~m
     # Eingeschlossene helle Flächen: kleine bleiben weiß (Augen, Zähne), große werden durchsichtig (z. B. Lücke zwischen Arm und Körper)
     innen, k = ndimage.label(hell & ~hg)
-    if k:
+    if k and not innen_weiss:
         flaechen = ndimage.sum(np.ones_like(innen), innen, range(1, k + 1))
         gross = [i + 1 for i, f in enumerate(flaechen) if f > 0.02 * innen.size]
         hg |= np.isin(innen, gross)
@@ -130,17 +193,19 @@ def main():
         arr = np.asarray(Image.open(pfad).convert("RGB"))
         if seite["art"] == "szene":
             sys.exit("Szenenseiten: noch nicht umgesetzt")
-        masken, f = motive_finden(arr, len(seite["dateien"]), seite["raster"])
+        finden = motive_im_raster if TRENNUNG.get(kuerzel) == "raster" else motive_finden
+        masken, f = finden(arr, len(seite["dateien"]), seite["raster"])
         if f:
             fehler.append(f"Seite {nr} ({pfad}): {f}")
             continue
         for name, m in zip(seite["dateien"], masken):
-            eintraege.append((name, formatieren(freistellen(arr, m), fmt)))
+            eintraege.append((name, formatieren(freistellen(arr, m, kuerzel in INNEN_WEISS), fmt)))
     for f in fehler:
         print("FEHLER", f)
     kb = WURZEL / "auftraege" / f"kontaktbogen-{kuerzel}.png"
-    kontaktbogen(eintraege, kb)
-    print("Kontaktbogen:", kb)
+    if eintraege:
+        kontaktbogen(eintraege, kb)
+        print("Kontaktbogen:", kb)
     if schreiben and not fehler:
         ziel.mkdir(parents=True, exist_ok=True)
         for name, bild in eintraege:

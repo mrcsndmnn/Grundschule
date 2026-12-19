@@ -13,13 +13,13 @@ Stand: 19.12.2026 · Grundlage: Bauplan Anhang B, Phase 0 · Vorlage: `mrcsndmnn
 | 8 Tests und GitHub Action | `npm test`: 22 Tests (Daten, Rauchtests bei 1600 × 900, Rundenprotokoll bis „aufgabe-fertig“), alle bestanden. Action mit Bildschirmfotos als Artefakt. |
 | 4 Schrift Andika | Andika 7.000 (Regular, Bold) als TTF aus dem offiziellen SIL-Repository `silnrsi/font-andika`, mit `OFL.txt`, in `fonts/`. Alle Seiten binden sie lokal ein. |
 | 5 Lehrplan-Datei | `lehrplan-nrw.json` aus der Textfassung des Sammelbands erzeugt (`werkzeuge-dev/lehrplan.py`): Mathematik, Deutsch, Sachunterricht mit 421 Erwartungen im Wortlaut, Stufe 2 und 4, IDs nach Schema. Erwartungen über beide Spalten stehen bei beiden Stufen (`gemeinsam: true`). Das Skript gleicht je Tabelle die Zahl der Aufzählungspunkte mit den erkannten Erwartungen ab. `begriffe.json`: Deutsch vollständig aus „Unterrichtsrelevante Begriffe“; Mathematik und Sachunterricht haben im Lehrplan keine eigene Liste, für Mathematik sind die in Erwartungen genannten Fachbegriffe mit Fundstelle aufgenommen. Das Beispiel verweist jetzt auf M.ZO.ZV.4.7, M.ZO.ZV.4.4 und M.P.DA.4.8. |
+| 3 Bilderbogen 2 (Symbole) | 5 Seiten, 40 Symbole nach `grafiken-zuordnung.json` in `kern/symbole/` (600 × 600, WebP), Kontaktbogen `auftraege/kontaktbogen-symbole.png`. `zuschnitt.py` trennt Symbole jetzt nach Raster (Zeilen und Spalten aus den weißen Lücken), weil viele aus getrennten Teilen bestehen; ragt ein Teil über eine Grenze, wird die Seite gemeldet. Original-Bögen werden nach Freigabe entfernt. |
 | Symbole | `kern/symbole.svg`: 10 eigene Strich-Symbole (8 Arbeitsaufträge, Partner, Gruppe), Namen wie Bogen 2. |
 
 ## Noch offen (braucht Zulieferung oder Entscheidung)
 
 | Schritt | Was fehlt |
 | --- | --- |
-| 3 Bilderbogen 2 (Symbole) | Bogen 1 (Figuren) liegt schon in `kern/figuren/`. Bogen 2 ist noch nicht hochgeladen (`inhalte/bilder/_boegen/symbole/`). |
 | Farben | Stellenwertfarben vorläufig wie im alten Repo (Einer blau, Zehner rot, Hunderter grün). |
 
 ## Prüfung nach GESTALTUNG.md (Wo wohnt die Zahl?, Klasse 3)
