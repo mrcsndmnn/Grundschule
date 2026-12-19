@@ -1,0 +1,50 @@
+/* =====================================================================
+   Darstellung Zahlenstrahl – Gestaltung (Tafelbilder und Druck)
+   Strichfarben nach Stellenwert nur mit Klasse „farben“ (Hilfe) oder „farbig“.
+   ===================================================================== */
+.strahl-svg{display:block;overflow:visible}
+#stage svg{touch-action:none}   /* Ziehen mit dem Finger: kein Verschieben der Seite */
+.strahl{font-family:"Andika","Comic Sans MS","Segoe UI",sans-serif}
+.strahl .s-achse{stroke:#1d2320;stroke-linecap:round}
+.strahl .s-spitze{fill:#1d2320}
+.strahl .st{stroke:#1d2320;stroke-linecap:round}
+.farben .strahl:not(.schwarz) .st-h,.strahl.farbig .st-h{stroke:var(--H,#2e8b3e)}
+.farben .strahl:not(.schwarz) .st-z,.strahl.farbig .st-z{stroke:var(--Z,#d03a32)}
+.farben .strahl:not(.schwarz) .st-e,.strahl.farbig .st-e{stroke:var(--E,#2667c9)}
+.strahl .s-zahl{fill:#1d2320;font-weight:700}
+.strahl .s-tipp{fill:transparent;cursor:pointer;touch-action:none}
+.strahl .st.leuchtet{animation:st-leuchten .8s ease-in-out 2}
+@keyframes st-leuchten{50%{stroke:#e0a100;stroke-width:14px}}
+
+/* Markierungen: Pfeil mit Kästchen */
+.strahl .m-linie{stroke:#1d2320}
+.strahl .m-spitze{fill:#1d2320}
+.strahl .m-kasten{fill:#fff;stroke:#1d2320}
+.strahl .m-text{fill:#1d2320;font-weight:700}
+.strahl .s-mark.tippbar{cursor:pointer}
+.strahl .s-mark.leer .m-kasten{stroke-dasharray:6 5}
+.strahl .s-mark.offen .m-kasten{fill:#fff4c2}
+.strahl .s-mark.ok .m-kasten{fill:#e8f5ec;stroke:#2f7d4f}
+.strahl .s-mark.ok .m-text{fill:#2f7d4f}
+
+/* Sprungbögen */
+.strahl .b-pfad{fill:none;stroke:#5d6862;stroke-linecap:round}
+.strahl .b-spitze{fill:#5d6862}
+.strahl .b-text{fill:#5d6862;font-weight:700}
+.strahl .s-bogen.neu{animation:bogen-ein .35s ease-out}
+@keyframes bogen-ein{from{opacity:0}}
+
+/* Zeiger */
+.strahl .zeiger{cursor:grab;touch-action:none;outline:none}
+.strahl .zeiger.zieht{cursor:grabbing}
+.strahl .zeiger .z-stiel{stroke:#1d2320;stroke-linecap:round}
+.strahl .zeiger .z-kopf{fill:#1d2320;stroke:#1d2320;stroke-width:3px;stroke-linejoin:round}
+.strahl .zeiger .z-griff{fill:transparent}
+.strahl .zeiger .z-zahl{fill:#1d2320;font-weight:700}
+.strahl .zeiger:focus-visible .z-kopf{stroke:#2f7d4f;stroke-width:6px}
+.strahl .zeiger.ok .z-kopf{fill:#2f7d4f}
+.strahl .zeiger.ok .z-stiel{stroke:#2f7d4f}
+.strahl .zeiger.ok .z-zahl{fill:#2f7d4f}
+
+@media (prefers-reduced-motion: reduce){.strahl .st.leuchtet,.strahl .s-bogen.neu{animation:none}.strahl .st.leuchtet{stroke:#e0a100}}
+

@@ -1,0 +1,26 @@
+{
+ "id": "zahlenstrahl",
+ "nr": "M3",
+ "titel": "Zahlenstrahl",
+ "fach": "Mathematik",
+ "beschreibung": "Zahlen am Zahlenstrahl ablesen, zeigen und verorten. Phase 0: nur Klasse 3 (bis 1000); Klasse 1, 2 und 4 folgen in Phase 1.",
+ "tafelbilder": [
+  {
+   "id": "wo-wohnt",
+   "titel": "Wo wohnt die Zahl?",
+   "beschreibung": "Zahl ablesen oder mit dem Zeiger zeigen, auch als Partnerübung.",
+   "pfad": "wo-wohnt/",
+   "art": "tafelbild",
+   "klassen": [3],
+   "lehrplan": ["M.ZO.ZV.4.1", "M.P.DA.4.1"],
+   "profil": {
+    "3": { "zahlenraum": 1000 }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 45,
+   "svg": "<path d=\"M3 30 H41\"/><path d=\"M8 24 V36 M36 24 V36\"/><path d=\"M22 6 V24 M16 18 L22 24 L28 18\"/>"
+  }
+ ]
+}

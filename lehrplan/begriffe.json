@@ -1,0 +1,7 @@
+{
+ "stand": "vorläufig",
+ "hinweis": "Unterrichtsrelevante Begriffe aus dem Lehrplan. Bis die PDF vorliegt, nur ein Auszug der Begriffe, die der Bauplan (Abschnitt 2) aus dem Lehrplan nennt. Tafelbilder nutzen nur Fachwörter aus dieser Liste (G10).",
+ "mathematik": ["plus", "minus", "mal", "geteilt", "Summe", "Differenz", "Produkt", "Quotient", "Vorgänger", "Nachfolger", "Hälfte", "Zahlenstrahl", "Stellenwert", "Einer", "Zehner", "Hunderter", "Tausender"],
+ "deutsch": ["Buchstabe", "Silbe", "Wort", "Satz", "Nomen", "Verb", "Adjektiv", "Artikel", "Pronomen", "Subjekt", "Prädikat"],
+ "sachunterricht": []
+}

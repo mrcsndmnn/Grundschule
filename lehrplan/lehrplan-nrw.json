@@ -1,0 +1,66 @@
+{
+ "stand": "vorläufig",
+ "hinweis": "Grundgerüst nach Bauplan Abschnitt 2 und 7.1. Die Kompetenzerwartungen mit Wortlaut werden aus dem Sammelband (ps_lp_sammelband_2021_08_02.pdf) übernommen, sobald die PDF in lehrplan/quelle/ liegt. Bis dahin stehen nur die Erwartungen, auf die schon Tafelbilder verweisen, mit einer Kurzfassung und wortlaut: null.",
+ "idSchema": "<Fach>.<Bereich>.<Schwerpunkt>.<Stufe>.<Nr>; Stufe 2 = Ende der Schuleingangsphase, 4 = Ende Klasse 4; prozessbezogen: M.P.<PL|MO|KO|AR|DA>.<Stufe>.<Nr>",
+ "faecher": [
+  {
+   "id": "M",
+   "name": "Mathematik",
+   "bereiche": [
+    {
+     "id": "P",
+     "name": "Prozessbezogene Kompetenzen",
+     "schwerpunkte": [
+      { "id": "PL", "name": "Problemlösen", "erwartungen": [] },
+      { "id": "MO", "name": "Modellieren", "erwartungen": [] },
+      { "id": "KO", "name": "Kommunizieren", "erwartungen": [] },
+      { "id": "AR", "name": "Argumentieren", "erwartungen": [] },
+      { "id": "DA", "name": "Darstellen", "erwartungen": [
+        { "id": "M.P.DA.4.1", "stufe": 4, "kurz": "Darstellungen nutzen und eine Darstellung in eine andere übertragen", "wortlaut": null }
+      ] }
+     ]
+    },
+    {
+     "id": "ZO",
+     "name": "Zahlen und Operationen",
+     "schwerpunkte": [
+      { "id": "ZV", "name": "Zahlverständnis", "erwartungen": [
+        { "id": "M.ZO.ZV.4.1", "stufe": 4, "kurz": "Zahlen im erweiterten Zahlenraum (bis 1.000.000) darstellen, ordnen und vergleichen", "wortlaut": null }
+      ] },
+      { "id": "OV", "name": "Operationsverständnis", "erwartungen": [] },
+      { "id": "SK", "name": "Schnelles Kopfrechnen", "erwartungen": [] },
+      { "id": "ZR", "name": "Zahlenrechnen", "erwartungen": [] },
+      { "id": "ZI", "name": "Ziffernrechnen", "erwartungen": [] },
+      { "id": "UE", "name": "Überschlagendes Rechnen", "erwartungen": [] },
+      { "id": "FR", "name": "Flexibles Rechnen", "erwartungen": [] }
+     ]
+    },
+    { "id": "RF", "name": "Raum und Form", "schwerpunkte": [] },
+    { "id": "GM", "name": "Größen und Messen", "schwerpunkte": [] },
+    { "id": "DW", "name": "Daten, Häufigkeiten und Wahrscheinlichkeiten", "schwerpunkte": [] }
+   ]
+  },
+  {
+   "id": "D",
+   "name": "Deutsch",
+   "bereiche": [
+    { "id": "SZ", "name": "Sprechen und Zuhören", "schwerpunkte": [] },
+    { "id": "SC", "name": "Schreiben", "schwerpunkte": [] },
+    { "id": "LE", "name": "Lesen", "schwerpunkte": [] },
+    { "id": "SU", "name": "Sprache und Sprachgebrauch untersuchen", "schwerpunkte": [] }
+   ]
+  },
+  {
+   "id": "SU",
+   "name": "Sachunterricht",
+   "bereiche": [
+    { "id": "DG", "name": "Demokratie und Gesellschaft", "schwerpunkte": [] },
+    { "id": "KG", "name": "Körper und Gesundheit", "schwerpunkte": [] },
+    { "id": "NU", "name": "Natur und Umwelt", "schwerpunkte": [] },
+    { "id": "RM", "name": "Raum und Mobilität", "schwerpunkte": [] },
+    { "id": "TD", "name": "Technik, digitale Technologie und Arbeit", "schwerpunkte": [] },
+    { "id": "ZW", "name": "Zeit und Wandel", "schwerpunkte": [] }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+/* =====================================================================
+   Bühne – gemeinsame Gestaltung aller Tafelbilder (GESTALTUNG.md)
+   Bühne 1600 × 900, wird auf den Bildschirm skaliert.
+   Übernommen aus mrcsndmnn/tafelbilder (tafel.css), ohne Zahlenraum-Teile.
+   ===================================================================== */
+
+/* Schrift Andika lokal (kein Google Fonts). Fehlen die Dateien, greift die Systemschrift. */
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{
+  /* Stellenwertfarben (G4): einheitlich in allen Tafelbildern, später im Menü umstellbar */
+  --M:#7a4fa8; --HT:#b0552f; --ZT:#2f7d7a; --T:#444444; --H:#2e8b3e; --Z:#d03a32; --E:#2667c9;
+  --room:#dfe5e0; --stage:#ffffff; --ink:#1d2320; --soft:#5d6862; --line:#b9c2bc; --feld:#ffffff;
+  --gelb:#ffe066; --gelbrand:#b8860b; --hellgelb:#fff4c2; --hellblau:#d6eaff; --blaurand:#6d9fd8;
+  --ok:#2f7d4f; --okbg:#e8f5ec; --noch:#a35200; --nochrand:#e08a1e; --nochbg:#fff3e0;
+  --font:"Andika","Comic Sans MS","Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--room:#141816}}
+:root[data-theme="dark"]{--room:#141816}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);overflow:hidden;
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+  user-select:none;-webkit-user-select:none}
+#fit{position:relative;width:100%;height:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;background:var(--stage);border-radius:18px;
+  box-shadow:0 6px 30px rgba(0,0,0,.18);transform-origin:0 0;overflow:hidden}
+.blk{position:absolute}
+[hidden]{display:none!important}
+.hilfen-aus .hilfe{visibility:hidden}
+
+/* ---------- Knöpfe und Schalter (mind. 64 px hoch, Schrift 24 px) ---------- */
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:0 22px;
+  font-family:var(--font);font-size:24px;font-weight:700;line-height:1.1;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:14px;cursor:pointer;text-decoration:none;touch-action:manipulation;white-space:nowrap}
+.knopf:hover{background:#f1f5f2}
+.knopf.haupt{background:var(--ink);color:#fff}
+.knopf.haupt:hover{background:#38423d}
+.knopf.haupt:disabled{color:#fff}
+.knopf[aria-pressed="true"]{background:#e3f2e8;border-color:var(--ok)}
+.knopf:disabled{opacity:.3;cursor:default}
+.knopf:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.knopf .box{width:26px;height:26px;border:3px solid var(--ink);border-radius:6px;display:inline-grid;place-items:center;font-size:20px;line-height:1}
+.knopf[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.knopf[aria-pressed="true"] .box::after{content:"✓"}
+.gruppe{display:flex;align-items:center;gap:8px}
+.gruppe .glabel{font-size:22px;font-weight:700;color:var(--soft);margin-right:2px}
+.gruppe .knopf{padding:0 16px}
+
+/* ---------- Ruhige Ansicht: Aufgabe in der Mitte, Kinderknöpfe unten rechts (G1, G7) ---------- */
+.ruhig,.ruhig #stage{background:#fff}
+.auftrag-zeile{position:absolute;left:80px;right:120px;top:30px;display:flex;align-items:center;gap:18px;
+  font-size:34px;font-weight:700;line-height:1.25;color:var(--ink)}
+.auftrag-zeile .symbol{flex:none;color:var(--ink)}
+.kinderknoepfe{position:absolute;right:40px;bottom:36px;display:flex;gap:18px;z-index:20}
+.knopf.kind{min-height:72px;font-size:30px;padding:0 34px;border-width:3px}
+.rueck{position:absolute;left:100px;right:100px;text-align:center;font-size:34px;line-height:1.3;min-height:46px;color:var(--ink)}
+.rueck p{margin:0}
+.rueck.ok{color:var(--ok)}
+.rueck.noch{color:var(--noch)}
+.rueck.grau{color:#5d6862}
+.rueck.muster{color:var(--soft)}
+.denkanlass{position:absolute;left:80px;bottom:44px;max-width:900px;display:flex;align-items:center;gap:16px;
+  font-size:30px;font-weight:700;color:var(--ink)}
+
+/* ---------- Satzstreifen ---------- */
+.streifen{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 20px;font-size:30px;line-height:1.3;min-height:66px}
+.streifen:empty{visibility:hidden}
+.streifen.ok{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.streifen.noch{color:var(--noch);border-color:var(--nochrand);background:var(--nochbg)}
+.streifen.muster{border-style:dashed;color:var(--soft)}
+.streifen p{margin:0}
+.streifen p+p{margin-top:6px}
+
+/* ---------- Zahlen mit Stellenwertfarben (nur mit Hilfe „Stellenwertfarben“) ---------- */
+.zahl{font-weight:700}
+.farben .zahl .t{color:var(--T)} .farben .zahl .h{color:var(--H)} .farben .zahl .z{color:var(--Z)} .farben .zahl .e{color:var(--E)}
+
+@keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.wackelt{animation:wackeln .35s ease-in-out 2}
+@media (prefers-reduced-motion: reduce){
+  .wackelt{animation:none}
+  *{transition:none!important}
+}

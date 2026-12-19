@@ -1,0 +1,12 @@
+{
+  "name": "tafelbilder-grundschule",
+  "private": true,
+  "description": "Interaktive Tafelbilder für die Regelgrundschule in NRW (Klasse 1–4). Node wird nur für Tests gebraucht.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
+    "fotos": "FOTOS=1 node --test --test-concurrency=1 tests/rauch.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,26 @@
+{
+ "hinweis": "Einzige Pflegestelle für Themen und Werkzeuge. Startseite, Paket-Bauer, Übungsrunde und Tests lesen nur hieraus. Jedes Thema hat im Ordner eine thema.json.",
+ "themen": [
+  {
+   "pfad": "mathe/zahlenstrahl",
+   "fach": "Mathematik",
+   "titel": "Zahlenstrahl"
+  }
+ ],
+ "werkzeuge": [
+  {
+   "pfad": "werkzeuge/silbenschrift",
+   "titel": "Silbenschrift-Editor",
+   "beschreibung": "Texte mit Silbenbögen setzen und als Bild, PDF oder Word speichern.",
+   "fach": "Deutsch",
+   "klassen": [1, 2]
+  },
+  {
+   "pfad": "kern/paket/bauen",
+   "titel": "Aufgaben-Pakete für iPads",
+   "beschreibung": "Aufgaben zusammenstellen, per QR-Code auf die iPads bringen und Ergebnisse einsammeln.",
+   "fach": "Übergreifend",
+   "klassen": [1, 2, 3, 4]
+  }
+ ]
+}

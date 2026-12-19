@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Tafelbilder Grundschule</title>
+<meta name="description" content="Interaktive Tafelbilder für die Grundschule in NRW, Klasse 1 bis 4.">
+<link rel="stylesheet" href="kern/seiten.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Tafelbilder Grundschule</h1>
+    <p>Interaktive Tafelbilder, Generatoren und Werkzeuge für Klasse 1 bis 4, nach dem Lehrplan für die Primarstufe in NRW (2021). Für die digitale Tafel: Vollbild mit <kbd>F11</kbd>, Einstellungen über das Zahnrad oben rechts.</p>
+  </header>
+
+  <div class="werkzeugleiste" role="search">
+    <label class="flabel" for="suche" hidden>Suche</label>
+    <input class="suche" id="suche" type="search" placeholder="Suchen, z. B. Zahlenstrahl" autocomplete="off" aria-label="Tafelbilder durchsuchen">
+    <div class="filter" id="fFach" role="group" aria-label="Fach"><span class="flabel">Fach</span></div>
+    <div class="filter" id="fKlasse" role="group" aria-label="Klasse"><span class="flabel">Klasse</span></div>
+    <div class="filter" id="fArt" role="group" aria-label="Art"><span class="flabel">Art</span></div>
+    <p class="anzahl" id="anzahl" aria-live="polite"></p>
+  </div>
+
+  <main id="liste"></main>
+
+  <footer><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
+</div>
+<script src="kern/speicher.js"></script>
+<script src="kern/katalog.js"></script>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id), K = Katalog, sp = Speicher.bereich("start");
+  const FAECHER = ["Mathematik", "Deutsch", "Sachunterricht", "Englisch", "Übergreifend"];
+  // Filterzustand: zuletzt gewählte Werte merken (nur Fach, Klasse, Art; keine personenbezogenen Daten)
+  const f = Object.assign({ fach: "alle", klasse: "alle", art: "alle" }, sp.laden("filter", {}));
+  // Link mit ?k=3 setzt die Klasse
+  const kLink = +new URLSearchParams(location.search).get("k"); if ([1, 2, 3, 4].includes(kLink)) f.klasse = kLink;
+
+  let daten;
+  try { daten = await K.lade(); }
+  catch (e) { $("liste").innerHTML = '<p class="leer">Der Katalog lässt sich nicht laden. Die Seite muss über einen Webserver geöffnet werden (z. B. GitHub Pages), nicht als Datei.</p>'; return; }
+  const alle = daten.eintraege;
+
+  const chips = (box, key, werte) => {
+    werte.forEach(w => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = w.text;
+      b.setAttribute("aria-pressed", f[key] === w.wert);
+      b.addEventListener("click", () => { f[key] = w.wert; sp.merken("filter", { fach: f.fach, klasse: f.klasse, art: f.art });
+        box.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); zeige(); });
+      box.appendChild(b);
+    });
+  };
+  const faecher = FAECHER.filter(x => alle.some(e => e.fach === x));
+  chips($("fFach"), "fach", [{ wert: "alle", text: "Alle" }, ...faecher.map(x => ({ wert: x, text: x }))]);
+  chips($("fKlasse"), "klasse", [{ wert: "alle", text: "Alle" }, ...[1, 2, 3, 4].map(k => ({ wert: k, text: String(k) }))]);
+  chips($("fArt"), "art", [{ wert: "alle", text: "Alle" }, ...Object.keys(K.ART).filter(a => alle.some(e => e.art === a)).map(a => ({ wert: a, text: K.ART[a] + (a === "werkzeug" ? "e" : "er") }))]);
+
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  $("suche").addEventListener("input", () => zeige());
+
+  function zeige() {
+    const q = norm($("suche").value.trim());
+    const treffer = alle.filter(e =>
+      (f.fach === "alle" || e.fach === f.fach) &&
+      (f.klasse === "alle" || e.klassen.includes(f.klasse)) &&
+      (f.art === "alle" || e.art === f.art) &&
+      (!q || norm([e.titel, e.beschreibung, e.themaTitel, e.fach].join(" ")).includes(q)));
+    const liste = $("liste"); liste.innerHTML = "";
+    // nach Fach gruppiert
+    FAECHER.forEach(fach => {
+      const l = treffer.filter(e => e.fach === fach); if (!l.length) return;
+      const h = document.createElement("h2"); h.textContent = fach; liste.appendChild(h);
+      const g = document.createElement("div"); g.className = "grid";
+      g.innerHTML = l.map(e => K.kachel(e)).join("");
+      // Klasse aus dem Filter als ?k= an Tafelbilder weitergeben (wirkt ab Phase 1)
+      if (f.klasse !== "alle") g.querySelectorAll("a.kachel").forEach(a => { const u = new URL(a.href); u.searchParams.set("k", f.klasse); a.href = u.href; });
+      liste.appendChild(g);
+    });
+    if (!treffer.length) liste.innerHTML = '<p class="leer">Dazu gibt es noch nichts. Filter zurücksetzen oder anders suchen.</p>';
+    $("anzahl").textContent = treffer.length === 1 ? "1 Eintrag" : `${treffer.length} Einträge`;
+  }
+  zeige();
+})();
+</script>
+</body>
+</html>

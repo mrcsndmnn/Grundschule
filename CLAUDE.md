@@ -6,10 +6,10 @@
 ## Grundsätze
 - Zielgruppe: Kinder einer Regelgrundschule in NRW, Klasse 1–4. Grundlage: Lehrplan Primarstufe NRW 2021 (`lehrplan/`).
 - Bauplan: `auftraege/bauplan.md`. Grafiken: `auftraege/grafiken.md` mit `auftraege/grafiken-zuordnung.json`.
-- Gestaltung: `GESTALTUNG.md` (Regeln G1–G12, abgestuft nach Klasse; wird in Phase 0 angelegt).
+- Gestaltung: `GESTALTUNG.md` (Regeln G1–G12, abgestuft nach Klasse). Referenz-Tafelbild: `mathe/zahlenstrahl/wo-wohnt/`.
 - Neue Tafelbilder: erst Steckbrief in `auftraege/steckbriefe/`, bauen erst nach Freigabe.
 - Alles Gemeinsame liegt in `kern/`. Keine Kopien von Kern-Code in Themenordnern.
 - Neue Themen in `katalog.json` eintragen; jedes Tafelbild braucht `klassen` und `lehrplan` in `thema.json`.
 - Kein Server, keine fremden Dienste, keine CDN-Links, keine Namen von Kindern speichern.
 - Keine Inhalte oder Figuren von Schulbuchverlagen nachbauen.
-- Vor dem Push: `npm test` (sobald Tests angelegt sind).
+- Vor dem Push: `npm test`. Ein Tafelbild mit `runde: true` braucht in `tests/runde.test.js` (LOESEN) einen Lösungsweg.
