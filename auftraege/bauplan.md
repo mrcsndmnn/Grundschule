@@ -131,7 +131,7 @@ Die Regeln R1–R10 aus dem Förderschul-Repo bleiben die Grundlage. Sie werden 
 | G11 | Jedes Thema hat einen Denk-Anlass | „Was fällt dir auf?“ | „Stimmt das? Begründe.“ / „Vergleiche die Wege.“ |
 | G12 | Profil „Fokus“ | Im Menü einschaltbar: Es gelten dann die strengen Förderschul-Regeln R1–R10 (z. B. für Kinder mit Unterstützungsbedarf in inklusiven Klassen). | gleich |
 
-**Einheitliche Arbeitsauftrags-Symbole** (G10): lesen, schreiben, rechnen, legen, zeichnen, sprechen, zuhören, mit Partner, in der Gruppe, begründen. Als eigene Strich-SVGs in `kern/symbole.svg`, keine Verlagssymbole.
+**Einheitliche Arbeitsauftrags-Symbole** (G10): lesen, schreiben, rechnen, legen, zeichnen, sprechen, zuhören, mit Partner, in der Gruppe, begründen. Als Bilder aus Bilderbogen 2 in `kern/symbole/` (eigene Canva-Grafiken, keine Verlagssymbole), eingebunden mit `T.auftrag(text, symbol)`; dort liegen auch die Symbole für Sozialformen, Regeln, Rechtschreibstrategien, Fächer und Tagesplan (Liste in `GESTALTUNG.md`).
 
 Prüfliste und Sonderfälle (Druckvorlagen, Lehrkraft-Werkzeuge) wie in der bisherigen `GESTALTUNG.md`, mit den Grenzwerten aus der Tabelle.
 
@@ -217,7 +217,7 @@ Dazu das **Niveau 1–3** innerhalb jeder Klasse (Differenzierung: Basis, Standa
 │   ├─ runde/                 Übungsrunde (aus gemeinsam/uebungsrunde)
 │   ├─ paket/                 Aufgaben-Pakete (aus gemeinsam/paket)
 │   ├─ druck/                 Generator-Gerüst: Einstellungen links, Vorschau rechts, PDF, Lösungsblatt
-│   ├─ symbole.svg            Arbeitsauftrags-Symbole
+│   ├─ symbole/               Symbole aus Bilderbogen 2 (Aufträge, Sozialformen, Strategien, Tagesplan)
 │   └─ lib/                   jsPDF, html2canvas, qrcode, jsQR (+ LIZENZEN.md)
 ├─ einstellungen/klassenprofile.json
 ├─ lehrplan/                  lehrplan-nrw.json, begriffe.json, kompass/ (Abdeckungsseite)
