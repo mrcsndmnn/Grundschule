@@ -113,7 +113,9 @@ Posen: `denkt`, `erklaert`, `freut`, `meldet`, `unsicher`, `zeigt`. Die Figuren 
 
 - **Ziffernfeld** (`Eingabe.neu`): erscheint rechts, sobald ein Eingabefeld angetippt ist; Tasten 80 px. Tastatur geht auch (Ziffern, Rücktaste, Enter).
 - **Antwortkarten** (`Eingabe.karten`): große Karten zum Antippen.
-- Ziffernfeld, Karten, Material und Zeiger zählen nicht als Kinderknöpfe (G1).
+- Große Zahlen in Feldern ab 5 Stellen gegliedert anzeigen (`gliedern: true` → 125 000), wie in `Aufgaben.zahl`.
+- Ziffernfeld, Karten, Material und Zeiger zählen nicht als Kinderknöpfe (G1). Auch Richtungsknöpfe am Rechenstrich (◀ ▶) und Schieber (▲ ▼) gehören zur Aufgabe.
+- **Aufgaben** kommen aus `kern/mathe/aufgaben.js` (Plus/Minus, Zahlenmauer, Rechendreieck, Zahlenkette, Päckchen) – dieselben Erzeuger für Tafelbild, Runde und Druck-Generator.
 
 ## Kinderknöpfe auf der Bühne
 

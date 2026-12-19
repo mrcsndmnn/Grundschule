@@ -1,0 +1,19 @@
+{
+ "id": "generatoren",
+ "titel": "Generatoren Mathematik",
+ "fach": "Mathematik",
+ "beschreibung": "Arbeitsblätter zum Ausdrucken, mit Lösungsblatt, drei Niveaus und Blatt-Nummer für dieselben Aufgaben.",
+ "tafelbilder": [
+  {
+   "id": "rechenblaetter",
+   "nr": "MG1",
+   "titel": "Rechenblätter",
+   "beschreibung": "Päckchen, Entdeckerpäckchen, Zahlenmauern, Rechendreiecke und Rechenstrich-Aufgaben nach Klasse, in drei Niveaus, mit Lösungsblatt.",
+   "pfad": "rechenblaetter/",
+   "art": "generator",
+   "klassen": [1, 2, 3, 4],
+   "lehrplan": ["M.ZO.ZR.2.1", "M.ZO.ZR.2.3", "M.ZO.ZR.4.1", "M.P.AR.4.1"],
+   "svg": "<rect x=\"8\" y=\"4\" width=\"28\" height=\"36\" rx=\"2\"/><path d=\"M13 13 H31 M13 21 H31 M13 29 H25\"/>"
+  }
+ ]
+}

@@ -43,6 +43,20 @@ const LOESEN = {
     const e = await S.getAttribute("data-ergebnis");
     await frame.getByRole("button", { name: "Ergebnis " + e, exact: true }).click();
   },
+  // Rechenstrich: ein Sprung vom Start bis zum Ziel, Landestelle und Ergebnis eintragen, prüfen
+  "mathe/rechnen/rechenstrich": async frame => {
+    const S = frame.locator("#stage"), st = +(await S.getAttribute("data-start")), z = +(await S.getAttribute("data-ziel"));
+    const tippe = async t => { await frame.page().keyboard.type(String(t)); await frame.page().keyboard.press("Enter"); };
+    await frame.getByRole("button", { name: z >= st ? "Sprung nach rechts" : "Sprung nach links", exact: true }).click();
+    await tippe(Math.abs(z - st)); await tippe(z);
+    await frame.getByRole("button", { name: /^Ergebnis/ }).click(); await tippe(await S.getAttribute("data-ergebnis"));
+    await frame.getByRole("button", { name: "Prüfen" }).click();
+  },
+  // Zahlenmauern, Rechendreiecke, Zahlenketten: jedes leere Feld trägt seine Lösung in data-loesung
+  "mathe/rechnen/zahlenmauern": async frame => {
+    for (const f of await frame.locator(".e-feld[data-loesung]").all()) { await f.click(); await frame.page().keyboard.type(await f.getAttribute("data-loesung")); }
+    await frame.getByRole("button", { name: "Prüfen" }).click();
+  },
   // Zahlen darstellen: je nach fehlender Darstellung tippen, legen oder wählen
   "mathe/zahlen/darstellen": async frame => {
     const S = frame.locator("#stage"), n = +(await S.getAttribute("data-zahl")), fehlt = await S.getAttribute("data-fehlt");

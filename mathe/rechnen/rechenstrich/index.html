@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rechenstrich – Rechnen</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<style>
+.aufgabe{display:flex;align-items:center;justify-content:center;gap:24px;font-size:96px;font-weight:700;white-space:nowrap}
+.kl34 .aufgabe{font-size:80px}
+.kl34 .aufgabe .e-feld{font-size:80px}
+.bahn{position:absolute;pointer-events:none}
+.bahn .marke,.bahn .richtung,.bahn svg rect{pointer-events:auto}
+.bahn svg{pointer-events:none}
+.bahn svg{position:absolute;inset:0;overflow:visible}
+.bahn .strich{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.bahn .start{stroke:var(--ink);stroke-width:6}
+.bahn .ziel{stroke:var(--blaurand);stroke-width:6}
+.bahn .zehner line{stroke:var(--soft);stroke-width:3}
+.bahn .zehner text{fill:var(--soft);font-size:24px;font-family:var(--font);text-anchor:middle}
+.bogen{fill:none;stroke:var(--blaurand);stroke-width:6;stroke-linecap:round}
+.bogen.vorlaeufig{stroke-dasharray:14 10}
+.bogen.falsch{stroke:var(--nochrand)}
+.spitze{fill:var(--blaurand)}
+.spitze.falsch{fill:var(--nochrand)}
+.bogen-tipp{fill:none;stroke:transparent;stroke-width:40;cursor:pointer;pointer-events:stroke}
+.marke{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;font-weight:700}
+.marke.unten{font-size:48px}
+.marke.oben{font-size:40px}
+.marke .vz{font-size:44px;color:var(--blaurand)}
+.marke .e-feld{font-size:48px}
+.marke.oben .e-feld{font-size:40px}
+.marke.zielmarke{color:var(--blaurand)}
+.richtung{position:absolute;left:30px;display:flex;gap:10px}
+.richtung button{width:76px;height:64px;font-size:34px;padding:0}
+.bahn-nr{position:absolute;left:34px;font-size:26px;color:var(--soft)}
+.muster{font-size:30px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Plus- und Minusaufgaben halbschriftlich am leeren Zahlenstrahl (Rechenstrich) lösen. Der Weg ist frei; verschiedene Wege werden verglichen. Der Strich ist nicht maßstabsgetreu." },
+  { h: "So geht es", punkte: [
+    "Vom Startpunkt aus zieht das Kind auf dem Strich nach rechts oder links, oder es tippt auf ◀ ▶. Ein Bogen erscheint.",
+    "Über den Bogen tippt es die Sprunggröße, unter den Strich die Zahl, bei der es landet (Ziffernfeld).",
+    "Weitere Sprünge folgen, bis das Ergebnis erreicht ist. Dann das Ergebnis oben eintragen und **Prüfen**.",
+    "Den letzten Bogen antippen nimmt ihn zurück. **Zweiter Weg** (Menü) zeichnet einen weiteren Strich darunter zum Vergleich." ] },
+  { h: "Klasse und Niveau", punkte: [
+    "Kl. 2 bis 100 · Kl. 3 bis 1000 · Kl. 4 bis 1 000 000 (wenige Nicht-Null-Stellen).",
+    "● ohne Übergang · ●● mit Übergang · ●●● Hilfsaufgabe oder Ergänzen ist geschickt (z. B. 63 − 59)." ] },
+  { h: "Weg vorgeben (Menü)", punkte: [
+    "**frei**: jeder richtige Weg zählt. **schrittweise**: nur in eine Richtung springen. **Hilfsaufgabe**: erst zu weit, dann zurück. **Ergänzen** (nur Minus): von der zweiten Zahl bis zur ersten springen." ] },
+  { h: "Typische Fehlvorstellung", text: "Bei Minus wird nach rechts gesprungen. Ein solcher Sprung wird rot markiert; die Rückmeldung erinnert: Minus heißt nach links." },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script src="../../../kern/mathe/aufgaben.js"></script>
+<script>
+const T = Tafel, S = T.buehne({ id: "rechenstrich" }), A = Aufgaben;
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+let K, klasse = 2, niveau = 1, op = "gemischt", weg = "frei";
+let aufg = null, bahnen = [], versuche = 0, fertig = false, vorher = [];
+let E, aufgBox, rueck, muster, denk, rueckKn, zehnerAn = false;
+const X0 = 210, X1 = 1250;                       // Strich auf der Bühne (links Richtungsknöpfe, rechts Ziffernfeld)
+const stellen = () => String(A.RAUM[klasse]).length;
+const ergaenzen = () => weg === "ergaenzen" && aufg.op === "minus";
+const start = () => ergaenzen() ? aufg.b : aufg.a;
+const ziel = () => ergaenzen() ? aufg.a : aufg.r;
+
+// ---------- eine Bahn (ein Rechenstrich mit Sprüngen) ----------
+// Lage: eine Bahn groß in der Mitte; mit „Zweiter Weg“ zwei flachere Bahnen übereinander
+const LAGE = { 1: [{ y: 470, bogen: 150 }], 2: [{ y: 370, bogen: 70 }, { y: 610, bogen: 70 }] };
+function neueBahn(nr) {
+  const box = T.blk(0, 0, 1600, 900, "bahn"); box.dataset.bahn = nr;
+  const svg = svgEl("svg"); box.appendChild(svg);
+  const r = T.el("div", "richtung"); box.appendChild(r);
+  const l = T.knopf("◀", () => springe(b, -1)), re = T.knopf("▶", () => springe(b, 1));
+  l.setAttribute("aria-label", "Sprung nach links" + (nr > 1 ? " (2. Weg)" : "")); re.setAttribute("aria-label", "Sprung nach rechts" + (nr > 1 ? " (2. Weg)" : ""));
+  r.append(l, re);
+  const b = { box, svg, richtung: r, spruenge: [], nr };
+  if (nr > 1) box.insertAdjacentHTML("beforeend", '<span class="bahn-nr">2. Weg</span>');
+  // Ziehen auf dem Strich: Richtung des Sprungs
+  let x0 = null;
+  svg.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  svg.addEventListener("pointerup", e => {
+    if (x0 === null) return; const dx = (e.clientX - x0) / (S.getBoundingClientRect().width / 1600); x0 = null;
+    if (Math.abs(dx) > 40) springe(b, Math.sign(dx));
+  });
+  bahnen.push(b); bahnen.forEach(zeichne);
+  rueck.style.top = bahnen.length > 1 ? "752px" : "712px"; rueck.style.right = bahnen.length > 1 ? "640px" : "340px";
+  return b;
+}
+const lage = b => LAGE[bahnen.length][b.nr - 1];
+// Punkte der Bahn: Start, dann je Sprung die Landestelle (gerechnet aus der Sprunggröße)
+const punkte = b => { const p = [start()]; b.spruenge.forEach(s => p.push(p[p.length - 1] + s.dir * (s.groesse.wert ?? 0))); return p; };
+function skala(b) {
+  const werte = punkte(b).concat([start(), ziel()]);
+  let lo = Math.min(...werte), hi = Math.max(...werte);
+  if (hi - lo < 1) { lo -= 1; hi += 1; }
+  return v => X0 + 70 + (v - lo) / (hi - lo) * (X1 - X0 - 140);
+}
+// Beschriftungen nebeneinander, ohne Überdeckung: bei Platzmangel eine Reihe tiefer bzw. höher
+function staffeln(els, y0, schritt) {
+  const reihen = [];
+  els.map(e => ({ e, x: parseFloat(e.style.left), w: e.offsetWidth })).sort((a, b) => a.x - b.x).forEach(o => {
+    let r = reihen.findIndex(re => o.x - o.w / 2 > re + 8); if (r < 0) r = Math.min(reihen.length, 2);
+    reihen[r] = o.x + o.w / 2; o.e.style.top = (y0 + r * schritt) + "px";
+  });
+}
+function zeichne(b) {
+  const { y, bogen: hMax } = lage(b), svg = b.svg, x = skala(b), p = punkte(b);
+  svg.innerHTML = "";
+  b.box.querySelectorAll(".marke.fest").forEach(e => e.remove());
+  svg.appendChild(svgEl("rect", { x: X0, y: y - 60, width: X1 - X0, height: 120, fill: "transparent" }));   // Zieh-Fläche
+  svg.appendChild(svgEl("line", { class: "strich", x1: X0, y1: y, x2: X1, y2: y }));
+  if (zehnerAn) {                                 // Hilfe: runde Zahlen andeuten
+    const g = svgEl("g", { class: "zehner" }); const lo = Math.min(...p, ziel()), hi = Math.max(...p, ziel());
+    let st = klasse === 4 ? 10000 : 10 ** (stellen() - 2); while ((hi - lo) / st > 12) st *= 10;
+    for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { const xv = x(v); if (xv < X0 || xv > X1) continue;
+      g.appendChild(svgEl("line", { x1: xv, y1: y - 12, x2: xv, y2: y + 12 })); const t = svgEl("text", { x: xv, y: y + 40 }); t.textContent = A.zahl(v); g.appendChild(t); }
+    svg.appendChild(g);
+  }
+  const unten = [];
+  const fest = (v, cls = "") => { const m = T.el("div", "marke unten fest " + cls, A.zahl(v)); m.style.left = x(v) + "px"; b.box.appendChild(m); unten.push(m); };
+  svg.appendChild(svgEl("line", { class: "start", x1: x(start()), y1: y - 22, x2: x(start()), y2: y + 22 }));
+  fest(start());
+  if (ergaenzen()) {                               // Ziel beim Ergänzen: bis zur ersten Zahl
+    svg.appendChild(svgEl("line", { class: "ziel", x1: x(ziel()), y1: y - 22, x2: x(ziel()), y2: y + 22 }));
+    if (!b.spruenge.some(s => s.lande.wert === ziel())) fest(ziel(), "zielmarke");
+  }
+  const oben = [];
+  b.spruenge.forEach((s, i) => {
+    const xa = x(p[i]), roh = s.groesse.wert == null, xb = roh ? xa + s.dir * 150 : x(p[i + 1]);
+    const w = Math.abs(xb - xa), hb = Math.min(hMax, 24 + w * .3), xm = (xa + xb) / 2;
+    const d = `M${xa} ${y - 4} Q${xm} ${y - 4 - hb * 2} ${xb} ${y - 4}`;
+    s.bogen = svgEl("path", { class: "bogen" + (roh ? " vorlaeufig" : "") + (s.falsch ? " falsch" : ""), d });
+    const pfeil = svgEl("path", { class: "spitze" + (s.falsch ? " falsch" : ""), d: `M${xb} ${y - 2} l${-s.dir * 22} -18 l${s.dir * 4} 22 z` });
+    svg.append(s.bogen, pfeil);
+    if (i === b.spruenge.length - 1 && !fertig) {      // letzten Bogen antippen = zurücknehmen
+      const t = svgEl("path", { class: "bogen-tipp", d }); t.setAttribute("aria-hidden", "true");
+      t.addEventListener("click", () => zurueck(b)); svg.appendChild(t);
+    }
+    s.oben.style.left = xm + "px"; s.oben.dataset.y = y - 4 - hb - 62; oben.push(s.oben);
+    s.unten.style.left = xb + "px"; s.unten.hidden = roh; if (!roh) unten.push(s.unten);
+  });
+  // Felder über den Bögen: über dem höchsten Punkt, bei Platzmangel versetzt nach oben
+  oben.sort((a, c) => parseFloat(a.style.left) - parseFloat(c.style.left)).forEach((e, i, l) => {
+    let t = +e.dataset.y; const v = l[i - 1];
+    if (v && Math.abs(parseFloat(v.style.left) - parseFloat(e.style.left)) < (v.offsetWidth + e.offsetWidth) / 2 + 8) t = Math.min(t, parseFloat(v.style.top) - 58);
+    e.style.top = t + "px";
+  });
+  staffeln(unten, y + 20, 64);
+  // Endpunkt markieren; Richtungsknöpfe links neben dem Strich
+  const xe = x(p[p.length - 1]); svg.appendChild(svgEl("circle", { cx: xe, cy: y, r: 9, fill: "var(--blaurand)" }));
+  const letzt = b.spruenge[b.spruenge.length - 1];
+  b.richtung.hidden = fertig || (letzt && letzt.groesse.wert == null);
+  b.richtung.style.top = (y - 32) + "px";
+  const nrEl = b.box.querySelector(".bahn-nr"); if (nrEl) nrEl.style.top = (y - 72) + "px";
+}
+function springe(b, dir) {
+  if (fertig) return;
+  const letzt = b.spruenge[b.spruenge.length - 1];
+  if (letzt && letzt.groesse.wert == null) return E.aktiviere(letzt.groesse);
+  const s = { dir, falsch: false };
+  s.oben = T.el("div", "marke oben"); s.oben.innerHTML = `<span class="vz" aria-hidden="true">${dir > 0 ? "+" : "−"}</span>`;
+  s.unten = T.el("div", "marke unten");
+  b.box.append(s.oben, s.unten);
+  const n = b.spruenge.length + 1;
+  s.groesse = E.feld(s.oben, { stellen: stellen(), label: `Sprung ${n} ${dir > 0 ? "plus" : "minus"}`, onEingabe: () => { zeichne(b); }, klein: true, gliedern: true });
+  s.lande = E.feld(s.unten, { stellen: stellen(), label: `Landestelle nach Sprung ${n}`, onEingabe: () => { s.falsch = false; s.lande.markiere(""); }, klein: true, gliedern: true });
+  b.spruenge.push(s); zeichne(b); E.aktiviere(s.groesse);
+  T.melde(rueck, "", "");
+}
+function zurueck(b) {
+  b = b || [...bahnen].reverse().find(x => x.spruenge.length); if (!b || fertig || !b.spruenge.length) return;
+  const s = b.spruenge.pop(); s.oben.remove(); s.unten.remove();
+  E.felder = E.felder.filter(f => f !== s.groesse && f !== s.lande); E.aktiviere(null);
+  zeichne(b);
+}
+
+// ---------- Aufgabe ----------
+function neu(aus = []) {
+  T.stop(); fertig = false; versuche = 0;
+  bahnen.forEach(b => b.box.remove()); bahnen = []; E.leere(); aufgBox.innerHTML = "";
+  for (let n = 0; n < 20; n++) {
+    aufg = A.plusMinus({ klasse, niveau, op: weg === "ergaenzen" ? "minus" : op });
+    if (!vorher.includes(aufg.text) && !aus.includes(aufg.text)) break;
+  }
+  vorher.push(aufg.text); if (vorher.length > 10) vorher.shift();
+  aufgBox.insertAdjacentHTML("beforeend", `<span>${aufg.text} =</span>`);
+  aufg.feld = E.feld(aufgBox, { stellen: stellen() + 1, label: "Ergebnis", gliedern: true });
+  neueBahn(1);
+  const wegText = { frei: "", schrittweise: " Springe nur in eine Richtung.", hilfsaufgabe: " Springe erst bis zur runden Zahl, dann zurück.", ergaenzen: "" }[weg];
+  T.auftrag(ergaenzen() ? `Ergänze: Springe von ${A.zahl(aufg.b)} bis ${A.zahl(aufg.a)}.` : `Rechne am Rechenstrich.${wegText}`, "auftrag-rechnen");
+  T.melde(rueck, "", "");
+  muster.textContent = aufg.op === "minus" && ergaenzen() ? `Ich springe von ${A.zahl(aufg.b)} bis … Das sind zusammen …` : "Ich rechne erst …, dann …";
+  setzeDenk();
+  S.dataset.start = start(); S.dataset.ziel = ziel(); S.dataset.ergebnis = aufg.r;
+  return aufg.text;
+}
+function setzeDenk() {
+  const { a, b, op: o } = aufg, z = A.zahl;
+  const rund = [10, 100, 1000, 10000, 100000].map(u => Math.round(b / u) * u).find(v => v !== b && Math.abs(v - b) <= 2 * (v / 100 > 1 ? v / 100 : 1));
+  let sagt;
+  if (o === "minus" && b > a * .8) sagt = `Ich springe von ${z(b)} bis ${z(a)}. Das geht schnell.`;
+  else if (rund) sagt = `Ich rechne erst ${z(a)} ${o === "plus" ? "+" : "−"} ${z(rund)} und dann ${o === "plus" ? "−" : "+"} ${z(rund - b)}.`;
+  else sagt = `Ich rechne erst ${o === "plus" ? "plus" : "minus"} die ${klasse === 2 ? "Zehner" : "großen Stellen"}, dann den Rest.`;
+  denk.setze({ figur: "mia", pose: "erklaert", sagt, frage: `Welcher Weg ist bei ${aufg.text} geschickt? Warum?` });
+}
+
+// ---------- Prüfen ----------
+function pruefe() {
+  if (fertig) return;
+  E.aktiviere(null);
+  const meld = [];
+  let alles = true;
+  for (const b of bahnen) {
+    const n = b.nr > 1 ? " (2. Weg)" : "";
+    if (!b.spruenge.length) { alles = false; meld.push(`Mach einen Sprung vom Start aus.${n}`); continue; }
+    let vor = start(), leer = false;
+    b.spruenge.forEach(s => {
+      s.falsch = false;
+      if (s.groesse.wert == null || s.lande.wert == null) { leer = true; [s.groesse, s.lande].forEach(f => f.wert == null && f.markiere("noch")); return; }
+      const soll = vor + s.dir * s.groesse.wert;
+      if (s.lande.wert !== soll) { s.falsch = true; s.lande.markiere("noch"); } else s.lande.markiere("ok");
+      vor = s.lande.wert;
+    });
+    if (leer) { alles = false; meld.push(`Fülle alle Felder am Strich aus.${n}`); zeichne(b); continue; }
+    const falsche = b.spruenge.filter(s => s.falsch);
+    if (falsche.length) { alles = false; versuche++;
+      const i = b.spruenge.indexOf(falsche[0]);
+      meld.push(`Sprung ${i + 1}: Wo landest du${b.spruenge[i].dir > 0 ? " nach plus" : " nach minus"} ${A.zahl(b.spruenge[i].groesse.wert)}?${n}`); }
+    const ende = b.spruenge[b.spruenge.length - 1].lande.wert;
+    if (!falsche.length && ende !== ziel()) {
+      alles = false; versuche++;
+      if (aufg.op === "minus" && !ergaenzen() && b.spruenge.every(s => s.dir > 0)) { b.spruenge.forEach(s => s.falsch = true); meld.push("Bei Minus springst du nach links."); }
+      else meld.push(`Du bist bei ${A.zahl(ende)}. ${ergaenzen() ? `Du willst bis ${A.zahl(ziel())}.` : "Das ist noch nicht das Ergebnis."}${n}`);
+    }
+    if (!falsche.length && ende === ziel()) {
+      const richtungen = new Set(b.spruenge.map(s => s.dir));
+      if (weg === "schrittweise" && richtungen.size > 1) { alles = false; meld.push(`Springe nur in eine Richtung.${n}`); }
+      if (weg === "hilfsaufgabe" && richtungen.size < 2) { alles = false; meld.push(`Hilfsaufgabe: Springe erst zu weit, dann zurück.${n}`); }
+    }
+    zeichne(b);
+  }
+  const f = aufg.feld;
+  if (alles) {
+    if (f.wert == null) { f.markiere("noch"); E.aktiviere(f); return T.melde(rueck, "noch", ergaenzen() ? "Wie weit bist du insgesamt gesprungen? Trag das Ergebnis oben ein." : "Trag das Ergebnis oben ein."); }
+    if (f.wert !== aufg.r) { versuche++; f.markiere("noch");
+      return T.melde(rueck, "noch", ergaenzen() ? "Zähl die Sprünge zusammen. Das ist das Ergebnis." : "Schau, wo dein Weg endet."); }
+    f.markiere("ok"); f.sperre(); fertig = true; bahnen.forEach(zeichne);
+    bahnen.forEach(b => b.spruenge.forEach(s => { s.groesse.sperre(); s.lande.sperre(); }));
+    T.melde(rueck, "ok", `${T.lob()} ${aufg.text} = ${A.zahl(aufg.r)}`);
+    T.auftrag(bahnen.length > 1 ? "Vergleiche die beiden Wege." : "Erkläre deinen Weg.", "auftrag-sprechen");
+    T.fertig(versuche === 0);
+    return;
+  }
+  T.melde(rueck, "noch", meld.slice(0, 2).join(" "));
+}
+function loesung() {
+  if (fertig) return;
+  versuche++;
+  bahnen.forEach(b => { while (b.spruenge.length) zurueck(b); });
+  const b = bahnen[0], d = ziel() - start();
+  springe(b, Math.sign(d) || 1); const s = b.spruenge[0];
+  s.groesse.setze(Math.abs(d)); s.lande.setze(ziel()); aufg.feld.setze(aufg.r); zeichne(b); pruefe();
+}
+
+(async function () {
+  K = await Klasse.start({ id: "rechenstrich" });
+  klasse = K.klasse; niveau = K.niveau;
+  S.classList.toggle("kl34", klasse >= 3);
+  const oWahl = T.gruppe("Rechenart", [{ wert: "plus", text: "+" }, { wert: "minus", text: "−" }, { wert: "gemischt", text: "gemischt" }], "gemischt", v => { op = v; neu(); }, "op");
+  op = oWahl.wert;
+  const wWahl = T.gruppe("Weg", [{ wert: "frei", text: "frei" }, { wert: "schrittweise", text: "schrittweise" }, { wert: "hilfsaufgabe", text: "Hilfsaufgabe" }, { wert: "ergaenzen", text: "Ergänzen" }], "frei", v => { weg = v; neu(); }, "weg");
+  weg = wWahl.wert;
+  const zSch = T.schalter("Runde Zahlen andeuten", false, v => { zehnerAn = v; bahnen.forEach(zeichne); });
+  const menue = T.kopf({ titel: "Rechenstrich", beschreibung: `Rechnen · Klasse ${klasse}`, klasse: K, farben: false,
+    onNeu: () => neu(), onLoesung: () => loesung(), extra: [oWahl, wWahl], hilfen: [zSch] });
+  menue.steuer("Zweiter Weg", () => { if (bahnen.length < 2 && !fertig) { const b = neueBahn(2); T.auftrag("Rechne noch einmal, auf einem anderen Weg.", "auftrag-rechnen"); } });
+
+  aufgBox = T.blk(80, 100, 1100, 130, "aufgabe");
+  muster = T.el("div", "muster hilfe"); T.blk(80, 790, 900, 46).appendChild(muster);
+  rueck = T.rueck(712); rueck.style.right = "340px";
+  E = Eingabe.neu({ x: 1296, y: 120 });
+  const pruefKn = T.knopf("Prüfen", () => pruefe(), "haupt");
+  rueckKn = T.knopf("↶ Rückgängig", () => zurueck());
+  const weiterKn = T.knopf("Weiter →", () => neu()); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(pruefKn, rueckKn, weiterKn);
+  rueckKn.hidden = klasse < 3;                       // Kl. 2: zwei Kinderknöpfe; zurücknehmen durch Antippen des Bogens
+  denk = T.denkanlass();
+  S.dataset.klasse = klasse;
+
+  K.wechsel(() => { klasse = K.klasse; niveau = K.niveau; S.classList.toggle("kl34", klasse >= 3); rueckKn.hidden = klasse < 3; S.dataset.klasse = klasse; vorher = []; neu(); });
+  if (!T.runde({ id: "rechenstrich", neu: (nv, aus) => { niveau = nv; weg = "frei"; return neu(aus); } })) neu();
+})();
+</script>
+</body>
+</html>

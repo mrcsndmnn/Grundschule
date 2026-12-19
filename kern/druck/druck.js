@@ -7,6 +7,8 @@
      niveau (Standard an), schrift (Silbenschrift/Druckschrift wählbar, Standard an), lineatur (aus),
      klassensatz (aus): mehrere verschiedene Blätter auf einmal,
      steuer(st, cfg, aendern): eigene Bedienelemente; mitLoesung (an), ohneKopf, baue(cfg, rnd, loesung, nummer, index) → Array von Seiten (HTML oder Element)
+     Eine Seite darf auch { html, niveau } sein: dann gilt dieses Niveau für Kopf und Fußzeile (z. B. drei Niveaus auf einen Klick).
+     zurueck: Ziel des Zurück-Links (Standard "../../")
    })
    Zufall mit Startwert: gleiche Blatt-Nummer = gleiches Blatt. Die Nummer steht klein in der Fußzeile.
    Benötigt: kern/sprache/silben.js; optional Inhalte (window.INHALTE) und Bilder (window.SPIELBILDER)
@@ -66,7 +68,7 @@
     document.body.innerHTML = "";
     const gen = document.createElement("div"); gen.className = "gen"; document.body.appendChild(gen);
     const st = document.createElement("aside"); st.className = "steuer"; st.setAttribute("aria-label", "Einstellungen");
-    st.innerHTML = `<a class="zurueck" href="../../"><span aria-hidden="true">←</span> Startseite</a>
+    st.innerHTML = `<a class="zurueck" href="${esc(def.zurueck || "../../")}"><span aria-hidden="true">←</span> Startseite</a>
       <h1>${esc(def.titel)}<small>Generator ${esc(def.nr || "")} · Druckvorlage A4</small></h1>`;
     gen.appendChild(st);
     const vorschau = document.createElement("main"); vorschau.className = "vorschau"; vorschau.setAttribute("aria-label", "Vorschau der Blätter"); gen.appendChild(vorschau);
@@ -113,18 +115,20 @@
     if (def.hinweis) st.insertAdjacentHTML("beforeend", `<p class="klein">${def.hinweis}</p>`);
 
     function blatt(inhalt, loes, k, seiteNr, seitenGesamt) {
+      let nv = cfg.niveau;
+      if (inhalt && typeof inhalt === "object" && "html" in inhalt) { nv = inhalt.niveau || nv; inhalt = inhalt.html; }
       const b = document.createElement("section"); b.className = "blatt" + (cfg.schrift === "druck" ? "" : " silben");
       b.setAttribute("aria-label", (loes ? "Lösung" : "Blatt") + (seitenGesamt > 1 ? " Seite " + seiteNr : ""));
       const innen = document.createElement("div"); innen.className = "innen"; b.appendChild(innen);
       if (!def.ohneKopf) {
         const a = def.auftrag ? def.auftrag(cfg) : null;
         innen.insertAdjacentHTML("beforeend", `<div class="b-kopf"><span class="feld">Name:</span><span class="feld kurz">Datum:</span></div>
-          <div class="b-titel"><h2>${esc(def.blattTitel ? def.blattTitel(cfg) : def.titel)}</h2>${loes ? '<span class="loesung">Lösung</span>' : ""}${def.niveau !== false ? `<span class="sterne" aria-label="Niveau ${cfg.niveau}">${D.sterne(cfg.niveau)}</span>` : ""}</div>` +
+          <div class="b-titel"><h2>${esc(def.blattTitel ? def.blattTitel(cfg) : def.titel)}</h2>${loes ? '<span class="loesung">Lösung</span>' : ""}${def.niveau !== false ? `<span class="sterne" aria-label="Niveau ${nv}">${D.sterne(nv)}</span>` : ""}</div>` +
           (a ? `<div class="b-auftrag"><span class="symbole">${(a.symbole || []).map(s => D.bild(s)).join("")}</span><span>${D.w(a.text)}</span></div>` : ""));
       }
       if (typeof inhalt === "string") innen.insertAdjacentHTML("beforeend", inhalt); else if (inhalt) innen.appendChild(inhalt);
       const info = def.info ? def.info(cfg) : "";
-      innen.insertAdjacentHTML("beforeend", `<div class="b-fuss">${esc(def.nr || "")} · Blatt ${nr + k}${def.niveau !== false ? " · Niveau " + D.sterne(cfg.niveau).replace(/☆/g, "") : ""}${info ? " · " + esc(info) : ""}${loes ? " · Lösung" : ""}</div>`);
+      innen.insertAdjacentHTML("beforeend", `<div class="b-fuss">${esc(def.nr || "")} · Blatt ${nr + k}${def.niveau !== false ? " · Niveau " + D.sterne(nv).replace(/☆/g, "") : ""}${info ? " · " + esc(info) : ""}${loes ? " · Lösung" : ""}</div>`);
       return b;
     }
     function zeichne() {

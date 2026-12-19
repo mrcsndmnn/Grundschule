@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Rechenblätter – Generator</title>
+<link rel="stylesheet" href="../../../kern/druck/druck.css">
+<style>
+.rb{font-size:15pt}
+.rb .raster{display:grid;grid-template-columns:1fr 1fr;gap:7mm 10mm;margin-top:6mm}
+.rb .raster.drei{grid-template-columns:1fr 1fr 1fr}
+.rb .pk{border:.4mm solid #b9c2bc;border-radius:3mm;padding:3mm 4mm}
+.rb .pk .t{display:flex;align-items:baseline;gap:2mm;white-space:nowrap;line-height:2.05}
+.rb .pk .t .a{min-width:30mm;text-align:right}
+.rb .luecke{display:inline-block;min-width:16mm;border-bottom:.35mm solid #1d2320;text-align:center;font-weight:700;color:#2f7d4f}
+.rb .loes .luecke{color:#2f7d4f}
+.rb .auffaellig{margin-top:3mm;font-size:12pt;color:#5d6862}
+.rb svg text{font-family:Andika,"Comic Sans MS",sans-serif}
+.rb .rs{margin-top:5mm}
+.rb .rs .aufg{font-size:16pt;font-weight:700;color:#1d2320}
+.rb .rs{margin-top:9mm}
+.rb .klein{font-size:11pt;color:#5d6862}
+</style>
+</head>
+<body>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/mathe/aufgaben.js"></script>
+<script src="../../../kern/druck/druck.js"></script>
+<script>
+const A = Aufgaben, D = Druck, z = A.zahl;
+const FORMAT = { paeckchen: "Päckchen", entdecker: "Entdeckerpäckchen", mauern: "Zahlenmauern", dreiecke: "Rechendreiecke", rechenstrich: "Rechenstrich" };
+const OPZ = { plus: "+", minus: "−" };
+const luecke = (v, loes, mm = 18) => `<span class="luecke" style="min-width:${mm}mm">${loes ? z(v) : "&nbsp;"}</span>`;
+
+// ---------- Päckchen ----------
+function paeckchen(cfg, rnd, loes, nv, entdecker) {
+  const n = entdecker ? 4 : 6, l = [];
+  for (let p = 0; p < n; p++) {
+    const ts = A.paeckchen({ klasse: cfg.klasse, niveau: nv, op: cfg.op, entdecker }, rnd);
+    const breite = cfg.klasse === 4 ? 26 : 16;
+    l.push(`<div class="pk">${ts.map(t => `<div class="t"><span class="a">${z(t.a)} ${OPZ[t.op]} ${z(t.b)}</span> = ${luecke(t.r, loes, breite)}</div>`).join("")}` +
+      (entdecker ? `<div class="auffaellig">Was fällt dir auf?</div>${D.linien(3, 1, 80)}` : "") + "</div>");
+  }
+  return `<div class="raster">${l.join("")}</div>`;
+}
+
+// ---------- Zahlenmauern (SVG in mm) ----------
+function mauerSvg(m, loes) {
+  const n = m.stufen, w = n === 3 ? 25 : m.klasse === 4 ? 21 : 20, h = n === 3 ? 13 : 12, B = n * w, fs = m.klasse === 4 ? 4.4 : n === 3 ? 6.5 : 5.6;
+  let s = "";
+  for (let r = 0; r < n; r++) for (let i = 0; i < n - r; i++) {
+    const x = i * w + r * w / 2, y = (n - 1 - r) * h, geg = m.gegeben.some(([a, b]) => a === r && b === i);
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#1d2320" stroke-width=".4"/>`;
+    if (geg || loes) s += `<text x="${x + w / 2}" y="${y + h / 2 + fs * .36}" font-size="${fs}" text-anchor="middle" font-weight="700" fill="${geg ? "#1d2320" : "#2f7d4f"}">${z(m.reihen[r][i])}</text>`;
+  }
+  return `<svg viewBox="-1 -1 ${B + 2} ${n * h + 2}" style="width:${B + 2}mm;height:${n * h + 2}mm" aria-hidden="true">${s}</svg>`;
+}
+function mauern(cfg, rnd, loes, nv) {
+  const st = cfg.klasse <= 2 ? 3 : 4, l = [];
+  for (let i = 0; i < 6; i++) { const m = A.mauer({ klasse: cfg.klasse, niveau: nv, stufen: st }, rnd); m.klasse = cfg.klasse; l.push(`<div style="text-align:center">${mauerSvg(m, loes)}</div>`); }
+  return `<div class="raster" style="gap:16mm 6mm;margin-top:12mm">${l.join("")}</div>`;
+}
+
+// ---------- Rechendreiecke ----------
+function dreieckSvg(d, loes, kl) {
+  const P = [[40, 2], [6, 58], [74, 58]], fs = kl === 4 ? 4.2 : 5.4;
+  const innen = [[40, 24], [27, 47], [53, 47]], aussen = [[14, 26], [40, 66], [66, 26]];
+  const t = ([x, y], v, geg) => (geg || loes) ? `<text x="${x}" y="${y + 1.9}" font-size="${fs}" text-anchor="middle" font-weight="700" fill="${geg ? "#1d2320" : "#2f7d4f"}">${z(v)}</text>`
+    : `<rect x="${x - 8}" y="${y - 4.5}" width="16" height="9" rx="1.5" fill="none" stroke="#8d9892" stroke-width=".3" stroke-dasharray="1 1"/>`;
+  let s = `<polygon points="${P.map(p => p.join(",")).join(" ")}" fill="#fff" stroke="#1d2320" stroke-width=".5" stroke-linejoin="round"/>`;
+  [[0, 1], [1, 2], [2, 0]].forEach(([a, b]) => s += `<line x1="${(P[a][0] + P[b][0]) / 2}" y1="${(P[a][1] + P[b][1]) / 2}" x2="40" y2="39" stroke="#b9c2bc" stroke-width=".4"/>`);
+  d.innen.forEach((v, i) => s += t(innen[i], v, d.gegeben.innen[i]));
+  d.aussen.forEach((v, i) => s += t(aussen[i], v, d.gegeben.aussen[i]));
+  return `<svg viewBox="0 0 80 70" style="width:80mm;height:70mm" aria-hidden="true">${s}</svg>`;
+}
+function dreiecke(cfg, rnd, loes, nv) {
+  const l = []; for (let i = 0; i < 6; i++) l.push(`<div style="text-align:center">${dreieckSvg(A.dreieck({ klasse: cfg.klasse, niveau: nv }, rnd), loes, cfg.klasse)}</div>`);
+  return `<div class="raster" style="gap:4mm 4mm;margin-top:4mm">${l.join("")}</div>`;
+}
+
+// ---------- Rechenstrich: Aufgabe, leerer Strich; Lösung mit einem möglichen Weg ----------
+function wegVon(t, kl) {
+  const u = kl === 2 ? 10 : kl === 3 ? 100 : 10000, s = t.op === "plus" ? 1 : -1;
+  const gross = Math.floor(t.b / u) * u, rest = t.b - gross;
+  return [gross, rest].filter(Boolean).map(v => v * s);
+}
+function strichSvg(t, loes, kl) {
+  const W = 176, y = 26;
+  let s = `<line x1="2" y1="${y}" x2="${W - 2}" y2="${y}" stroke="#1d2320" stroke-width=".6"/>`;
+  if (loes) {
+    const weg = wegVon(t, kl), p = [t.a]; weg.forEach(v => p.push(p[p.length - 1] + v));
+    const lo = Math.min(...p), hi = Math.max(...p), x = v => 12 + (v - lo) / (hi - lo || 1) * (W - 24);
+    p.forEach(v => s += `<line x1="${x(v)}" y1="${y - 2}" x2="${x(v)}" y2="${y + 2}" stroke="#1d2320" stroke-width=".5"/><text x="${x(v)}" y="${y + 7}" font-size="4.4" text-anchor="middle">${z(v)}</text>`);
+    weg.forEach((v, i) => { const xa = x(p[i]), xb = x(p[i + 1]), xm = (xa + xb) / 2, hb = Math.min(14, 4 + Math.abs(xb - xa) * .25);
+      s += `<path d="M${xa} ${y - 1} Q${xm} ${y - 1 - 2 * hb} ${xb} ${y - 1}" fill="none" stroke="#2f7d4f" stroke-width=".5"/><text x="${xm}" y="${y - hb - 3}" font-size="4.2" text-anchor="middle" fill="#2f7d4f">${v > 0 ? "+" : "−"}${z(Math.abs(v))}</text>`; });
+  }
+  return `<svg viewBox="0 0 ${W} 36" style="width:${W}mm;height:36mm" aria-hidden="true">${s}</svg>`;
+}
+function rechenstrich(cfg, rnd, loes, nv) {
+  const l = [];
+  for (let i = 0; i < 4; i++) { const t = A.plusMinus({ klasse: Math.max(2, cfg.klasse), niveau: nv, op: cfg.op }, rnd);
+    l.push(`<div class="rs"><div class="aufg">${t.text} = ${luecke(t.r, loes, cfg.klasse === 4 ? 28 : 18)}</div>${strichSvg(t, loes, Math.max(2, cfg.klasse))}</div>`); }
+  return (loes ? '<p class="klein">Ein möglicher Weg; andere Wege sind auch richtig.</p>' : "") + l.join("");
+}
+
+const BAUE = { paeckchen: (c, r, l, n) => paeckchen(c, r, l, n, false), entdecker: (c, r, l, n) => paeckchen(c, r, l, n, true), mauern, dreiecke, rechenstrich };
+
+Druck.start({
+  id: "rechenblaetter", titel: "Rechenblätter", nr: "MG1", zurueck: "../../../",
+  schrift: false,
+  blattTitel: cfg => FORMAT[cfg.format],
+  auftrag: cfg => ({ symbole: [], text: { paeckchen: "Rechne.", entdecker: "Rechne. Was fällt dir auf? Schreibe.", mauern: "Fülle die Zahlenmauern aus. Zwei Steine nebeneinander ergeben den Stein darüber.",
+    dreiecke: "Fülle die Rechendreiecke aus. Zwei Innenzahlen ergeben zusammen die Außenzahl.", rechenstrich: "Rechne am Rechenstrich. Zeichne deine Sprünge." }[cfg.format] }),
+  optionen: [
+    { key: "klasse", label: "Klasse", werte: [1, 2, 3, 4].map(k => ({ wert: k, text: String(k), aria: "Klasse " + k })), std: 2 },
+    { key: "format", label: "Format", werte: Object.keys(FORMAT).map(f => ({ wert: f, text: FORMAT[f] })), std: "paeckchen" },
+    { key: "op", label: "Rechenart (Päckchen, Rechenstrich)", werte: [{ wert: "plus", text: "+" }, { wert: "minus", text: "−" }, { wert: "gemischt", text: "gemischt" }], std: "gemischt" },
+    { key: "dreiNiveaus", label: "Drei Niveaus auf einen Klick (★, ★★, ★★★)", schalter: true, std: false },
+  ],
+  info: cfg => `Klasse ${cfg.klasse}`,
+  hinweis: "Die Aufgaben kommen aus denselben Erzeugern wie die Tafelbilder Rechenstrich und Zahlenmauern. Klasse 1: Zahlen bis 20 (Rechenstrich ab Klasse 2).",
+  baue(cfg, rnd, loes) {
+    const fmt = cfg.format === "rechenstrich" && cfg.klasse < 2 ? "paeckchen" : cfg.format;
+    const nvs = cfg.dreiNiveaus ? [1, 2, 3] : [cfg.niveau];
+    return nvs.map(nv => ({ niveau: nv, html: `<div class="rb${loes ? " loes" : ""}">${BAUE[fmt](cfg, rnd, loes, nv)}</div>` }));
+  },
+});
+</script>
+</body>
+</html>

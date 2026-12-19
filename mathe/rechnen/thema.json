@@ -1,0 +1,63 @@
+{
+ "id": "rechnen",
+ "titel": "Rechnen",
+ "fach": "Mathematik",
+ "beschreibung": "Plus und Minus halbschriftlich am Rechenstrich, Zahlenmauern, Rechendreiecke und Zahlenketten – von Klasse 1 bis 4.",
+ "tafelbilder": [
+  {
+   "id": "rechenstrich",
+   "nr": "M7",
+   "titel": "Rechenstrich",
+   "beschreibung": "Plus und Minus am leeren Zahlenstrahl: Sprünge zeichnen, Wege vergleichen, Hilfsaufgabe und Ergänzen.",
+   "pfad": "rechenstrich/",
+   "art": "tafelbild",
+   "klassen": [2, 3, 4],
+   "lehrplan": ["M.ZO.ZR.2.1", "M.ZO.ZR.2.3", "M.ZO.ZR.4.1", "M.ZO.FR.2.1", "M.ZO.FR.4.1", "M.P.DA.4.4"],
+   "profil": {
+    "2": {
+     "zahlenraum": 100
+    },
+    "3": {
+     "zahlenraum": 1000
+    },
+    "4": {
+     "zahlenraum": 1000000
+    }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 60,
+   "svg": "<path d=\"M4 32 H40\"/><path d=\"M8 30 Q15 14 22 30 M22 30 Q31 10 38 30\"/>"
+  },
+  {
+   "id": "zahlenmauern",
+   "nr": "M18",
+   "titel": "Zahlenmauern, Rechendreiecke, Zahlenketten",
+   "beschreibung": "Substanzielle Aufgabenformate lösen und erforschen: Was passiert mit dem Deckstein, wenn ein Grundstein größer wird?",
+   "pfad": "zahlenmauern/",
+   "art": "tafelbild",
+   "klassen": [1, 2, 3, 4],
+   "lehrplan": ["M.ZO.ZR.2.1", "M.ZO.ZR.4.1", "M.P.AR.4.1", "M.P.AR.4.4", "M.P.PL.4.8", "M.P.PL.4.5"],
+   "profil": {
+    "1": {
+     "zahlenraum": 20
+    },
+    "2": {
+     "zahlenraum": 100
+    },
+    "3": {
+     "zahlenraum": 1000
+    },
+    "4": {
+     "zahlenraum": 1000000
+    }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 60,
+   "svg": "<rect x=\"4\" y=\"28\" width=\"12\" height=\"10\"/><rect x=\"16\" y=\"28\" width=\"12\" height=\"10\"/><rect x=\"28\" y=\"28\" width=\"12\" height=\"10\"/><rect x=\"10\" y=\"18\" width=\"12\" height=\"10\"/><rect x=\"22\" y=\"18\" width=\"12\" height=\"10\"/><rect x=\"16\" y=\"8\" width=\"12\" height=\"10\"/>"
+  }
+ ]
+}

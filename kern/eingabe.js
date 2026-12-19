@@ -4,7 +4,8 @@
    Sie sind Teil der Aufgabe.
 
    const E = Eingabe.neu({ x: 1300, y: 150 });       // Ziffernfeld auf der Bühne (erscheint, sobald ein Feld aktiv ist)
-   const f = E.feld(box, { stellen: 3, label: "Zahl", onEingabe(wert, f) {}, onFertig(f) {} });
+   const f = E.feld(box, { stellen: 3, label: "Zahl", onEingabe(wert, f) {}, onFertig(f) {}, gliedern: true });
+   gliedern: ab 5 Stellen in Dreiergruppen mit Leerzeichen anzeigen (125 000)
    f.wert (Zahl oder null) · f.text · f.setze(347) · f.leere() · f.markiere("ok"|"noch"|"") · f.sperre(true)
    E.aktiviere(f) · E.naechstes() · E.felder · E.leere()
    Tastatur: Ziffern, ⌫ (Rücktaste), Enter (OK, weiter zum nächsten Feld), Tab wechselt das Feld.
@@ -41,13 +42,13 @@
       if (f.onEingabe) f.onEingabe(f.wert, f);
     }
 
-    E.feld = (box, { stellen = 3, label = "Zahl", onEingabe, onFertig, klein = false, gross } = {}) => {
+    E.feld = (box, { stellen = 3, label = "Zahl", onEingabe, onFertig, klein = false, gross, gliedern = false } = {}) => {
       const b = T.el("button", "e-feld" + (klein ? " klein" : "")); b.type = "button";
       if (gross) b.style.fontSize = gross + "px";
       b.setAttribute("aria-label", label);
       const f = { el: b, text: "", stellen, onEingabe, onFertig, gesperrt: false, label,
         get wert() { return f.text === "" ? null : +f.text; },
-        zeichne() { b.innerHTML = f.text === "" ? '<span class="leer" aria-hidden="true"></span>' : T.esc(f.text); b.setAttribute("aria-label", `${label}: ${f.text || "leer"}`); },
+        zeichne() { b.innerHTML = f.text === "" ? '<span class="leer" aria-hidden="true"></span>' : T.esc(gliedern && f.text.length > 4 ? f.text.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : f.text); b.setAttribute("aria-label", `${label}: ${f.text || "leer"}`); },
         setze(v) { f.text = v == null ? "" : String(v); f.zeichne(); },
         leere() { f.setze(null); f.markiere(""); },
         markiere(art) { b.classList.remove("ok", "noch"); if (art) b.classList.add(art); },

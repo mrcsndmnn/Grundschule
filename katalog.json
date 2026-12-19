@@ -12,9 +12,19 @@
    "titel": "Einspluseins"
   },
   {
+   "pfad": "mathe/rechnen",
+   "fach": "Mathematik",
+   "titel": "Rechnen"
+  },
+  {
    "pfad": "mathe/zahlenstrahl",
    "fach": "Mathematik",
    "titel": "Zahlenstrahl"
+  },
+  {
+   "pfad": "mathe/generatoren",
+   "fach": "Mathematik",
+   "titel": "Generatoren Mathematik"
   }
  ],
  "werkzeuge": [

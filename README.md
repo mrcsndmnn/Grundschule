@@ -32,6 +32,7 @@ einstellungen/      klassenprofile.json (Zahlenraum, Rechnen, Schrift … je Kla
 lehrplan/           lehrplan-nrw.json, begriffe.json (erzeugt mit werkzeuge-dev/lehrplan.py)
   kompass/            Lehrplan-Kompass: Erwartungen × Tafelbilder, Lücken rot
 mathe/<thema>/      thema.json, Themenseite und je Tafelbild ein Ordner
+  generatoren/        Druck-Generatoren Mathematik (MG1 Rechenblätter)
 werkzeuge/          Silbenschrift-Editor
 p/                  Paket-Seite für die iPads
 tests/              Datenprüfung, Rauchtests, Rundenprotokoll je Klasse, Paketformat
