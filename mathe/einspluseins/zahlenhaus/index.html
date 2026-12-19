@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Zahlenhaus und Schüttelbox – Einspluseins</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<link rel="stylesheet" href="../../../kern/darstellungen/darstellungen.css">
+<style>
+/* Schüttelbox */
+.ganzes{text-align:center;font-size:110px;font-weight:700;line-height:1}
+.sbox{position:relative;width:760px;height:300px;margin:0 auto;border:5px solid var(--ink);border-radius:26px;background:#fbfaf6;touch-action:none;cursor:grab;overflow:hidden}
+.sbox:focus-visible{outline:5px solid var(--ok);outline-offset:6px}
+.sbox .wand{position:absolute;left:50%;top:-5px;bottom:-5px;width:8px;margin-left:-4px;background:var(--ink)}
+.sbox .seite{position:absolute;top:0;bottom:0;width:50%;display:grid;place-items:center}
+.sbox .seite.l{left:0} .sbox .seite.r{right:0}
+.sbox .reihe{display:grid;grid-template-columns:repeat(5,46px);gap:12px;justify-content:center}
+.sbox .reihe+.reihe{margin-top:14px}
+.sbox .pk{width:46px;height:46px;border-radius:50%;background:var(--plaettchen);transition:transform .35s ease}
+.sbox .deckel{position:absolute;top:8px;bottom:8px;width:calc(50% - 16px);border-radius:18px;background:#d9ded9;border:4px solid #9aa59e;
+  display:grid;place-items:center;font-size:120px;font-weight:700;color:#fff;transition:transform .4s ease,opacity .4s ease}
+.sbox .deckel.l{left:8px} .sbox .deckel.r{right:8px}
+.sbox .deckel.spalt{transform:translateY(-38%)}
+.sbox .deckel.offen{transform:translateY(-105%);opacity:0}
+.sbox.wackelt-box{animation:schuetteln .45s ease-in-out 2}
+@keyframes schuetteln{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-22px) rotate(-2deg)}75%{transform:translateX(22px) rotate(2deg)}}
+.zahlkarten .karte{min-width:84px;min-height:84px;font-size:50px!important;padding:0 12px}
+.ganz-hilfe{display:flex;justify-content:center}
+/* Zahlenhaus */
+.haus{display:flex;flex-direction:column;align-items:center}
+.dach{width:0;height:0;border-left:270px solid transparent;border-right:270px solid transparent;border-bottom:110px solid var(--ink);position:relative}
+.dach span{position:absolute;left:-60px;width:120px;top:30px;text-align:center;font-size:64px;font-weight:700;color:#fff}
+.stock{display:grid;grid-template-columns:230px 230px;border:4px solid var(--ink);border-top:0;background:#fff;cursor:default}
+.stock:first-of-type{border-top:4px solid var(--ink)}
+.stock>div{display:grid;place-items:center;font-size:var(--sf,44px);font-weight:700;height:var(--sh,56px)}
+.stock>div+div{border-left:4px solid var(--ink)}
+.stock .e-feld{font-size:calc(var(--sf,44px) * .95);height:calc(var(--sh,56px) - 10px);min-width:90px}
+.stock.wahl{background:var(--hellgelb)}
+.stock.ordnen{cursor:pointer}
+.stock.ordnen:hover{background:#f4f7f4}
+.muster{text-align:center;font-size:28px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Zahlen bis 10 (auf Niveau ●●● bis 20) zerlegen: Wie viele sind versteckt? Im Zahlenhaus alle Zerlegungen finden und ordnen." },
+  { h: "Schüttelbox", punkte: [
+    "Oben steht, wie viele Plättchen in der Box sind. Ein Kind **wischt über die Box** (hin und her), dann fallen die Plättchen nach links und rechts. Mit der Tastatur: Box auswählen und Enter drücken.",
+    "Eine Seite wird zugedeckt. Die Kinder sagen, wie viele versteckt sind, ein Kind tippt die Zahlkarte an.",
+    "Bei „noch nicht“ öffnet sich der Deckel einen Spalt." ] },
+  { h: "Zahlenhaus", punkte: [
+    "Im Dach steht die Zahl, in jedem Stockwerk eine Zerlegung. Eine Seite ist gegeben, die andere wird eingetragen (Feld antippen, Ziffernfeld).",
+    "Bei **Stockwerke: durcheinander** werden die Stockwerke danach geordnet: ein Stockwerk antippen, dann ein zweites – sie tauschen die Plätze.",
+    "**Tauschaufgaben**: als eine Zerlegung (3 und 4 = 4 und 3) oder als zwei Stockwerke." ] },
+  { h: "Niveau", punkte: ["● Zahlen bis 6 · ●● bis 10 · ●●● 11 bis 20 (nur Zerlegungen, bei denen beide Teile höchstens 10 sind)"] },
+  { h: "Hilfen", punkte: ["**Ganzes zeigen**: Unter der Box steht das Ganze als Zehner- oder Zwanzigerfeld; die versteckten Plättchen sind leere Kreise.", "**Satzmuster**: „7 ist 4 und 3.“"] },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script src="../../../kern/darstellungen/punktfeld.js"></script>
+<script>
+const T = Tafel, S = T.buehne({ id: "einspluseins-zahlenhaus" });
+
+let K, niveau = 1, modus = "box", zahlWahl = "zufall", tausch = "zwei", ordnung = "geordnet";
+let n = 7, links = 0, versteckt = "r", phase = "", versuche = 0, vorher = [];
+let oben, mitte, unten, rueck, muster, pruefKn, menue, denk, E, karten = null, ganzSch = false;
+
+const bereich = () => niveau === 1 ? [3, 6] : niveau === 2 ? [5, 10] : [11, 20];
+function waehleZahl() {
+  if (zahlWahl !== "zufall") return +zahlWahl;
+  const [a, b] = bereich(), l = []; for (let v = a; v <= b; v++) if (!vorher.includes(v)) l.push(v);
+  const z = T.wahl(l.length ? l : [a]); vorher.push(z); if (vorher.length > 3) vorher.shift(); return z;
+}
+// Zerlegungen: beide Teile höchstens 10 (wichtig ab 11)
+const teileVon = z => { const l = []; for (let a = Math.max(0, z - 10); a <= Math.min(10, z); a++) l.push(a); return l; };
+
+// ---------- Schüttelbox ----------
+function plaettchenHTML(k) {
+  let h = ""; for (let r = 0; r < Math.ceil(k / 5); r++) h += `<div class="reihe">${'<i class="pk"></i>'.repeat(Math.min(5, k - r * 5))}</div>`;
+  return h;
+}
+function baueBox() {
+  mitte.innerHTML = "";
+  const box = T.el("div", "sbox"); box.tabIndex = 0; box.setAttribute("role", "button");
+  box.setAttribute("aria-label", `Schüttelbox mit ${n} Plättchen. Wischen oder Enter zum Schütteln.`);
+  box.innerHTML = `<div class="seite l"></div><div class="seite r"></div><div class="wand"></div>`;
+  mitte.appendChild(box);
+  // Vor dem Schütteln liegen alle Plättchen links
+  box.querySelector(".seite.l").innerHTML = plaettchenHTML(n);
+  // Wischgeste: genug Weg hin und her
+  let startX = null, weg = 0, letzt = 0;
+  box.addEventListener("pointerdown", e => { startX = e.clientX; letzt = e.clientX; weg = 0; box.setPointerCapture(e.pointerId); });
+  box.addEventListener("pointermove", e => { if (startX === null) return; weg += Math.abs(e.clientX - letzt); letzt = e.clientX; });
+  box.addEventListener("pointerup", () => { if (startX !== null && weg > 120) schuetteln(); startX = null; });
+  box.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); schuetteln(); } });
+  return box;
+}
+async function schuetteln() {
+  if (phase !== "schuetteln") return;
+  phase = "faellt"; const lauf = T.lauf;
+  const box = mitte.querySelector(".sbox");
+  box.classList.add("wackelt-box");
+  await T.warte(900); if (T.lauf !== lauf) return;
+  box.classList.remove("wackelt-box");
+  // Zufällige Aufteilung; beide Seiten dürfen auch 0 sein, aber nicht zu oft
+  // meist echte Zerlegungen, selten auch 0 auf einer Seite
+  const l = teileVon(n), innen = l.filter(a => a !== 0 && a !== n);
+  links = innen.length && Math.random() < 0.85 ? T.wahl(innen) : T.wahl(l);
+  box.querySelector(".seite.l").innerHTML = plaettchenHTML(links);
+  box.querySelector(".seite.r").innerHTML = plaettchenHTML(n - links);
+  await T.warte(500); if (T.lauf !== lauf) return;
+  versteckt = T.wahl(["l", "r"]);
+  const d = T.el("div", "deckel " + versteckt, "?"); d.setAttribute("aria-hidden", "true"); box.appendChild(d);
+  box.dataset.versteckt = versteckt === "l" ? links : n - links;   // für die Tests
+  box.setAttribute("aria-label", `Schüttelbox: ${versteckt === "l" ? "links" : "rechts"} zugedeckt, ${versteckt === "l" ? n - links : links} Plättchen zu sehen.`);
+  phase = "raten";
+  T.auftrag("Wie viele sind versteckt?", "auftrag-nachdenken");
+  const werte = []; for (let v = 0; v <= Math.min(n, 20); v++) werte.push(v);
+  karten = Eingabe.karten(unten, werte, { onWahl: (w, b) => rate(w, b), groesse: 50, aria: w => "Zahl " + w });
+  karten.el.classList.add("zahlkarten");
+  zeigeGanzes();
+}
+const verdeckt = () => versteckt === "l" ? links : n - links;
+function zeigeGanzes() {
+  let g = oben.querySelector(".ganz-hilfe"); if (g) g.remove();
+  if (!ganzSch || phase !== "raten") return;
+  g = T.el("div", "ganz-hilfe"); oben.appendChild(g);
+  const pf = Punktfeld.baue(g, n <= 10 ? { zeilen: 2, spalten: 5, d: 40, abstand: 8 } : { zeilen: 2, spalten: 10, d: 34, abstand: 6 });
+  const sichtbar = n - verdeckt(); pf.setze((r, c) => r * pf.spalten + c < sichtbar);
+}
+function rate(w, b) {
+  if (phase !== "raten") return;
+  const box = mitte.querySelector(".sbox"), d = box.querySelector(".deckel"), v = verdeckt();
+  if (w === v) {
+    phase = "fertig"; karten.markiere(w, "ok"); karten.sperre(); d.classList.remove("spalt"); d.classList.add("offen");
+    const [a, c] = versteckt === "l" ? [v, n - v] : [n - v, v];
+    T.melde(rueck, "ok", `${T.lob()} ${n} ist ${a} und ${c}.`);
+    muster.textContent = `${n} ist ${a} und ${c}.`;
+    T.fertig(versuche === 0);
+    return;
+  }
+  versuche++; karten.markiere(w, "noch");
+  T.melde(rueck, "noch", `Noch nicht. Es sind ${n} Plättchen. ${n - v} kannst du sehen.`);
+  d.classList.add("spalt"); T.nach(1400, () => d.classList.remove("spalt"));
+}
+
+// ---------- Zahlenhaus ----------
+let stoecke = [], gewaehlt = null;
+function baueHaus() {
+  mitte.innerHTML = "";
+  let paare = teileVon(n).map(a => [a, n - a]);
+  if (tausch === "eine") paare = paare.filter(([a, b]) => a <= b);
+  if (ordnung === "durcheinander") paare = T.mischen(paare);
+  const haus = T.el("div", "haus"); mitte.appendChild(haus);
+  haus.innerHTML = `<div class="dach"><span>${n}</span></div>`;
+  const hoehe = Math.min(64, Math.floor(470 / paare.length)), sf = Math.max(28, Math.min(50, hoehe - 12));
+  stoecke = paare.map(([a, b], i) => {
+    const st = T.el("div", "stock"); st.style.setProperty("--sh", hoehe + "px"); st.style.setProperty("--sf", sf + "px");
+    const l = T.el("div"), r = T.el("div"); st.append(l, r); haus.appendChild(st);
+    const linksGegeben = T.wahl([true, false]);
+    const s = { el: st, a, b, feld: null, gegeben: linksGegeben ? "l" : "r" };
+    const fZelle = linksGegeben ? r : l;
+    (linksGegeben ? l : r).textContent = linksGegeben ? a : b;
+    s.feld = E.feld(fZelle, { stellen: 2, label: `Stockwerk ${i + 1}, ${linksGegeben ? "rechts" : "links"}`, onEingabe: () => { s.feld.markiere(""); T.melde(rueck, "", ""); } });
+    s.feld.el.style.fontSize = sf + "px";
+    st.addEventListener("click", () => tippeStock(s));
+    return s;
+  });
+  E.aktiviere(stoecke[0].feld);
+}
+const passtStock = s => (s.gegeben === "l" ? s.a + s.feld.wert : s.feld.wert + s.b) === n && s.feld.wert !== null;
+function pruefeHaus() {
+  if (phase === "ordnen") return pruefeOrdnung();
+  if (phase !== "fuellen") return;
+  let alle = true;
+  stoecke.forEach(s => { const ok = passtStock(s); s.feld.markiere(ok ? "ok" : s.feld.wert === null ? "" : "noch"); if (!ok) alle = false; });
+  if (!alle) {
+    versuche++;
+    const leer = stoecke.some(s => s.feld.wert === null);
+    return T.melde(rueck, "noch", leer ? "Es fehlen noch Zahlen." : `Noch nicht. In jedem Stockwerk müssen zusammen ${n} wohnen.`);
+  }
+  stoecke.forEach(s => s.feld.sperre());
+  // tatsächliche Werte übernehmen (bei Tauschaufgaben als eine Zerlegung kann das Kind die Seiten getauscht denken)
+  stoecke.forEach(s => { if (s.gegeben === "l") s.b = s.feld.wert; else s.a = s.feld.wert; });
+  if (ordnung === "durcheinander" && !geordnet()) {
+    phase = "ordnen"; stoecke.forEach(s => s.el.classList.add("ordnen"));
+    T.auftrag("Hast du alle? Ordne die Stockwerke.", "auftrag-nachdenken");
+    return T.melde(rueck, "ok", "Alle Zerlegungen stimmen. Tippe zwei Stockwerke an, um sie zu tauschen.");
+  }
+  fertigHaus();
+}
+const geordnet = () => { const l = stoecke.map(s => s.a); return l.every((v, i) => !i || v > l[i - 1]) || l.every((v, i) => !i || v < l[i - 1]); };
+function tippeStock(s) {
+  if (phase !== "ordnen") return;
+  if (!gewaehlt) { gewaehlt = s; s.el.classList.add("wahl"); return; }
+  const a = gewaehlt; a.el.classList.remove("wahl"); gewaehlt = null;
+  if (a === s) return;
+  const haus = s.el.parentNode, i = stoecke.indexOf(a), j = stoecke.indexOf(s);
+  const platzA = a.el.nextSibling === s.el ? a.el : a.el.nextSibling;
+  haus.insertBefore(a.el, s.el); haus.insertBefore(s.el, platzA === s.el ? a.el : platzA);
+  [stoecke[i], stoecke[j]] = [stoecke[j], stoecke[i]];
+  if (geordnet()) fertigHaus(); else T.melde(rueck, "", "");
+}
+function pruefeOrdnung() { if (geordnet()) fertigHaus(); else T.melde(rueck, "noch", "Noch nicht ganz geordnet. Wo ist die 0? Was kommt danach?"); }
+function fertigHaus() {
+  phase = "fertig"; pruefKn.disabled = true; stoecke.forEach(s => s.el.classList.remove("ordnen"));
+  T.melde(rueck, "ok", `${T.lob()} Das ${n}er-Haus hat ${stoecke.length} Stockwerke.`);
+  T.auftrag("Was fällt dir auf?", "auftrag-nachdenken");
+  T.fertig(versuche === 0);
+}
+
+// ---------- Ablauf ----------
+function neu() {
+  T.stop(); E.leere(); karten = null; versuche = 0; gewaehlt = null;
+  n = waehleZahl();
+  unten.innerHTML = ""; T.melde(rueck, "", ""); muster.textContent = `${n} ist … und … .`;
+  oben.innerHTML = modus === "box" ? `<div class="ganzes">${n}</div>` : "";
+  pruefKn.hidden = modus === "box"; pruefKn.disabled = false;
+  if (modus === "box") {
+    phase = "schuetteln";
+    T.auftrag(`In der Box sind ${n} Plättchen. Schüttle die Box!`, "auftrag-legen");
+    baueBox();
+  } else {
+    phase = "fuellen";
+    T.auftrag(`Fülle das ${n}er-Haus.`, "auftrag-schreiben");
+    baueHaus();
+  }
+  denk.setze({ figur: "ben", pose: "denkt", sagt: `Für die ${n} habe ich ${teileVon(n).length} Zerlegungen gefunden.`, frage: `Wie viele hat die ${n + 1}? Was fällt dir auf?` });
+  S.dataset.zahl = n;
+  return "zh-" + n;
+}
+function loesung() {
+  if (modus === "box") {
+    if (phase !== "raten") return;
+    const d = mitte.querySelector(".deckel"); d.classList.add("offen"); karten.markiere(verdeckt(), "ok"); karten.sperre(); phase = "fertig";
+    return T.melde(rueck, "grau", `Versteckt sind ${verdeckt()}.`);
+  }
+  if (phase === "fuellen") stoecke.forEach(s => { s.feld.setze(s.gegeben === "l" ? s.b : s.a); s.feld.sperre(); });
+  phase = "ordnen"; stoecke.sort((x, y) => x.a - y.a);
+  const haus = mitte.querySelector(".haus"); stoecke.forEach(s => haus.appendChild(s.el));
+  phase = "fertig"; pruefKn.disabled = true; T.melde(rueck, "grau", `Alle Zerlegungen der ${n}.`);
+}
+
+(async function () {
+  K = await Klasse.start({ id: "zahlenhaus" });
+  niveau = K.niveau;
+  const mWahl = T.gruppe("Modus", [{ wert: "box", text: "Schüttelbox" }, { wert: "haus", text: "Zahlenhaus" }], "box", v => { modus = v; neu(); }, "modus");
+  modus = mWahl.wert;
+  const zWahl = T.gruppe("Zahl", [{ wert: "zufall", text: "zufällig" }, ...[5, 6, 7, 8, 9, 10].map(z => ({ wert: String(z), text: String(z) }))], "zufall", v => { zahlWahl = v; neu(); }, "zahl");
+  zahlWahl = zWahl.wert;
+  const tWahl = T.gruppe("Tauschaufgaben", [{ wert: "zwei", text: "zwei Stockwerke" }, { wert: "eine", text: "ein Stockwerk" }], "zwei", v => { tausch = v; if (modus === "haus") neu(); }, "tausch");
+  tausch = tWahl.wert;
+  const oWahl = T.gruppe("Stockwerke", [{ wert: "geordnet", text: "geordnet" }, { wert: "durcheinander", text: "durcheinander" }], "geordnet", v => { ordnung = v; if (modus === "haus") neu(); }, "ordnung");
+  ordnung = oWahl.wert;
+  const gSch = T.schalter("Ganzes zeigen", false, v => { ganzSch = v; zeigeGanzes(); });
+  menue = T.kopf({ titel: "Zahlenhaus und Schüttelbox", beschreibung: "Einspluseins · Klasse 1 · Zerlegen bis 10 (●●● bis 20)", klasse: K, farben: false,
+    onNeu: () => neu(), onLoesung: () => loesung(), extra: [mWahl, zWahl, tWahl, oWahl], hilfen: [gSch] });
+
+  oben = T.blk(200, 100, 1200, 130); oben.style.cssText += ";display:flex;align-items:center;justify-content:center;gap:50px";
+  mitte = T.blk(100, 120, 1160, 560); mitte.style.display = "flex"; mitte.style.flexDirection = "column"; mitte.style.justifyContent = "center";
+  unten = T.blk(100, 560, 1400, 200);
+  muster = T.el("div", "muster hilfe"); T.blk(100, 770, 900, 50).appendChild(muster);
+  rueck = T.rueck(704);
+  E = Eingabe.neu({ x: 1296, y: 150 });
+  pruefKn = T.knopf("Prüfen", () => pruefeHaus(), "haupt");
+  const weiterKn = T.knopf("Weiter →", () => neu()); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(pruefKn, weiterKn);
+  denk = T.denkanlass();
+  // Schüttelbox: Box in die Mitte unter die Zahl; Karten darunter
+  const setzeLage = () => {
+    if (modus === "box") { oben.hidden = false; mitte.style.top = "230px"; mitte.style.height = "320px"; mitte.style.left = "100px"; mitte.style.width = "1400px"; unten.style.top = "570px"; }
+    else { oben.hidden = true; mitte.style.top = "110px"; mitte.style.height = "580px"; mitte.style.left = "100px"; mitte.style.width = "1160px"; }
+  };
+  const altNeu = neu; neu = (...a) => { setzeLage(); return altNeu(...a); };
+
+  K.wechsel(() => { niveau = K.niveau; vorher = []; neu(); });
+  if (!T.runde({ id: "zahlenhaus", neu: nv => { niveau = nv; modus = "box"; zahlWahl = "zufall"; return neu(); } })) neu();
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,11 @@
    "titel": "Zahlen"
   },
   {
+   "pfad": "mathe/einspluseins",
+   "fach": "Mathematik",
+   "titel": "Einspluseins"
+  },
+  {
    "pfad": "mathe/zahlenstrahl",
    "fach": "Mathematik",
    "titel": "Zahlenstrahl"

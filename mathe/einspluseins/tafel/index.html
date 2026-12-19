@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>1+1-Tafel und Nachbaraufgaben – Einspluseins</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<style>
+.tafel{position:relative}
+.tafel .gitter{display:grid;gap:6px}
+.tk{font-family:var(--font);font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:0;
+  cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.tk:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+/* Kernaufgaben (Hilfe „Kernaufgaben farbig“): Formen statt nur Farbe – Rahmen und Unterstreichung */
+.kern-an .tk.k-doppel{background:#fde9b8;border-color:#c99a1c}
+.kern-an .tk.k-zehn{background:#dceaf9;border-color:#6d9fd8}
+.kern-an .tk.k-zehnerz{background:#e3f2e8;border-color:#5ea77a}
+.tk.ziel{background:var(--gelb)!important;border:5px solid var(--gelbrand)!important}
+.tk.helfer{background:var(--hellblau)!important;border:5px solid var(--blaurand)!important}
+.tk.tausch{border:5px dashed var(--ok)!important}
+.tk.gedimmt{opacity:.35}
+.linie{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.linie line{stroke:var(--blaurand);stroke-width:6;stroke-linecap:round}
+.linie path{fill:none;stroke:var(--ok);stroke-width:5;stroke-dasharray:12 8}
+.aufgabe{text-align:center}
+.aufgabe .gross{font-size:96px;font-weight:700;line-height:1.05;white-space:nowrap}
+.aufgabe .gleich{min-height:100px}
+.aufgabe .satz{font-size:28px;margin-top:6px;line-height:1.3}
+.ergebnis .karten{display:grid;grid-template-columns:1fr 1fr;gap:16px;justify-items:center}
+.ergebnis .karte{min-width:150px;min-height:110px}
+.legende{display:flex;gap:18px;font-size:20px;color:var(--soft);justify-content:center}
+.legende span{display:inline-flex;align-items:center;gap:6px}
+.legende i{display:inline-block;width:22px;height:16px;border-radius:4px;border:2px solid}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Schwierige Aufgaben des Einspluseins aus Kernaufgaben ableiten: Verdoppeln (7 + 7), Plus 10 (10 + 6) und Zerlegungen der 10 (6 + 4). Die Kinder lernen die Tafel als Landkarte kennen: Nachbaraufgaben liegen nebeneinander, Tauschaufgaben spiegelbildlich." },
+  { h: "So geht es", punkte: [
+    "Eine Aufgabe leuchtet gelb. Ein Kind tippt eine Kernaufgabe in der Nähe an, die hilft. Eine Linie verbindet beide, der Satz darunter erklärt die Verbindung („7 + 8 ist 1 mehr als 7 + 7“).",
+    "Dann wählt das Kind das Ergebnis. Zum Schluss zeigt ein gestrichelter Bogen die Tauschaufgabe.",
+    "Richtig ist **jede** Kernaufgabe, die passt. Der Weg wird besprochen, nicht bewertet." ] },
+  { h: "Klasse und Niveau", punkte: [
+    "**Klasse 1**: 1+1-Tafel (Aufgaben bis 10 + 10). **Klasse 2**: zusätzlich die 1−1-Tafel (Menü: **Tafel**); dort stehen die Umkehraufgaben an denselben Plätzen.",
+    "● nur Kernaufgaben · ●● Nachbaraufgaben (eins daneben) · ●●● zwei daneben" ] },
+  { h: "Hilfen", punkte: [
+    "**Kernaufgaben farbig**: Verdoppeln gelb, Plus 10 / Minus 10 blau, Zerlegungen der 10 grün (mit Legende).",
+    "**Ausschnitt** (Menü): nur ein Feld 5 × 5 um die Aufgabe, mit größeren Karten." ] },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script>
+const T = Tafel, S = T.buehne({ id: "einspluseins-tafel" });
+const NS = "http://www.w3.org/2000/svg";
+
+let K, klasse = 1, niveau = 1, art = "plus", ausschnitt = "ganz", kernAn = false;
+let ziel = null, helfer = null, phase = "", versuche = 0, vorher = [], karten = null;
+let tafelBox, gitter, svg, aufgabeBox, ergebnisBox, rueck, legende, menue, denk;
+let kartenEls = new Map();
+
+// Karte (a, b): Plus-Tafel a + b; Minus-Tafel (a + b) − a  (Umkehraufgabe am selben Platz)
+const text = (a, b) => art === "plus" ? `${a} + ${b}` : `${a + b} − ${a}`;
+const wert = (a, b) => art === "plus" ? a + b : b;
+const schluessel = (a, b) => a + "," + b;
+const istKern = (a, b) => a === b || a === 10 || b === 10 || a + b === 10;
+const kernArt = (a, b) => a === b ? "doppel" : a === 10 || b === 10 ? "zehn" : a + b === 10 ? "zehnerz" : "";
+const KERN_NAME = { doppel: art => art === "plus" ? "Verdoppeln" : "Halbieren", zehn: art => art === "plus" ? "Plus 10" : "Minus 10", zehnerz: () => "Zerlegung der 10" };
+const abstand = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+
+// ---------- Aufgaben ----------
+function waehleZiel(aus = []) {
+  const l = [];
+  for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) {
+    if (vorher.includes(schluessel(a, b)) || aus.includes("t-" + art + "-" + schluessel(a, b))) continue;
+    if (niveau === 1) { if (istKern(a, b)) l.push([a, b]); continue; }
+    if (istKern(a, b)) continue;
+    const naechster = Math.min(...kerne().map(k => abstand(k, [a, b])));
+    if (niveau === 2 ? naechster === 1 : naechster === 2) l.push([a, b]);
+  }
+  const z = T.wahl(l.length ? l : [[7, 8]]);
+  vorher.push(schluessel(...z)); if (vorher.length > 8) vorher.shift();
+  return z;
+}
+const kerne = () => { const l = []; for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) if (istKern(a, b)) l.push([a, b]); return l; };
+// Passt eine angetippte Karte als Hilfe? Kernaufgabe, nah dran (höchstens 2 Schritte) oder die Tauschaufgabe einer Kernaufgabe
+const hilft = p => istKern(...p) && !(p[0] === ziel[0] && p[1] === ziel[1]) && (abstand(p, ziel) <= 2 || (p[0] === ziel[1] && p[1] === ziel[0]));
+
+// ---------- Tafel zeichnen ----------
+function zeichneTafel() {
+  tafelBox.innerHTML = ""; kartenEls = new Map();
+  let r0 = 1, c0 = 1, N = 10;
+  if (ausschnitt === "fuenf") { N = 5; r0 = Math.max(1, Math.min(6, ziel[0] - 2)); c0 = Math.max(1, Math.min(6, ziel[1] - 2)); }
+  const B = ausschnitt === "fuenf" ? 200 : 102, H = ausschnitt === "fuenf" ? 96 : 50, F = ausschnitt === "fuenf" ? 44 : 25;
+  gitter = T.el("div", "gitter"); gitter.style.gridTemplateColumns = `repeat(${N}, ${B}px)`; gitter.style.gridAutoRows = H + "px";
+  tafelBox.appendChild(gitter);
+  for (let a = r0; a < r0 + N; a++) for (let b = c0; b < c0 + N; b++) {
+    const k = T.el("button", "tk", text(a, b)); k.type = "button"; k.style.fontSize = F + "px";
+    const ka = kernArt(a, b); if (ka) k.classList.add("k-" + ka);
+    k.setAttribute("aria-label", text(a, b).replace("−", "minus").replace("+", "plus") + (ka ? ", Kernaufgabe" : ""));
+    k.addEventListener("click", () => tippe([a, b], k));
+    gitter.appendChild(k); kartenEls.set(schluessel(a, b), k);
+  }
+  svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "linie"); tafelBox.appendChild(svg);
+  tafelBox.classList.toggle("kern-an", kernAn);
+}
+const mitte = k => ({ x: k.offsetLeft + k.offsetWidth / 2, y: k.offsetTop + k.offsetHeight / 2 });
+function linie(p, q) {
+  const a = kartenEls.get(schluessel(...p)), b = kartenEls.get(schluessel(...q)); if (!a || !b) return;
+  const m1 = mitte(a), m2 = mitte(b), l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", m1.x); l.setAttribute("y1", m1.y); l.setAttribute("x2", m2.x); l.setAttribute("y2", m2.y); svg.appendChild(l);
+}
+function bogen(p, q) {
+  const a = kartenEls.get(schluessel(...p)), b = kartenEls.get(schluessel(...q)); if (!a || !b) return;
+  const m1 = mitte(a), m2 = mitte(b), d = document.createElementNS(NS, "path");
+  const cx = (m1.x + m2.x) / 2 + (m2.y - m1.y) * .3, cy = (m1.y + m2.y) / 2 - (m2.x - m1.x) * .3;
+  d.setAttribute("d", `M${m1.x} ${m1.y} Q${cx} ${cy} ${m2.x} ${m2.y}`); svg.appendChild(d);
+}
+
+// ---------- Ablauf ----------
+function neu(aus) {
+  T.stop(); versuche = 0; helfer = null; karten = null;
+  ziel = waehleZiel(aus);
+  zeichneTafel();
+  kartenEls.get(schluessel(...ziel)).classList.add("ziel");
+  aufgabeBox.innerHTML = `<div class="gross">${text(...ziel)}</div><div class="gross gleich"></div><div class="satz" aria-live="polite"></div>`;
+  ergebnisBox.innerHTML = ""; T.melde(rueck, "", "");
+  if (niveau === 1) zeigeErgebnis();
+  else { phase = "helfer"; T.auftrag("Welche Aufgabe hilft dir? Tippe sie an.", "auftrag-nachdenken"); }
+  const bsp = kerne().filter(hilft).sort((p, q) => abstand(p, ziel) - abstand(q, ziel))[0];
+  denk.setze({ figur: "lina", pose: "denkt", sagt: niveau === 1 ? `${text(...ziel)} weiß ich sofort.` : `Bei ${text(...ziel)} denke ich an ${bsp ? text(...bsp) : "eine Kernaufgabe"}.`,
+    frage: niveau === 1 ? "Welche Aufgaben kannst du damit noch rechnen?" : "Welche Aufgabe hilft dir noch? Gibt es mehrere?" });
+  S.dataset.ergebnis = wert(...ziel);
+  return "t-" + art + "-" + schluessel(...ziel);
+}
+function tippe(p, k) {
+  if (phase !== "helfer") return;
+  if (p[0] === ziel[0] && p[1] === ziel[1]) return T.melde(rueck, "grau", "Das ist die Aufgabe selbst. Welche andere Aufgabe hilft?");
+  if (!hilft(p)) {
+    versuche++;
+    return T.melde(rueck, "noch", istKern(...p) ? "Diese Kernaufgabe ist weit weg. Such eine in der Nähe." : "Das ist keine Kernaufgabe. Such eine, die du sicher weißt.");
+  }
+  helfer = p; k.classList.add("helfer"); linie(p, ziel);
+  const d = wert(...ziel) - wert(...p), satz = aufgabeBox.querySelector(".satz");
+  satz.textContent = d === 0 ? `${text(...ziel)} hat dasselbe Ergebnis wie ${text(...p)}.` : `${text(...ziel)} ist ${Math.abs(d)} ${d > 0 ? "mehr" : "weniger"} als ${text(...p)}.`;
+  T.melde(rueck, "ok", `Gut! ${text(...p)} ist eine Kernaufgabe (${KERN_NAME[kernArt(...p)](art)}).`);
+  zeigeErgebnis();
+}
+function zeigeErgebnis() {
+  phase = "ergebnis";
+  T.auftrag(`Wie viel ist ${text(...ziel)}?`, "auftrag-rechnen");
+  const w = wert(...ziel), l = new Set([w]);
+  T.mischen([1, -1, 2, -2, 10, -10]).forEach(d => { const v = w + d; if (l.size < 4 && v >= 0 && v <= 20) l.add(v); });
+  karten = Eingabe.karten(ergebnisBox, [...l].sort((x, y) => x - y), { onWahl: (v, b) => waehle(v), groesse: 72, aria: v => "Ergebnis " + v });
+}
+function waehle(v) {
+  if (phase !== "ergebnis") return;
+  const w = wert(...ziel);
+  if (v !== w) { versuche++; karten.markiere(v, "noch"); return T.melde(rueck, "noch", helfer ? `Noch nicht. Was ist ${text(...helfer)}? Und dann?` : "Noch nicht. Rechne noch einmal."); }
+  phase = "fertig"; karten.markiere(v, "ok"); karten.sperre();
+  aufgabeBox.querySelector(".gleich").textContent = `= ${w}`;
+  // Tauschaufgabe (Plus) bzw. Nachbar-Umkehraufgabe (Minus) zeigen
+  const tz = [ziel[1], ziel[0]];
+  if (art === "plus" && tz[0] !== tz[1] && kartenEls.get(schluessel(...tz))) { kartenEls.get(schluessel(...tz)).classList.add("tausch"); bogen(ziel, tz);
+    T.melde(rueck, "ok", `${T.lob()} Die Tauschaufgabe ${text(...tz)} hat dasselbe Ergebnis.`); }
+  else if (art === "minus") T.melde(rueck, "ok", `${T.lob()} Umkehraufgabe: ${ziel[0]} + ${ziel[1]} = ${ziel[0] + ziel[1]}.`);
+  else T.melde(rueck, "ok", `${T.lob()} ${text(...ziel)} = ${w}.`);
+  T.auftrag("Was fällt dir auf?", "auftrag-nachdenken");
+  T.fertig(versuche === 0);
+}
+function loesung() {
+  if (phase === "helfer") { const b = kerne().filter(hilft).sort((p, q) => abstand(p, ziel) - abstand(q, ziel))[0]; if (b) tippe(b, kartenEls.get(schluessel(...b))); }
+  if (phase === "ergebnis") { versuche++; waehle(wert(...ziel)); }
+}
+
+(async function () {
+  K = await Klasse.start({ id: "tafel" });
+  klasse = K.klasse; niveau = K.niveau;
+  const tafelWahl = T.el("div");
+  const bauTafelWahl = () => {
+    tafelWahl.innerHTML = "";
+    if (klasse < 2) { art = "plus"; return; }
+    const g = T.gruppe("Tafel", [{ wert: "plus", text: "1+1-Tafel" }, { wert: "minus", text: "1−1-Tafel" }], "plus", v => { art = v; vorher = []; neu(); }, "art");
+    art = g.wert; tafelWahl.appendChild(g);
+  };
+  bauTafelWahl();
+  const aWahl = T.gruppe("Ansicht", [{ wert: "ganz", text: "ganze Tafel" }, { wert: "fuenf", text: "Ausschnitt 5 × 5" }], "ganz", v => { ausschnitt = v; neu(); }, "ausschnitt");
+  ausschnitt = aWahl.wert;
+  const kSch = T.schalter("Kernaufgaben farbig", false, v => { kernAn = v; tafelBox.classList.toggle("kern-an", v); legende.hidden = !v; });
+  menue = T.kopf({ titel: "1+1-Tafel und Nachbaraufgaben", beschreibung: `Einspluseins · Klasse ${klasse}`, klasse: K, farben: false,
+    onNeu: () => neu(), onLoesung: () => loesung(), extra: [tafelWahl, aWahl], hilfen: [kSch] });
+
+  tafelBox = T.blk(40, 120, 1080, 560, "tafel");
+  aufgabeBox = T.blk(1140, 100, 440, 400, "aufgabe");
+  ergebnisBox = T.blk(1180, 400, 360, 330, "ergebnis");
+  legende = T.blk(40, 92, 1080, 26, "legende"); legende.hidden = true;
+  legende.innerHTML = '<span><i style="background:#fde9b8;border-color:#c99a1c"></i>Verdoppeln / Halbieren</span><span><i style="background:#dceaf9;border-color:#6d9fd8"></i>mit 10</span><span><i style="background:#e3f2e8;border-color:#5ea77a"></i>Zerlegung der 10</span>';
+  rueck = T.rueck(706); rueck.style.right = "420px"; rueck.style.left = "40px"; rueck.style.fontSize = "30px";
+  const weiterKn = T.knopf("Weiter →", () => neu()); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(weiterKn);
+  denk = T.denkanlass();
+
+  K.wechsel((_, w) => { klasse = K.klasse; niveau = K.niveau; if (w.klasse) bauTafelWahl(); vorher = []; neu(); });
+  if (!T.runde({ id: "tafel", neu: (nv, aus) => { niveau = nv; return neu(aus); } })) neu();
+})();
+</script>
+</body>
+</html>

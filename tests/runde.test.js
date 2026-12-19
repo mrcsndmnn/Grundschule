@@ -23,6 +23,26 @@ const LOESEN = {
     const n = await frame.locator("[data-anzahl]").getAttribute("data-anzahl");
     await frame.getByRole("button", { name: "Zahl " + n, exact: true }).click();
   },
+  // Schüttelbox: Box mit Enter schütteln, dann die Zahl der versteckten Plättchen antippen
+  "mathe/einspluseins/zahlenhaus": async frame => {
+    await frame.locator(".sbox").focus(); await frame.page().keyboard.press("Enter");
+    await frame.locator(".karte").first().waitFor({ timeout: 5000 });
+    const v = await frame.locator(".sbox").getAttribute("data-versteckt");
+    await frame.getByRole("button", { name: "Zahl " + v, exact: true }).click();
+  },
+  // 1+1-Tafel: bei ●●/●●● zuerst eine helfende Kernaufgabe über das Menü „Lösung“ zeigen lassen ginge auch –
+  // hier direkt: Ergebnis aus data-ergebnis; vorher (falls nötig) eine Kernaufgabe antippen
+  "mathe/einspluseins/tafel": async frame => {
+    const S = frame.locator("#stage");
+    if (!(await frame.locator(".ergebnis .karte").count())) {
+      for (const k of await frame.locator(".tk:not(.ziel)").all()) {
+        await k.click();
+        if (await frame.locator(".ergebnis .karte").count()) break;
+      }
+    }
+    const e = await S.getAttribute("data-ergebnis");
+    await frame.getByRole("button", { name: "Ergebnis " + e, exact: true }).click();
+  },
   // Zahlen darstellen: je nach fehlender Darstellung tippen, legen oder wählen
   "mathe/zahlen/darstellen": async frame => {
     const S = frame.locator("#stage"), n = +(await S.getAttribute("data-zahl")), fehlt = await S.getAttribute("data-fehlt");

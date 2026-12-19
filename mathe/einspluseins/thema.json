@@ -1,0 +1,51 @@
+{
+ "id": "einspluseins",
+ "titel": "Einspluseins",
+ "fach": "Mathematik",
+ "beschreibung": "Zahlen zerlegen und das Einspluseins mit Kernaufgaben, Tausch- und Nachbaraufgaben lernen (Klasse 1 und 2).",
+ "tafelbilder": [
+  {
+   "id": "zahlenhaus",
+   "nr": "M5",
+   "titel": "Zahlenhaus und Schüttelbox",
+   "beschreibung": "Wie viele sind versteckt? Zahlen bis 10 zerlegen und im Zahlenhaus alle Zerlegungen finden.",
+   "pfad": "zahlenhaus/",
+   "art": "tafelbild",
+   "klassen": [1],
+   "lehrplan": ["M.ZO.SK.2.1", "M.ZO.OV.2.6", "M.P.PL.4.4", "M.P.AR.4.1"],
+   "profil": {
+    "1": {
+     "zahlenraum": 20
+    }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 40,
+   "svg": "<path d=\"M6 18 L22 6 L38 18\"/><rect x=\"9\" y=\"18\" width=\"26\" height=\"22\"/><path d=\"M22 18 V40 M9 29 H35\"/>"
+  },
+  {
+   "id": "tafel",
+   "nr": "M6",
+   "titel": "1+1-Tafel und Nachbaraufgaben",
+   "beschreibung": "Schwierige Aufgaben aus Kernaufgaben ableiten: Verdoppeln, Plus 10, Zerlegungen der 10. Tausch- und Umkehraufgaben auf der Tafel entdecken.",
+   "pfad": "tafel/",
+   "art": "tafelbild",
+   "klassen": [1, 2],
+   "lehrplan": ["M.ZO.SK.2.2", "M.ZO.ZR.2.2", "M.ZO.OV.2.6", "M.ZO.OV.2.7", "M.P.AR.4.1"],
+   "profil": {
+    "1": {
+     "zahlenraum": 20
+    },
+    "2": {
+     "zahlenraum": 20
+    }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 40,
+   "svg": "<rect x=\"6\" y=\"6\" width=\"32\" height=\"32\"/><path d=\"M6 17 H38 M6 28 H38 M17 6 V38 M28 6 V38\"/>"
+  }
+ ]
+}
