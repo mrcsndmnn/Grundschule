@@ -30,7 +30,7 @@ mathe/<thema>/      thema.json, Themenseite und je Tafelbild ein Ordner
 werkzeuge/          Silbenschrift-Editor
 p/                  Paket-Seite für die iPads
 tests/              Datenprüfung, Rauchtests, Rundenprotokoll
-fonts/              Andika (Dateien noch ablegen, siehe LIESMICH.txt)
+fonts/              Andika 7.000 von SIL (OFL), lokal eingebunden
 ```
 
 ## Neues Tafelbild

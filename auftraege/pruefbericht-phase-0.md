@@ -11,6 +11,7 @@ Stand: 19.12.2026 · Grundlage: Bauplan Anhang B, Phase 0 · Vorlage: `mrcsndmnn
 | 6 Katalog, Startseite, Rechtliches | `katalog.json`; Startseite mit Filter nach Fach, Klasse, Art und Suche (Klasse auch per `?k=`); Themenseiten aus `thema.json` (`kern/sammlung.js`). Impressum und Datenschutz übernommen und angepasst (Lücken weiterhin gelb markiert). |
 | 7 Beispiel-Tafelbild | M3 Zahlenstrahl „Wo wohnt die Zahl?“ (Port), nur Klasse 3: Modi Ablesen, Zeigen, Partner; Bereich 0–1000, zwei Zeilen oder Ausschnitt; Niveau 1–3; Hilfen Stellenwertfarben und Satzmuster (beim Laden aus); Denk-Anlass im Menü; Rundenmodus. |
 | 8 Tests und GitHub Action | `npm test`: 21 Tests (Daten, Rauchtests bei 1600 × 900, Rundenprotokoll bis „aufgabe-fertig“), alle bestanden. Action mit Bildschirmfotos als Artefakt. |
+| 4 Schrift Andika | Andika 7.000 (Regular, Bold) als TTF aus dem offiziellen SIL-Repository `silnrsi/font-andika`, mit `OFL.txt`, in `fonts/`. Alle Seiten binden sie lokal ein. |
 | Symbole | `kern/symbole.svg`: 10 eigene Strich-Symbole (8 Arbeitsaufträge, Partner, Gruppe), Namen wie Bogen 2. |
 
 ## Noch offen (braucht Zulieferung oder Entscheidung)
@@ -18,7 +19,6 @@ Stand: 19.12.2026 · Grundlage: Bauplan Anhang B, Phase 0 · Vorlage: `mrcsndmnn
 | Schritt | Was fehlt |
 | --- | --- |
 | 3 Bilderbogen 2 (Symbole) | Bogen 1 (Figuren) liegt schon in `kern/figuren/`. Bogen 2 ist noch nicht hochgeladen (`inhalte/bilder/_boegen/symbole/`). |
-| 4 Schrift Andika | Die woff2-Dateien fehlen (wie im alten Repo). Bis dahin zeigen die Seiten eine Ersatzschrift; die Tests übergehen nur diese fehlenden Dateien. |
 | 5 Lehrplan-Datei | Die PDF `ps_lp_sammelband_2021_08_02.pdf` liegt nicht im Repo. `lehrplan-nrw.json` enthält deshalb nur Gerüst (Fächer, Bereiche, Schwerpunkte) und die zwei Erwartungen, auf die das Beispiel verweist (Kurzfassung, `wortlaut: null`). `begriffe.json` ist ein Auszug aus dem Bauplan. |
 | Farben | Stellenwertfarben vorläufig wie im alten Repo (Einer blau, Zehner rot, Hunderter grün). |
 

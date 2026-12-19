@@ -17,7 +17,7 @@ function playwright() {
 
 const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp",
-  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
+  ".woff2": "font/woff2", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
 // Statischer Server für das Repo (wie GitHub Pages: Ordner → index.html)
 function server(extra = {}) {
@@ -50,17 +50,14 @@ function seiten() {
   return l;
 }
 
-// Fehlende Schriftdateien (fonts/ noch leer) sind bekannt und zählen nicht als Fehler
-const schriftFehlt = url => /\/fonts\/[^/]+\.woff2$/.test(url) && !fs.existsSync(path.join(WURZEL, new URL(url).pathname));
-
 // Seite öffnen und Fehler sammeln (Konsole, Skriptfehler, fehlende Dateien)
 async function oeffne(browser, url, { breite = 1600, hoehe = 900 } = {}) {
   const seite = await browser.newPage({ viewport: { width: breite, height: hoehe } });
   const fehler = [];
   seite.on("pageerror", e => fehler.push("Skriptfehler: " + e.message));
   seite.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) fehler.push("Konsole: " + m.text()); });
-  seite.on("response", r => { if (r.status() >= 400 && !schriftFehlt(r.url())) fehler.push(r.status() + " " + r.url()); });
-  seite.on("requestfailed", r => { if (!schriftFehlt(r.url())) fehler.push("nicht geladen: " + r.url()); });
+  seite.on("response", r => { if (r.status() >= 400) fehler.push(r.status() + " " + r.url()); });
+  seite.on("requestfailed", r => fehler.push("nicht geladen: " + r.url()));
   await seite.goto(url, { waitUntil: "load" });
   await seite.waitForTimeout(300);
   return { seite, fehler };

@@ -3,8 +3,8 @@
    Bildschirm: links Einstellungen, rechts Vorschau in Originalgröße.
    Druck: nur die Blätter (Aufgabenblatt + Lösungsblatt).
    ===================================================================== */
-@font-face{font-family:"Andika";src:url("../../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Andika";src:url("../../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../fonts/Andika-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../../fonts/Andika-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 @page{size:A4 portrait;margin:15mm}
 :root{--ink:#1d2320;--soft:#5d6862;--line:#b9c2bc;--ok:#2f7d4f;--tool:#2f7d7a;--room:#e3e8e4;--font:"Andika","Comic Sans MS","Segoe UI",sans-serif;
   --der:#1f5fbf;--die:#c8322c;--das:#2f8a3e;color-scheme:light}

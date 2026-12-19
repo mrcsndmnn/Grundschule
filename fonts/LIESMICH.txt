@@ -1,7 +1,9 @@
-Hier die Schriftdateien ablegen:
-  Andika-Regular.woff2
-  Andika-Bold.woff2
+Schrift Andika, Version 7.000, von SIL Global (SIL Open Font License 1.1, siehe OFL.txt).
+Quelle: offizielles Repository von SIL, https://github.com/silnrsi/font-andika
+        (Ordner references/v7000, Stand 17.12.2026), unverändert übernommen.
+Weitere Informationen: https://software.sil.org/andika/
 
-Die Schrift Andika gibt es kostenlos bei SIL International (SIL Open Font License): https://software.sil.org/andika/
-Die Lizenzdatei (OFL.txt) mit in diesen Ordner legen.
-Fehlen die Dateien, zeigen die Seiten automatisch eine Ersatzschrift.
+  Andika-Regular.ttf   normale Schrift
+  Andika-Bold.ttf      fette Schrift
+
+Die Seiten laden die Schrift nur von hier (kein Google Fonts).

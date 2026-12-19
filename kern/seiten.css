@@ -2,8 +2,8 @@
    Gestaltung der Übersichtsseiten (Startseite, Themenseiten)
    Grundlage: Startseite von mrcsndmnn/tafelbilder.
    ===================================================================== */
-@font-face{font-family:"Andika";src:url("../fonts/Andika-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Andika";src:url("../fonts/Andika-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Andika";src:url("../fonts/Andika-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 :root{
   --bg:#f4f7f4; --card:#ffffff; --ink:#1d2320; --soft:#5d6862; --line:#d5ddd7; --accent:#2f7d4f;
   --deutsch:#a04a26; --deutsch-bg:#f8e9e2;
