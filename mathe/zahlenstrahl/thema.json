@@ -12,7 +12,7 @@
    "pfad": "wo-wohnt/",
    "art": "tafelbild",
    "klassen": [3],
-   "lehrplan": ["M.ZO.ZV.4.1", "M.P.DA.4.1"],
+   "lehrplan": ["M.ZO.ZV.4.7", "M.ZO.ZV.4.4", "M.P.DA.4.8"],
    "profil": {
     "3": { "zahlenraum": 1000 }
    },

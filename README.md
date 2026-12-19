@@ -25,7 +25,7 @@ kern/               alles Gemeinsame
   katalog.js, sammlung.js, seiten.css   Startseite und Themenseiten
   symbole.svg         Arbeitsauftrags-Symbole     figuren/   Mia, Ben, Emre, Lina
   lib/                jsPDF, html2canvas, qrcode, jsQR (mit LIZENZEN.md)
-lehrplan/           lehrplan-nrw.json, begriffe.json (vorläufig, PDF fehlt noch)
+lehrplan/           lehrplan-nrw.json, begriffe.json (erzeugt mit werkzeuge-dev/lehrplan.py)
 mathe/<thema>/      thema.json, Themenseite und je Tafelbild ein Ordner
 werkzeuge/          Silbenschrift-Editor
 p/                  Paket-Seite für die iPads

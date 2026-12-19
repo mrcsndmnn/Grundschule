@@ -10,8 +10,9 @@ Stand: 19.12.2026 · Grundlage: Bauplan Anhang B, Phase 0 · Vorlage: `mrcsndmnn
 | 2 Kern übernehmen | `tafel.js` aufgeteilt in `kern/buehne.js`, `kern/speicher.js`, `kern/zufall.js`, `kern/darstellungen/` (zahlenstrahl, stellenwerte bis Millionen, hunderterfeld). `gemeinsam/lehrkraftmenue.*` → `kern/menue.*`. Übungsrunde → `kern/runde/`, Pakete → `kern/paket/` und `p/`, Druck-Gerüst → `kern/druck/` (Niveau „Basis/Standard/Experte“, Druckschrift als Standard), Bibliotheken mit Lizenzen → `kern/lib/`, Silbenschrift → `kern/sprache/` und `werkzeuge/silbenschrift/`. Der Paket-Bauer liest jetzt `katalog.json` statt einer eigenen Themenliste. |
 | 6 Katalog, Startseite, Rechtliches | `katalog.json`; Startseite mit Filter nach Fach, Klasse, Art und Suche (Klasse auch per `?k=`); Themenseiten aus `thema.json` (`kern/sammlung.js`). Impressum und Datenschutz übernommen und angepasst (Lücken weiterhin gelb markiert). |
 | 7 Beispiel-Tafelbild | M3 Zahlenstrahl „Wo wohnt die Zahl?“ (Port), nur Klasse 3: Modi Ablesen, Zeigen, Partner; Bereich 0–1000, zwei Zeilen oder Ausschnitt; Niveau 1–3; Hilfen Stellenwertfarben und Satzmuster (beim Laden aus); Denk-Anlass im Menü; Rundenmodus. |
-| 8 Tests und GitHub Action | `npm test`: 21 Tests (Daten, Rauchtests bei 1600 × 900, Rundenprotokoll bis „aufgabe-fertig“), alle bestanden. Action mit Bildschirmfotos als Artefakt. |
+| 8 Tests und GitHub Action | `npm test`: 22 Tests (Daten, Rauchtests bei 1600 × 900, Rundenprotokoll bis „aufgabe-fertig“), alle bestanden. Action mit Bildschirmfotos als Artefakt. |
 | 4 Schrift Andika | Andika 7.000 (Regular, Bold) als TTF aus dem offiziellen SIL-Repository `silnrsi/font-andika`, mit `OFL.txt`, in `fonts/`. Alle Seiten binden sie lokal ein. |
+| 5 Lehrplan-Datei | `lehrplan-nrw.json` aus der Textfassung des Sammelbands erzeugt (`werkzeuge-dev/lehrplan.py`): Mathematik, Deutsch, Sachunterricht mit 421 Erwartungen im Wortlaut, Stufe 2 und 4, IDs nach Schema. Erwartungen über beide Spalten stehen bei beiden Stufen (`gemeinsam: true`). Das Skript gleicht je Tabelle die Zahl der Aufzählungspunkte mit den erkannten Erwartungen ab. `begriffe.json`: Deutsch vollständig aus „Unterrichtsrelevante Begriffe“; Mathematik und Sachunterricht haben im Lehrplan keine eigene Liste, für Mathematik sind die in Erwartungen genannten Fachbegriffe mit Fundstelle aufgenommen. Das Beispiel verweist jetzt auf M.ZO.ZV.4.7, M.ZO.ZV.4.4 und M.P.DA.4.8. |
 | Symbole | `kern/symbole.svg`: 10 eigene Strich-Symbole (8 Arbeitsaufträge, Partner, Gruppe), Namen wie Bogen 2. |
 
 ## Noch offen (braucht Zulieferung oder Entscheidung)
@@ -19,7 +20,6 @@ Stand: 19.12.2026 · Grundlage: Bauplan Anhang B, Phase 0 · Vorlage: `mrcsndmnn
 | Schritt | Was fehlt |
 | --- | --- |
 | 3 Bilderbogen 2 (Symbole) | Bogen 1 (Figuren) liegt schon in `kern/figuren/`. Bogen 2 ist noch nicht hochgeladen (`inhalte/bilder/_boegen/symbole/`). |
-| 5 Lehrplan-Datei | Die PDF `ps_lp_sammelband_2021_08_02.pdf` liegt nicht im Repo. `lehrplan-nrw.json` enthält deshalb nur Gerüst (Fächer, Bereiche, Schwerpunkte) und die zwei Erwartungen, auf die das Beispiel verweist (Kurzfassung, `wortlaut: null`). `begriffe.json` ist ein Auszug aus dem Bauplan. |
 | Farben | Stellenwertfarben vorläufig wie im alten Repo (Einer blau, Zehner rot, Hunderter grün). |
 
 ## Prüfung nach GESTALTUNG.md (Wo wohnt die Zahl?, Klasse 3)

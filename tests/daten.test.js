@@ -22,6 +22,16 @@ test("Lehrplan: IDs folgen dem Schema und sind eindeutig", () => {
   assert.equal(new Set(alle).size, alle.length, "doppelte Lehrplan-IDs");
 });
 
+test("Lehrplan: jede Erwartung hat Wortlaut, gemeinsame stehen bei Stufe 2 und 4", () => {
+  lehrplan.faecher.forEach(f => f.bereiche.forEach(b => (b.schwerpunkte || []).forEach(s => {
+    const erw = s.erwartungen || [];
+    erw.forEach(e => {
+      assert.ok(typeof e.wortlaut === "string" && e.wortlaut.length > 10, "Wortlaut fehlt: " + e.id);
+      if (e.gemeinsam) assert.ok(erw.some(x => x.gemeinsam && x.stufe !== e.stufe && x.wortlaut === e.wortlaut), "Gegenstück fehlt: " + e.id);
+    });
+  })));
+});
+
 test("Katalog: jedes Thema hat thema.json und Themenseite", () => {
   for (const t of katalog.themen) {
     assert.ok(t.pfad && t.fach && t.titel, "Katalogeintrag unvollständig: " + JSON.stringify(t));

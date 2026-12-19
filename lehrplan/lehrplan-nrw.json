@@ -1,65 +1,851 @@
 {
- "stand": "vorläufig",
- "hinweis": "Grundgerüst nach Bauplan Abschnitt 2 und 7.1. Die Kompetenzerwartungen mit Wortlaut werden aus dem Sammelband (ps_lp_sammelband_2021_08_02.pdf) übernommen, sobald die PDF in lehrplan/quelle/ liegt. Bis dahin stehen nur die Erwartungen, auf die schon Tafelbilder verweisen, mit einer Kurzfassung und wortlaut: null.",
- "idSchema": "<Fach>.<Bereich>.<Schwerpunkt>.<Stufe>.<Nr>; Stufe 2 = Ende der Schuleingangsphase, 4 = Ende Klasse 4; prozessbezogen: M.P.<PL|MO|KO|AR|DA>.<Stufe>.<Nr>",
+ "stand": "Lehrplan für die Primarstufe in Nordrhein-Westfalen, Sammelband 2021 (Stand 02.08.2021)",
+ "quelle": "lehrplan/quelle/ps_lp_sammelband_2021_08_02.txt (Textfassung der PDF im selben Ordner); erzeugt mit werkzeuge-dev/lehrplan.py",
+ "hinweis": "Wortlaut der Kompetenzerwartungen ohne das einleitende „Die Schülerinnen und Schüler“ und ohne Satzzeichen am Ende. Silbentrennungen und Blocksatz-Lücken der Druckfassung sind entfernt; fünf Druckfehler der Form „Raum ,auch“ sind zu „Raum, auch“ berichtigt. Nummern zählen je Schwerpunkt und Stufe in der Reihenfolge des Lehrplans.",
+ "idSchema": "<Fach>.<Bereich>.<Schwerpunkt>.<Stufe>.<Nr>; Stufe 2 = Ende der Schuleingangsphase, 4 = Ende Klasse 4; prozessbezogen (Mathematik): M.P.<PL|MO|KO|AR|DA>.4.<Nr>",
  "faecher": [
   {
    "id": "M",
    "name": "Mathematik",
+   "hinweis": "Prozessbezogene Kompetenzen nennt der Lehrplan nur für das Ende der Klasse 4. Erwartungen, die über beide Spalten laufen (gemeinsam: true), stehen mit gleichem Wortlaut bei Stufe 2 und 4. Lehrplan S. 85: Sie sollen schon am Ende der Schuleingangsphase erworben sein und werden in Klasse 3 und 4 vertieft und abgesichert.",
    "bereiche": [
     {
      "id": "P",
      "name": "Prozessbezogene Kompetenzen",
      "schwerpunkte": [
-      { "id": "PL", "name": "Problemlösen", "erwartungen": [] },
-      { "id": "MO", "name": "Modellieren", "erwartungen": [] },
-      { "id": "KO", "name": "Kommunizieren", "erwartungen": [] },
-      { "id": "AR", "name": "Argumentieren", "erwartungen": [] },
-      { "id": "DA", "name": "Darstellen", "erwartungen": [
-        { "id": "M.P.DA.4.1", "stufe": 4, "kurz": "Darstellungen nutzen und eine Darstellung in eine andere übertragen", "wortlaut": null }
-      ] }
+      {
+       "id": "PL",
+       "name": "Problemlösen",
+       "erwartungen": [
+        { "id": "M.P.PL.4.1", "stufe": 4, "wortlaut": "benennen die relevanten Informationen von Aufgabenstellungen mit eigenen Worten" },
+        { "id": "M.P.PL.4.2", "stufe": 4, "wortlaut": "stellen Fragen zu den Aufgabenstellungen und nutzen Vorerfahrungen zum Verständnis der Aufgabenstellungen" },
+        { "id": "M.P.PL.4.3", "stufe": 4, "wortlaut": "wählen für die Bearbeitung von Aufgabenstellungen geeignete Werkzeuge und (digitale) Hilfsmittel aus" },
+        { "id": "M.P.PL.4.4", "stufe": 4, "wortlaut": "entwickeln Ideen für mögliche Vorgehensweisen und gehen dabei sukzessiv strukturiert (auch algorithmisch) vor" },
+        { "id": "M.P.PL.4.5", "stufe": 4, "wortlaut": "verwenden Hilfsmittel, Strategien und Forscherfragen zur Problemlösung" },
+        { "id": "M.P.PL.4.6", "stufe": 4, "wortlaut": "bearbeiten Aufgabenstellungen eigenständig und im Austausch mit anderen" },
+        { "id": "M.P.PL.4.7", "stufe": 4, "wortlaut": "überprüfen Ergebnisse auf Plausibilität, um ggf. Fehler finden und korrigieren zu können" },
+        { "id": "M.P.PL.4.8", "stufe": 4, "wortlaut": "übertragen Zusammenhänge auf ähnliche Sachverhalte und eigene Aufgabenstellungen, u. a. durch Variation oder Fortsetzung von gegebenen Aufgaben" },
+        { "id": "M.P.PL.4.9", "stufe": 4, "wortlaut": "beschreiben, vergleichen und bewerten verschiedene Vorgehensweisen im Hinblick auf Gemeinsamkeiten und Unterschiede" }
+       ]
+      },
+      {
+       "id": "MO",
+       "name": "Modellieren",
+       "erwartungen": [
+        { "id": "M.P.MO.4.1", "stufe": 4, "wortlaut": "entnehmen realen oder simulierten Sachsituationen die für die Bearbeitung relevanten Informationen" },
+        { "id": "M.P.MO.4.2", "stufe": 4, "wortlaut": "artikulieren im Rahmen von realen oder simulierten Sachsituationen eigene Fragestellungen (u. a. in Form von Rechengeschichten, Gleichungen, Tabellen oder Zeichnungen)" },
+        { "id": "M.P.MO.4.3", "stufe": 4, "wortlaut": "verarbeiten gewonnene relevante Informationen durch Zählen, Messen, Schätzen, Recherchieren mit (digitalen) Medien" },
+        { "id": "M.P.MO.4.4", "stufe": 4, "wortlaut": "übersetzen Aufgabenstellungen aus realen oder simulierten Sachsituationen in ein mathematisches Modell" },
+        { "id": "M.P.MO.4.5", "stufe": 4, "wortlaut": "nutzen geeignete Darstellungen (u. a. Term, Tabelle, Skizze, Diagramm) auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.P.MO.4.6", "stufe": 4, "wortlaut": "lösen die Aufgabenstellungen mithilfe eines Modells" },
+        { "id": "M.P.MO.4.7", "stufe": 4, "wortlaut": "setzen das Ergebnis wieder zur realen oder simulierten Sachsituation in Beziehung und interpretieren sie als Antwort auf die Aufgabenstellung" },
+        { "id": "M.P.MO.4.8", "stufe": 4, "wortlaut": "prüfen die Ergebnisse auf Plausibilität und modifizieren ggf. ihre Vorgehensweise" },
+        { "id": "M.P.MO.4.9", "stufe": 4, "wortlaut": "finden zu vorgegebenen mathematischen Modellen passende Problemstellungen" }
+       ]
+      },
+      {
+       "id": "KO",
+       "name": "Kommunizieren",
+       "erwartungen": [
+        { "id": "M.P.KO.4.1", "stufe": 4, "wortlaut": "beschreiben Beziehungen und Gesetzmäßigkeiten anhand von Beispielen" },
+        { "id": "M.P.KO.4.2", "stufe": 4, "wortlaut": "erläutern eigene Vorgehensweisen und Ideen verständlich" },
+        { "id": "M.P.KO.4.3", "stufe": 4, "wortlaut": "benennen Kriterien guter Beschreibungen und wenden diese an" },
+        { "id": "M.P.KO.4.4", "stufe": 4, "wortlaut": "halten ihre Arbeitsergebnisse, Vorgehensweisen und Lernerfahrungen fest" },
+        { "id": "M.P.KO.4.5", "stufe": 4, "wortlaut": "präsentieren Lösungswege, Ideen und Ergebnisse mithilfe geeigneter Darstellungsformen und (digitaler) Medien" },
+        { "id": "M.P.KO.4.6", "stufe": 4, "wortlaut": "verwenden bei der Darstellung mathematischer Sachverhalte geeignete Begriffe der Unterrichtssprache und der Fachsprache, mathematische Zeichen und Konventionen" },
+        { "id": "M.P.KO.4.7", "stufe": 4, "wortlaut": "stellen Lösungswege, Ideen und Ergebnisse für andere nachvollziehbar dar (u. a. im Rahmen von Mathekonferenzen)" },
+        { "id": "M.P.KO.4.8", "stufe": 4, "wortlaut": "bearbeiten Aufgabenstellungen gemeinsam und halten sich dabei an getroffene Verabredungen bzw. Regeln" },
+        { "id": "M.P.KO.4.9", "stufe": 4, "wortlaut": "setzen eigene und fremde Standpunkte in Beziehung" }
+       ]
+      },
+      {
+       "id": "AR",
+       "name": "Argumentieren",
+       "erwartungen": [
+        { "id": "M.P.AR.4.1", "stufe": 4, "wortlaut": "stellen Vermutungen über mathematische (auch algorithmische) Muster und Strukturen an" },
+        { "id": "M.P.AR.4.2", "stufe": 4, "wortlaut": "benennen Beispiele für vermutete Zusammenhänge" },
+        { "id": "M.P.AR.4.3", "stufe": 4, "wortlaut": "vergleichen mathematische Muster und Strukturen im Hinblick auf Zusammenhänge, Gemeinsamkeiten und Unterschiede" },
+        { "id": "M.P.AR.4.4", "stufe": 4, "wortlaut": "bestätigen oder widerlegen ihre Vermutungen anhand von Beispielen" },
+        { "id": "M.P.AR.4.5", "stufe": 4, "wortlaut": "erklären allgemeine Überlegungen in Bezug auf Beziehungen und Gesetzmäßigkeiten anhand von Beispielen" },
+        { "id": "M.P.AR.4.6", "stufe": 4, "wortlaut": "begründen ihre Vorgehensweisen nachvollziehbar" },
+        { "id": "M.P.AR.4.7", "stufe": 4, "wortlaut": "hinterfragen eigene und fremde Vermutungen oder Aussagen" },
+        { "id": "M.P.AR.4.8", "stufe": 4, "wortlaut": "geben Begründungen anderer wieder" },
+        { "id": "M.P.AR.4.9", "stufe": 4, "wortlaut": "beurteilen die Nachvollziehbarkeit der Begründungen anderer" }
+       ]
+      },
+      {
+       "id": "DA",
+       "name": "Darstellen",
+       "erwartungen": [
+        { "id": "M.P.DA.4.1", "stufe": 4, "wortlaut": "setzen erarbeitete mathematische Zeichen, Tabellen, Diagramme sachgerecht ein" },
+        { "id": "M.P.DA.4.2", "stufe": 4, "wortlaut": "setzen die Strukturen von Darstellungen ein (u. a. Kraft der 5, Kraft der 10, Darstellung von Kernaufgaben)" },
+        { "id": "M.P.DA.4.3", "stufe": 4, "wortlaut": "erklären die Bedeutung von Darstellungen und setzen diese in der abgesprochenen Weise ein" },
+        { "id": "M.P.DA.4.4", "stufe": 4, "wortlaut": "setzen (eigene) analoge und digitale Darstellungen für das Bearbeiten von Aufgabenstellungen ein" },
+        { "id": "M.P.DA.4.5", "stufe": 4, "wortlaut": "setzen (eigene) analoge und digitale Darstellungen ein zur übersichtlichen Präsentation von Informationen" },
+        { "id": "M.P.DA.4.6", "stufe": 4, "wortlaut": "setzen (eigene) analoge und digitale Darstellungen ein zur Verdeutlichung von mathematischen Beziehungen" },
+        { "id": "M.P.DA.4.7", "stufe": 4, "wortlaut": "übertragen eine Darstellung in eine andere Darstellung derselben Darstellungsform" },
+        { "id": "M.P.DA.4.8", "stufe": 4, "wortlaut": "übertragen eine Darstellung in eine andere Darstellung einer anderen Darstellungsform" },
+        { "id": "M.P.DA.4.9", "stufe": 4, "wortlaut": "vergleichen und bewerten Darstellungen" }
+       ]
+      }
      ]
     },
     {
      "id": "ZO",
      "name": "Zahlen und Operationen",
      "schwerpunkte": [
-      { "id": "ZV", "name": "Zahlverständnis", "erwartungen": [
-        { "id": "M.ZO.ZV.4.1", "stufe": 4, "kurz": "Zahlen im erweiterten Zahlenraum (bis 1.000.000) darstellen, ordnen und vergleichen", "wortlaut": null }
-      ] },
-      { "id": "OV", "name": "Operationsverständnis", "erwartungen": [] },
-      { "id": "SK", "name": "Schnelles Kopfrechnen", "erwartungen": [] },
-      { "id": "ZR", "name": "Zahlenrechnen", "erwartungen": [] },
-      { "id": "ZI", "name": "Ziffernrechnen", "erwartungen": [] },
-      { "id": "UE", "name": "Überschlagendes Rechnen", "erwartungen": [] },
-      { "id": "FR", "name": "Flexibles Rechnen", "erwartungen": [] }
+      {
+       "id": "ZV",
+       "name": "Zahlverständnis",
+       "erwartungen": [
+        { "id": "M.ZO.ZV.2.1", "stufe": 2, "wortlaut": "zählen im Zahlenraum bis 100 (vorwärts, rückwärts, in Schritten, beliebige Startzahl)" },
+        { "id": "M.ZO.ZV.2.2", "stufe": 2, "wortlaut": "benennen und schreiben Zahlen im Zahlenraum bis 100" },
+        { "id": "M.ZO.ZV.2.3", "stufe": 2, "wortlaut": "stellen Zahlen im Zahlenraum bis 100 unter Anwendung der Struktur des Zehnersystems dar (Prinzip der Bündelung, Stellenwertschreibweise)" },
+        { "id": "M.ZO.ZV.2.4", "stufe": 2, "wortlaut": "wechseln bei der Zahldarstellung und der Anzahlerfassung im Zahlenraum bis 100 zwischen den verschiedenen Darstellungsformen (mit Material, bildlich, symbolisch und sprachlich)" },
+        { "id": "M.ZO.ZV.2.5", "stufe": 2, "wortlaut": "nutzen Strukturen in Zahldarstellungen zur Anzahlerfassung im Zahlenraum bis 100" },
+        { "id": "M.ZO.ZV.2.6", "stufe": 2, "wortlaut": "ordnen und vergleichen Zahlen im Zahlenraum bis 100" },
+        { "id": "M.ZO.ZV.2.7", "stufe": 2, "wortlaut": "beschreiben Beziehungen zwischen Zahlen und in Zahlenfolgen (u. a. ist der Vorgänger/Nachfolger von, ist die Hälfte/das Doppelte von, ist um x kleiner/größer als)", "gemeinsam": true },
+        { "id": "M.ZO.ZV.4.1", "stufe": 4, "wortlaut": "zählen im Zahlenraum bis 1.000.000 (vorwärts, rückwärts, in Schritten, beliebige Startzahl)" },
+        { "id": "M.ZO.ZV.4.2", "stufe": 4, "wortlaut": "benennen und schreiben Zahlen im Zahlenraum bis 1 000 000" },
+        { "id": "M.ZO.ZV.4.3", "stufe": 4, "wortlaut": "stellen Zahlen im Zahlenraum bis 1.000.000 unter Anwendung der Struktur des Zehnersystems dar (Prinzip der Bündelung, Stellenwertschreibweise)" },
+        { "id": "M.ZO.ZV.4.4", "stufe": 4, "wortlaut": "wechseln bei der Zahldarstellung und der Anzahlerfassung im Zahlenraum bis 1.000.000 zwischen den verschiedenen Darstellungsformen (mit Material, bildlich, symbolisch, sprachlich)" },
+        { "id": "M.ZO.ZV.4.5", "stufe": 4, "wortlaut": "wandeln Zahlen des Dezimalsystems in Zahlen des Binärsystems um und umgekehrt" },
+        { "id": "M.ZO.ZV.4.6", "stufe": 4, "wortlaut": "nutzen Strukturen in Zahldarstellungen zur Anzahlerfassung im Zahlenraum bis 1.000.000" },
+        { "id": "M.ZO.ZV.4.7", "stufe": 4, "wortlaut": "ordnen und vergleichen Zahlen im Zahlenraum bis 1.000.000" },
+        { "id": "M.ZO.ZV.4.8", "stufe": 4, "wortlaut": "beschreiben Beziehungen zwischen Zahlen und in Zahlenfolgen (u. a. ist der Vorgänger/Nachfolger von, ist die Hälfte/das Doppelte von, ist um x kleiner/größer als)", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "OV",
+       "name": "Operationsverständnis",
+       "erwartungen": [
+        { "id": "M.ZO.OV.2.1", "stufe": 2, "wortlaut": "ordnen Situationen des Hinzufügens, Vereinigens, Vergleichens und Additionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.2", "stufe": 2, "wortlaut": "ordnen Situationen des Abziehens, Ergänzens, Vergleichens und Subtraktionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.3", "stufe": 2, "wortlaut": "ordnen Situationen des Wiederholens, Zusammenfassens, Vergleichens und Multiplikationsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.4", "stufe": 2, "wortlaut": "ordnen Situationen des Aufteilens und Verteilens und Divisionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.5", "stufe": 2, "wortlaut": "wechseln zwischen verschiedenen Darstellungsformen von Operationen (mit Material, bildlich, symbolisch und sprachlich)", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.6", "stufe": 2, "wortlaut": "nutzen und beschreiben Rechengesetze an Beispielen (Kommutativgesetz, Assoziativgesetz, Distributivgesetz, Konstanzgesetz)", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.7", "stufe": 2, "wortlaut": "nutzen und erklären die Zusammenhänge der Operationen untereinander", "gemeinsam": true },
+        { "id": "M.ZO.OV.2.8", "stufe": 2, "wortlaut": "verwenden Fachbegriffe (plus, minus, mal, geteilt)" },
+        { "id": "M.ZO.OV.4.1", "stufe": 4, "wortlaut": "ordnen Situationen des Hinzufügens, Vereinigens, Vergleichens und Additionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.2", "stufe": 4, "wortlaut": "ordnen Situationen des Abziehens, Ergänzens, Vergleichens und Subtraktionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.3", "stufe": 4, "wortlaut": "ordnen Situationen des Wiederholens, Zusammenfassens, Vergleichens und Multiplikationsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.4", "stufe": 4, "wortlaut": "ordnen Situationen des Aufteilens und Verteilens und Divisionsaufgaben einander zu", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.5", "stufe": 4, "wortlaut": "wechseln zwischen verschiedenen Darstellungsformen von Operationen (mit Material, bildlich, symbolisch und sprachlich)", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.6", "stufe": 4, "wortlaut": "nutzen und beschreiben Rechengesetze an Beispielen (Kommutativgesetz, Assoziativgesetz, Distributivgesetz, Konstanzgesetz)", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.7", "stufe": 4, "wortlaut": "nutzen und erklären die Zusammenhänge der Operationen untereinander", "gemeinsam": true },
+        { "id": "M.ZO.OV.4.8", "stufe": 4, "wortlaut": "verwenden Fachbegriffe (Summe, Differenz, Produkt, Quotient, addieren, subtrahieren, multiplizieren und dividieren)" }
+       ]
+      },
+      {
+       "id": "SK",
+       "name": "Schnelles Kopfrechnen",
+       "erwartungen": [
+        { "id": "M.ZO.SK.2.1", "stufe": 2, "wortlaut": "lösen Aufgaben zum schnellen Kopfrechnen im Zahlenraum bis 100 (erfassen schnell strukturierte Anzahlen, zerlegen Zahlen bis 10, ergänzen auf Stufenzahlen, rechnen mit Zehnerzahlen, zählen vorwärts und rückwärts in Schritten, verdoppeln und halbieren)" },
+        { "id": "M.ZO.SK.2.2", "stufe": 2, "wortlaut": "geben die Zahlensätze des kleinen Einspluseins automatisiert wieder und leiten deren Umkehrungen sicher ab" },
+        { "id": "M.ZO.SK.2.3", "stufe": 2, "wortlaut": "geben die Kernaufgaben automatisiert wieder und leiten weitere Aufgaben des kleinen Einmaleins daraus ab" },
+        { "id": "M.ZO.SK.4.1", "stufe": 4, "wortlaut": "lösen Aufgaben zum schnellen Kopfrechnen im erweiterten Zahlenraum bis 1.000.000" },
+        { "id": "M.ZO.SK.4.2", "stufe": 4, "wortlaut": "geben alle Zahlensätze des kleinen Einmaleins automatisiert wieder und leiten deren Umkehraufgaben sicher ab" }
+       ]
+      },
+      {
+       "id": "ZR",
+       "name": "Zahlenrechnen",
+       "erwartungen": [
+        { "id": "M.ZO.ZR.2.1", "stufe": 2, "wortlaut": "lösen Additions- und Subtraktionsaufgaben im Zahlenraum bis 100 unter Ausnutzung von Rechengesetzen und Zerlegungsstrategien mündlich oder halbschriftlich" },
+        { "id": "M.ZO.ZR.2.2", "stufe": 2, "wortlaut": "rechnen vorteilhaft mithilfe von Zahlbeziehungen (u. a. Nachbarzahlen) und Rechengesetzen (u. a. Kommutativgesetz)" },
+        { "id": "M.ZO.ZR.2.3", "stufe": 2, "wortlaut": "beschreiben (eigene) Rechenwege im Zahlenraum bis 100 für andere nachvollziehbar mündlich oder schriftlich" },
+        { "id": "M.ZO.ZR.4.1", "stufe": 4, "wortlaut": "lösen Aufgaben aller vier Grundrechenarten unter Ausnutzung von Rechengesetzen und Zerlegungsstrategien mündlich oder halbschriftlich" },
+        { "id": "M.ZO.ZR.4.2", "stufe": 4, "wortlaut": "rechnen vorteilhaft mithilfe von Zahlbeziehungen und Rechengesetzen bei allen vier Grundrechenarten (u. a. Distributivgesetz, Konstanzgesetz)" },
+        { "id": "M.ZO.ZR.4.3", "stufe": 4, "wortlaut": "beschreiben und bewerten unterschiedliche Rechenwege unter dem Aspekt des vorteilhaften Rechnens im Zahlenraum bis 1.000.000 für andere nachvollziehbar mündlich oder schriftlich" }
+       ]
+      },
+      {
+       "id": "ZI",
+       "name": "Ziffernrechnen",
+       "erwartungen": [
+        { "id": "M.ZO.ZI.4.1", "stufe": 4, "wortlaut": "erläutern die schriftlichen Rechenverfahren der Addition (auch mit mehreren Summanden), der Subtraktion (mit einem Subtrahenden), der Multiplikation (auch mit mehrstelligen Faktoren) und der Division (durch einstellige Divisoren) mit Verwendung der Restschreibweise, indem sie die einzelnen Rechenschritte der Algorithmen an Beispielen in nachvollziehbarer Weise beschreiben" },
+        { "id": "M.ZO.ZI.4.2", "stufe": 4, "wortlaut": "führen die schriftlichen Rechenverfahren der Addition, Subtraktion und Multiplikation sicher aus" }
+       ]
+      },
+      {
+       "id": "UE",
+       "name": "Überschlagendes Rechnen",
+       "erwartungen": [
+        { "id": "M.ZO.UE.2.1", "stufe": 2, "wortlaut": "geben die ungefähre Größenordnung der Ergebnisse von Aufgaben im Zahlenraum bis 100 an" },
+        { "id": "M.ZO.UE.2.2", "stufe": 2, "wortlaut": "setzen die Überschlagsergebnisse zu den Aufgabenanforderungen in Beziehung und prüfen sie auf Plausibilität", "gemeinsam": true },
+        { "id": "M.ZO.UE.4.1", "stufe": 4, "wortlaut": "geben die ungefähre Größenordnung der Ergebnisse von Aufgaben im Zahlenraum bis 1.000.000 an, runden und schätzen dabei mit aufgabenabhängiger Genauigkeit" },
+        { "id": "M.ZO.UE.4.2", "stufe": 4, "wortlaut": "setzen die Überschlagsergebnisse zu den Aufgabenanforderungen in Beziehung und prüfen sie auf Plausibilität", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "FR",
+       "name": "Flexibles Rechnen",
+       "erwartungen": [
+        { "id": "M.ZO.FR.2.1", "stufe": 2, "wortlaut": "entscheiden sich aufgabenbezogen oder nach eigenen Präferenzen für eine Strategie des Zahlenrechnens (stellenweise, schrittweise, Hilfsaufgaben, Kopfrechnen) und berechnen Aufgaben" },
+        { "id": "M.ZO.FR.4.1", "stufe": 4, "wortlaut": "entscheiden sich aufgabenbezogen nach eigenen Präferenzen für eine Strategie des Zahlenrechnens oder ein schriftliches Normalverfahren, verwenden ggf. digitale Mathematikwerkzeuge und berechnen Aufgaben" }
+       ]
+      }
      ]
     },
-    { "id": "RF", "name": "Raum und Form", "schwerpunkte": [] },
-    { "id": "GM", "name": "Größen und Messen", "schwerpunkte": [] },
-    { "id": "DW", "name": "Daten, Häufigkeiten und Wahrscheinlichkeiten", "schwerpunkte": [] }
+    {
+     "id": "RF",
+     "name": "Raum und Form",
+     "schwerpunkte": [
+      {
+       "id": "RO",
+       "name": "Raumorientierung und Raumvorstellung",
+       "erwartungen": [
+        { "id": "M.RF.RO.2.1", "stufe": 2, "wortlaut": "orientieren sich nach mündlicher Anweisung im Raum" },
+        { "id": "M.RF.RO.2.2", "stufe": 2, "wortlaut": "beschreiben Wege und Lagebeziehungen (u. a. rechts, links, über, unter, hinter, vor) zwischen konkreten oder bildlich dargestellten Gegenständen" },
+        { "id": "M.RF.RO.4.1", "stufe": 4, "wortlaut": "orientieren sich nach einem Wegeplan im Raum, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.RO.4.2", "stufe": 4, "wortlaut": "beschreiben räumliche Beziehungen anhand von u. a. bildhaften Darstellungen, Anordnungen, Plänen und aus der Vorstellung" },
+        { "id": "M.RF.RO.4.3", "stufe": 4, "wortlaut": "verändern die Lage von ebenen Figuren und Körpern in der Vorstellung und benennen das Ergebnis der Bewegung (u. a. Kippbewegungen eines Würfels)" }
+       ]
+      },
+      {
+       "id": "EF",
+       "name": "Ebene Figuren",
+       "erwartungen": [
+        { "id": "M.RF.EF.2.1", "stufe": 2, "wortlaut": "identifizieren die geometrischen Grundformen (Rechteck, Quadrat, Dreieck, Kreis) und beschreiben diese mit Fachbegriffen (Seite, Ecke, Kante, Fläche)" },
+        { "id": "M.RF.EF.2.2", "stufe": 2, "wortlaut": "stellen Muster durch Legen und Fortsetzen her, beschreiben sie und erfinden eigene Muster, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.EF.2.3", "stufe": 2, "wortlaut": "stellen ebene Figuren her durch Legen, Nachlegen und Auslegen, Zerlegen und Zusammensetzen und Vervollständigen, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.EF.4.1", "stufe": 4, "wortlaut": "identifizieren weitere ebene Figuren (u. a. Sechseck, Achteck, Parallelogramm) und beschreiben diese mit Fachbegriffen (u. a. senkrecht, waagerecht, parallel, rechter Winkel)" },
+        { "id": "M.RF.EF.4.2", "stufe": 4, "wortlaut": "stellen Muster durch Fortsetzen her (u. a. Bandornamente, Parkettierungen), beschreiben sie und erfinden eigene Muster, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.EF.4.3", "stufe": 4, "wortlaut": "bestimmen und vergleichen den Flächeninhalt ebener Figuren und deren Umfang (u. a. durch Auslegen mit Einheitsquadraten oder Zerlegen in Teilstücke), auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.EF.4.4", "stufe": 4, "wortlaut": "erstellen ebene Figuren maßstäblich durch Verkleinern und Vergrößern (u. a. auf Gitterpapier)" }
+       ]
+      },
+      {
+       "id": "KP",
+       "name": "Körper",
+       "erwartungen": [
+        { "id": "M.RF.KP.2.1", "stufe": 2, "wortlaut": "identifizieren die geometrischen Körper Würfel, Quader und Kugel (auch in der Umwelt), stellen sie her, sortieren sie nach Eigenschaften und beschreiben diese mit Fachbegriffen" },
+        { "id": "M.RF.KP.2.2", "stufe": 2, "wortlaut": "stellen einfache Würfelgebäude, auch nach Plan her" },
+        { "id": "M.RF.KP.4.1", "stufe": 4, "wortlaut": "identifizieren geometrische Körper (u. a. Pyramide, Zylinder), stellen Körpermodelle her, sortieren sie nach geometrischen Eigenschaften und beschreiben diese mit Fachbegriffen" },
+        { "id": "M.RF.KP.4.2", "stufe": 4, "wortlaut": "stellen komplexere Gebäude nach Plan her, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.RF.KP.4.3", "stufe": 4, "wortlaut": "ordnen Körpern und Bauwerken ihre zweidimensionalen oder dreidimensionalen Darstellungen zu (u. a. Würfelnetze)" },
+        { "id": "M.RF.KP.4.4", "stufe": 4, "wortlaut": "bestimmen und vergleichen den Rauminhalt von Körpern mit Einheitswürfeln" }
+       ]
+      },
+      {
+       "id": "SY",
+       "name": "Symmetrie",
+       "erwartungen": [
+        { "id": "M.RF.SY.2.1", "stufe": 2, "wortlaut": "identifizieren bei einfachen ebenen Figuren Eigenschaften der Achsensymmetrie (u. a. durch Klappen, Durchstechen, Spiegeln mit dem Spiegel)" },
+        { "id": "M.RF.SY.4.1", "stufe": 4, "wortlaut": "fertigen symmetrische Figuren an (u. a. Zeichnen von Spiegelbildern auf Gitterpapier, Spiegeln mit einem Doppelspiegel) und nutzen dabei die Eigenschaften der Achsensymmetrie, auch unter Verwendung digitaler Mathematikwerkzeuge" }
+       ]
+      },
+      {
+       "id": "ZE",
+       "name": "Zeichnen",
+       "erwartungen": [
+        { "id": "M.RF.ZE.2.1", "stufe": 2, "wortlaut": "zeichnen Linien, ebene Figuren und Muster aus freier Hand und mit Hilfsmitteln (u. a. Lineal, Schablone, Gitterpapier)" },
+        { "id": "M.RF.ZE.4.1", "stufe": 4, "wortlaut": "zeichnen Bögen und zueinander parallele oder senkrechte Geraden mit Zeichengeräten (u. a. Zirkel, Geodreieck)" },
+        { "id": "M.RF.ZE.4.2", "stufe": 4, "wortlaut": "zeichnen ebene Figuren und Bauwerke in Gitter- und Punkterastern" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GM",
+     "name": "Größen und Messen",
+     "schwerpunkte": [
+      {
+       "id": "GV",
+       "name": "Größenvorstellung und Umgang mit Größen",
+       "erwartungen": [
+        { "id": "M.GM.GV.2.1", "stufe": 2, "wortlaut": "ermitteln Längen mit Messgeräten (u. a. Lineal, Zollstock) sachlich angemessen" },
+        { "id": "M.GM.GV.2.2", "stufe": 2, "wortlaut": "vergleichen und ordnen Längen, Zeitspannen und Geldbeträge" },
+        { "id": "M.GM.GV.2.3", "stufe": 2, "wortlaut": "geben Größen von vertrauten Objekten an und schätzen mithilfe von Stützpunktvorstellungen (für 1cm, 1m, 1€)" },
+        { "id": "M.GM.GV.2.4", "stufe": 2, "wortlaut": "benennen einfache Uhrzeiten (u. a. volle Stunde, halbe Stunde, Viertelstunde, Dreiviertelstunde) auf analogen und digitalen Uhren und stellen diese ein" },
+        { "id": "M.GM.GV.2.5", "stufe": 2, "wortlaut": "verwenden die Einheiten für Geldwerte (ct, €), Längen (cm, m), Zeitspannen (Minute, Stunde, Tag, Woche, Monat, Jahr) und stellen Größenangaben in unterschiedlichen Schreibweisen dar (umwandeln)" },
+        { "id": "M.GM.GV.2.6", "stufe": 2, "wortlaut": "rechnen mit Größen (nur ganzzahlige Maßzahlen)" },
+        { "id": "M.GM.GV.4.1", "stufe": 4, "wortlaut": "ermitteln Größen (u. a. Längen, Zeitspannen, Rauminhalte und Gewichte (Masse)) mit geeigneten Messgeräten" },
+        { "id": "M.GM.GV.4.2", "stufe": 4, "wortlaut": "vergleichen und ordnen Größen (u. a. Datenmengen, Längen, Gewichte (Masse))" },
+        { "id": "M.GM.GV.4.3", "stufe": 4, "wortlaut": "geben Größen von vertrauten Objekten an und schätzen mithilfe von Stützpunktvorstellungen (für 1g, 500g, 1kg, 1t, 1km)" },
+        { "id": "M.GM.GV.4.4", "stufe": 4, "wortlaut": "benennen Uhrzeiten auf analogen und auf digitalen Uhren und stellen diese ein" },
+        { "id": "M.GM.GV.4.5", "stufe": 4, "wortlaut": "verwenden zusätzlich die Einheiten für Längen (mm, km), Zeitspannen (Sekunde), Gewichte (Masse) (g, kg, t), Volumina (ml, l) und Datenmengen (Byte, kB, MB) und stellen Größenangaben in unterschiedlichen Schreibweisen dar (umwandeln)" },
+        { "id": "M.GM.GV.4.6", "stufe": 4, "wortlaut": "nutzen im Alltag gebräuchliche Bruchzahlen bei Größenangaben und wandeln diese in kleinere Einheiten um (¼, ½, ¾)" },
+        { "id": "M.GM.GV.4.7", "stufe": 4, "wortlaut": "rechnen mit Größen (auch mit Dezimalzahlen)" }
+       ]
+      },
+      {
+       "id": "SS",
+       "name": "Sachsituationen",
+       "erwartungen": [
+        { "id": "M.GM.SS.2.1", "stufe": 2, "wortlaut": "formulieren zu Spiel- und Sachsituationen sowie zu einfachen Sachaufgaben (u. a. Rechengeschichten oder Bildsachaufgaben) mathematische Fragen und Aufgabenstellungen und lösen sie" },
+        { "id": "M.GM.SS.2.2", "stufe": 2, "wortlaut": "nutzen Bearbeitungshilfen wie Zeichnungen, Skizzen zur Lösung von Sachaufgaben" },
+        { "id": "M.GM.SS.2.3", "stufe": 2, "wortlaut": "formulieren zu vorgegebenen Gleichungen Rechengeschichten oder zeichnen dazu passende Bildsachaufgaben, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.GM.SS.4.1", "stufe": 4, "wortlaut": "formulieren zu realen oder simulierten Situationen (auch in projektorientierten Problemkontexten) und zu Sachaufgaben mathematische Fragen und Aufgabenstellungen und lösen sie" },
+        { "id": "M.GM.SS.4.2", "stufe": 4, "wortlaut": "nutzen selbstständig Bearbeitungshilfen wie Tabellen, Skizzen, Diagramme zur Lösung von Sachaufgaben (u. a. zur Darstellung funktionaler Beziehungen)" },
+        { "id": "M.GM.SS.4.3", "stufe": 4, "wortlaut": "begründen, ob Näherungswerte (u. a. Schätzen, Überschlagen) ausreichen oder ein genaues Ergebnis nötig ist" },
+        { "id": "M.GM.SS.4.4", "stufe": 4, "wortlaut": "formulieren Sachaufgaben zu vorgegebenen Modellen (u. a. Gleichungen, Tabellen), auch unter Verwendung digitaler Mathematikwerkzeuge" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "DW",
+     "name": "Daten, Häufigkeiten, Wahrscheinlichkeiten",
+     "schwerpunkte": [
+      {
+       "id": "DH",
+       "name": "Daten und Häufigkeiten",
+       "erwartungen": [
+        { "id": "M.DW.DH.2.1", "stufe": 2, "wortlaut": "ermitteln Daten aus der unmittelbaren Lebenswirklichkeit und untersuchen individuelle Konsumbedürfnisse", "gemeinsam": true },
+        { "id": "M.DW.DH.2.2", "stufe": 2, "wortlaut": "stellen Daten und Häufigkeiten in Diagrammen und Tabellen dar" },
+        { "id": "M.DW.DH.2.3", "stufe": 2, "wortlaut": "entnehmen Kalendern, Diagrammen und Tabellen Daten und interpretieren sie zur Beantwortung von mathematikhaltigen sowie verbraucherrelevanten Fragestellungen", "gemeinsam": true },
+        { "id": "M.DW.DH.2.4", "stufe": 2, "wortlaut": "strukturieren Daten (unter Berücksichtigung von verbraucherrelevanten Themen) mithilfe von Tabellen, auch unter Verwendung digitaler Mathematikwerkzeuge", "gemeinsam": true },
+        { "id": "M.DW.DH.4.1", "stufe": 4, "wortlaut": "ermitteln Daten aus der unmittelbaren Lebenswirklichkeit und untersuchen individuelle Konsumbedürfnisse", "gemeinsam": true },
+        { "id": "M.DW.DH.4.2", "stufe": 4, "wortlaut": "stellen Daten und Häufigkeiten in Diagrammen und Tabellen dar, auch unter Verwendung digitaler Mathematikwerkzeuge" },
+        { "id": "M.DW.DH.4.3", "stufe": 4, "wortlaut": "entnehmen Kalendern, Diagrammen und Tabellen Daten und interpretieren sie zur Beantwortung von mathematikhaltigen sowie verbraucherrelevanten Fragestellungen", "gemeinsam": true },
+        { "id": "M.DW.DH.4.4", "stufe": 4, "wortlaut": "strukturieren Daten (unter Berücksichtigung von verbraucherrelevanten Themen) mithilfe von Tabellen, auch unter Verwendung digitaler Mathematikwerkzeuge", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "WK",
+       "name": "Wahrscheinlichkeiten",
+       "erwartungen": [
+        { "id": "M.DW.WK.2.1", "stufe": 2, "wortlaut": "bestimmen zunehmend systematischer die Anzahl verschiedener Möglichkeiten im Rahmen einfacher kombinatorischer Aufgabenstellungen", "gemeinsam": true },
+        { "id": "M.DW.WK.2.2", "stufe": 2, "wortlaut": "beschreiben die Wahrscheinlichkeit von einfachen Ereignissen (sicher, (un-)wahrscheinlich, (un-)möglich)", "gemeinsam": true },
+        { "id": "M.DW.WK.4.1", "stufe": 4, "wortlaut": "bestimmen zunehmend systematischer die Anzahl verschiedener Möglichkeiten im Rahmen einfacher kombinatorischer Aufgabenstellungen", "gemeinsam": true },
+        { "id": "M.DW.WK.4.2", "stufe": 4, "wortlaut": "beschreiben die Wahrscheinlichkeit von einfachen Ereignissen (sicher, (un-)wahrscheinlich, (un-)möglich)", "gemeinsam": true }
+       ]
+      }
+     ]
+    }
    ]
   },
   {
    "id": "D",
    "name": "Deutsch",
+   "hinweis": "Erwartungen, die über beide Spalten laufen (gemeinsam: true), stehen mit gleichem Wortlaut bei Stufe 2 und 4. Lehrplan S. 19: Sie werden in der Schuleingangsphase angebahnt und in Klasse 3 und 4 erweitert und vertieft.",
    "bereiche": [
-    { "id": "SZ", "name": "Sprechen und Zuhören", "schwerpunkte": [] },
-    { "id": "SC", "name": "Schreiben", "schwerpunkte": [] },
-    { "id": "LE", "name": "Lesen", "schwerpunkte": [] },
-    { "id": "SU", "name": "Sprache und Sprachgebrauch untersuchen", "schwerpunkte": [] }
+    {
+     "id": "SZ",
+     "name": "Sprechen und Zuhören",
+     "schwerpunkte": [
+      {
+       "id": "MA",
+       "name": "Mit anderen sprechen",
+       "erwartungen": [
+        { "id": "D.SZ.MA.2.1", "stufe": 2, "wortlaut": "sprechen angemessen hinsichtlich des Adressatenkreises und des Inhaltes", "gemeinsam": true },
+        { "id": "D.SZ.MA.2.2", "stufe": 2, "wortlaut": "sprechen an der gesprochenen Standardsprache orientiert und verständlich in Hinblick auf Artikulation und Inhalt sowie Syntax und Semantik", "gemeinsam": true },
+        { "id": "D.SZ.MA.2.3", "stufe": 2, "wortlaut": "formulieren eigene Gesprächsbeiträge unter Einhaltung gemeinsam vereinbarter Regeln" },
+        { "id": "D.SZ.MA.2.4", "stufe": 2, "wortlaut": "halten angeleitet ritualisierte Gesprächsformen (u. a. Streitschlichtungsgespräch) ein" },
+        { "id": "D.SZ.MA.2.5", "stufe": 2, "wortlaut": "beschreiben eigene Gefühle auch unterstützt durch visuelle Hilfsmittel (Symbole)" },
+        { "id": "D.SZ.MA.4.1", "stufe": 4, "wortlaut": "sprechen angemessen hinsichtlich des Adressatenkreises und des Inhaltes", "gemeinsam": true },
+        { "id": "D.SZ.MA.4.2", "stufe": 4, "wortlaut": "sprechen an der gesprochenen Standardsprache orientiert und verständlich in Hinblick auf Artikulation und Inhalt sowie Syntax und Semantik", "gemeinsam": true },
+        { "id": "D.SZ.MA.4.3", "stufe": 4, "wortlaut": "formulieren eigene Gesprächsbeiträge unter Einhaltung gemeinsam vereinbarter Regeln und nehmen Bezug auf Gesagtes" },
+        { "id": "D.SZ.MA.4.4", "stufe": 4, "wortlaut": "beteiligen sich ergebnisorientiert an unterschiedlichen Gesprächsformen (u. a. Streitschlichtungsgespräch, Beratung, kooperative Arbeitsformen, Diskussion) und bewerten die soziale Interaktion und den inhaltlichen Ertrag" },
+        { "id": "D.SZ.MA.4.5", "stufe": 4, "wortlaut": "beschreiben eigene Gefühle und berücksichtigen zunehmend die Perspektive anderer Gesprächspartnerinnen und Gesprächspartner" }
+       ]
+      },
+      {
+       "id": "VA",
+       "name": "Vor anderen sprechen",
+       "erwartungen": [
+        { "id": "D.SZ.VA.2.1", "stufe": 2, "wortlaut": "berichten nachvollziehbar und zusammenhängend von eigenen Erlebnissen", "gemeinsam": true },
+        { "id": "D.SZ.VA.2.2", "stufe": 2, "wortlaut": "erzählen Geschichten sinngemäß nach und setzen diese nach eigenen Ideen fort (u. a. gestützt durch Gegenstände oder Bilder)", "gemeinsam": true },
+        { "id": "D.SZ.VA.2.3", "stufe": 2, "wortlaut": "stellen Texte rezitierend vor (u. a. Reime, Gedichte)" },
+        { "id": "D.SZ.VA.2.4", "stufe": 2, "wortlaut": "tragen Anliegen und den eigenen Standpunkt angemessen vor und begründen diese", "gemeinsam": true },
+        { "id": "D.SZ.VA.2.5", "stufe": 2, "wortlaut": "wählen adressatenorientiert Sprechstrategien aus (Notizen zur Vorbereitung, Fragen stellen und beantworten, Rückmeldung annehmen)", "gemeinsam": true },
+        { "id": "D.SZ.VA.2.6", "stufe": 2, "wortlaut": "realisieren im szenischen Spiel unterschiedliche Sprechweisen rollenadäquat (u. a. Gestik, Mimik, Aussprache, Lautstärke, Betonung, Sprechtempo)", "gemeinsam": true },
+        { "id": "D.SZ.VA.2.7", "stufe": 2, "wortlaut": "präsentieren Lernergebnisse und verwenden dabei Fachbegriffe", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.1", "stufe": 4, "wortlaut": "berichten nachvollziehbar und zusammenhängend von eigenen Erlebnissen", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.2", "stufe": 4, "wortlaut": "erzählen Geschichten sinngemäß nach und setzen diese nach eigenen Ideen fort (u. a. gestützt durch Gegenstände oder Bilder)", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.3", "stufe": 4, "wortlaut": "stellen Texte vorlesend und rezitierend vor (u. a. Geschichten, Gedichte)" },
+        { "id": "D.SZ.VA.4.4", "stufe": 4, "wortlaut": "tragen Anliegen und den eigenen Standpunkt angemessen vor und begründen diese", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.5", "stufe": 4, "wortlaut": "wählen adressatenorientiert Sprechstrategien aus (Notizen zur Vorbereitung, Fragen stellen und beantworten, Rückmeldung annehmen)", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.6", "stufe": 4, "wortlaut": "realisieren im szenischen Spiel unterschiedliche Sprechweisen rollenadäquat (u. a. Gestik, Mimik, Aussprache, Lautstärke, Betonung, Sprechtempo)", "gemeinsam": true },
+        { "id": "D.SZ.VA.4.7", "stufe": 4, "wortlaut": "präsentieren Lernergebnisse und verwenden dabei Fachbegriffe", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "ZH",
+       "name": "Zuhörstrategien nutzen und verstehend zuhören",
+       "erwartungen": [
+        { "id": "D.SZ.ZH.2.1", "stufe": 2, "wortlaut": "identifizieren Einzelinformationen beim Zuhören", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.2", "stufe": 2, "wortlaut": "verknüpfen Informationen beim Zuhören (lokale Kohärenz)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.3", "stufe": 2, "wortlaut": "entwickeln ein Verständnis zum Gehörten als Ganzes (globale Kohärenz)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.4", "stufe": 2, "wortlaut": "bauen strategiegeleitet eine Hörerwartung auf (Vorwissen aktivieren, eine Hörhaltung einnehmen, sich auf Störgeräusche einstellen, sich der Sprachquelle oder Person zuwenden)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.5", "stufe": 2, "wortlaut": "wählen gehörte Informationen strategiegeleitet aus (den Hörauftrag beachten, (digitale) Notizen machen, Skizze erstellen, wiederholtes Hören)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.6", "stufe": 2, "wortlaut": "organisieren gehörte Informationen strategiegeleitet (Fragen formulieren und beantworten, gezielt Nachfragen stellen, passende Strukturhilfen nutzen)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.7", "stufe": 2, "wortlaut": "setzen Strategien ein, um gehörte Informationen zu memorieren und zu verstehen (nacherzählen, zusammenfassen, visualisieren)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.8", "stufe": 2, "wortlaut": "begründen die Auswahl von Hörstrategien für das Verstehen eines Textes", "gemeinsam": true },
+        { "id": "D.SZ.ZH.2.9", "stufe": 2, "wortlaut": "stellen bei Nicht-Verstehen gezielte Nachfragen", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.1", "stufe": 4, "wortlaut": "identifizieren Einzelinformationen beim Zuhören", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.2", "stufe": 4, "wortlaut": "verknüpfen Informationen beim Zuhören (lokale Kohärenz)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.3", "stufe": 4, "wortlaut": "entwickeln ein Verständnis zum Gehörten als Ganzes (globale Kohärenz)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.4", "stufe": 4, "wortlaut": "bauen strategiegeleitet eine Hörerwartung auf (Vorwissen aktivieren, eine Hörhaltung einnehmen, sich auf Störgeräusche einstellen, sich der Sprachquelle oder Person zuwenden)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.5", "stufe": 4, "wortlaut": "wählen gehörte Informationen strategiegeleitet aus (den Hörauftrag beachten, (digitale) Notizen machen, Skizze erstellen, wiederholtes Hören)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.6", "stufe": 4, "wortlaut": "organisieren gehörte Informationen strategiegeleitet (Fragen formulieren und beantworten, gezielt Nachfragen stellen, passende Strukturhilfen nutzen)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.7", "stufe": 4, "wortlaut": "setzen Strategien ein, um gehörte Informationen zu memorieren und zu verstehen (nacherzählen, zusammenfassen, visualisieren)", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.8", "stufe": 4, "wortlaut": "begründen die Auswahl von Hörstrategien für das Verstehen eines Textes", "gemeinsam": true },
+        { "id": "D.SZ.ZH.4.9", "stufe": 4, "wortlaut": "stellen bei Nicht-Verstehen gezielte Nachfragen", "gemeinsam": true }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "SC",
+     "name": "Schreiben",
+     "schwerpunkte": [
+      {
+       "id": "SF",
+       "name": "Über Schreibfertigkeiten verfügen",
+       "erwartungen": [
+        { "id": "D.SC.SF.2.1", "stufe": 2, "wortlaut": "halten den Stift zunehmend sicher mit ihrer dominanten Schreibhand" },
+        { "id": "D.SC.SF.2.2", "stufe": 2, "wortlaut": "schreiben flüssig und formklar in Druckschrift" },
+        { "id": "D.SC.SF.2.3", "stufe": 2, "wortlaut": "schreiben angeleitet mithilfe digitaler Werkzeuge" },
+        { "id": "D.SC.SF.4.1", "stufe": 4, "wortlaut": "halten den Stift sicher und entspannt mit ihrer dominanten Schreibhand" },
+        { "id": "D.SC.SF.4.2", "stufe": 4, "wortlaut": "schreiben flüssig und in angemessener Geschwindigkeit in einer gut lesbaren verbundenen Handschrift" },
+        { "id": "D.SC.SF.4.3", "stufe": 4, "wortlaut": "schreiben mithilfe digitaler Werkzeuge und nutzen dabei digitale Gestaltungsmittel" }
+       ]
+      },
+      {
+       "id": "TV",
+       "name": "Schreibstrategien nutzen und Texte verfassen",
+       "erwartungen": [
+        { "id": "D.SC.TV.2.1", "stufe": 2, "wortlaut": "setzen Strategien zur Ideenfindung ein (Entwicklung von Ideen und Wissen im Austausch mit anderen, Recherche in Kinder(-sach-)büchern, Bilder oder Spiele als Impulse, Internetrecherche, Modelltexte)", "gemeinsam": true },
+        { "id": "D.SC.TV.2.2", "stufe": 2, "wortlaut": "setzen Strategien zur Textplanung ein (Klären von Schreibziel, Schreibsituation, Adressatenbezug und Textsorte, Nutzung von Strukturierungs- und Planungshilfen)", "gemeinsam": true },
+        { "id": "D.SC.TV.2.3", "stufe": 2, "wortlaut": "verfassen Texte strategiegeleitet (Nutzung von Planungsnotizen sowie sprachlichen Mustern und Modelltexten, freie und nach Vorgaben verfasste Texte)", "gemeinsam": true },
+        { "id": "D.SC.TV.2.4", "stufe": 2, "wortlaut": "überarbeiten eigene und fremde Texte strategiegeleitet (mithilfe von Leitfragen und Kriterien, Wirkung auf andere testen, Identifikation gelungener und weniger gelungener Textstellen, Überarbeitung hinsichtlich Schreibziel, Inhalt, Wirkung und sprachformaler Korrektheit)", "gemeinsam": true },
+        { "id": "D.SC.TV.2.5", "stufe": 2, "wortlaut": "begründen die Auswahl von Schreibstrategien beim Verfassen eigener Texte", "gemeinsam": true },
+        { "id": "D.SC.TV.2.6", "stufe": 2, "wortlaut": "beraten über die Wirkung ihrer Textentwürfe auf der Grundlage von Schreibkriterien (u. a. in Schreibkonferenzen)", "gemeinsam": true },
+        { "id": "D.SC.TV.2.7", "stufe": 2, "wortlaut": "gestalten Texte für die Endfassung einer (digitalen) Veröffentlichung/Präsentation", "gemeinsam": true },
+        { "id": "D.SC.TV.2.8", "stufe": 2, "wortlaut": "verfassen Texte mit verschiedenen Textfunktionen und individuell bedeutsame Texte", "gemeinsam": true },
+        { "id": "D.SC.TV.2.9", "stufe": 2, "wortlaut": "schreiben freie Texte zu eigenen Interessen und Erlebnissen sowie zum Ausdruck eigener Gefühle und Gedanken", "gemeinsam": true },
+        { "id": "D.SC.TV.4.1", "stufe": 4, "wortlaut": "setzen Strategien zur Ideenfindung ein (Entwicklung von Ideen und Wissen im Austausch mit anderen, Recherche in Kinder(-sach-)büchern, Bilder oder Spiele als Impulse, Internetrecherche, Modelltexte)", "gemeinsam": true },
+        { "id": "D.SC.TV.4.2", "stufe": 4, "wortlaut": "setzen Strategien zur Textplanung ein (Klären von Schreibziel, Schreibsituation, Adressatenbezug und Textsorte, Nutzung von Strukturierungs- und Planungshilfen)", "gemeinsam": true },
+        { "id": "D.SC.TV.4.3", "stufe": 4, "wortlaut": "verfassen Texte strategiegeleitet (Nutzung von Planungsnotizen sowie sprachlichen Mustern und Modelltexten, freie und nach Vorgaben verfasste Texte)", "gemeinsam": true },
+        { "id": "D.SC.TV.4.4", "stufe": 4, "wortlaut": "überarbeiten eigene und fremde Texte strategiegeleitet (mithilfe von Leitfragen und Kriterien, Wirkung auf andere testen, Identifikation gelungener und weniger gelungener Textstellen, Überarbeitung hinsichtlich Schreibziel, Inhalt, Wirkung und sprachformaler Korrektheit)", "gemeinsam": true },
+        { "id": "D.SC.TV.4.5", "stufe": 4, "wortlaut": "begründen die Auswahl von Schreibstrategien beim Verfassen eigener Texte", "gemeinsam": true },
+        { "id": "D.SC.TV.4.6", "stufe": 4, "wortlaut": "beraten über die Wirkung ihrer Textentwürfe auf der Grundlage von Schreibkriterien (u. a. in Schreibkonferenzen)", "gemeinsam": true },
+        { "id": "D.SC.TV.4.7", "stufe": 4, "wortlaut": "gestalten Texte für die Endfassung einer (digitalen) Veröffentlichung/Präsentation", "gemeinsam": true },
+        { "id": "D.SC.TV.4.8", "stufe": 4, "wortlaut": "verfassen Texte mit verschiedenen Textfunktionen und individuell bedeutsame Texte", "gemeinsam": true },
+        { "id": "D.SC.TV.4.9", "stufe": 4, "wortlaut": "schreiben freie Texte zu eigenen Interessen und Erlebnissen sowie zum Ausdruck eigener Gefühle und Gedanken", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "RS",
+       "name": "Rechtschreibstrategien nutzen und richtig schreiben",
+       "erwartungen": [
+        { "id": "D.SC.RS.2.1", "stufe": 2, "wortlaut": "beherrschen sicher das Lautprinzip der deutschen Orthographie" },
+        { "id": "D.SC.RS.2.2", "stufe": 2, "wortlaut": "schreiben mithilfe von Rechtschreibstrategien (silbierendes Sprechen, Verlängern, Ableiten, Wörter zerlegen, Nachschlagen, Ausnahmeschreibung merken)", "gemeinsam": true },
+        { "id": "D.SC.RS.2.3", "stufe": 2, "wortlaut": "untersuchen Wörter des Rechtschreibwortschatzes und identifizieren anhand prototypischer Beispiele die Grundprinzipien der deutschen Orthographie", "gemeinsam": true },
+        { "id": "D.SC.RS.2.4", "stufe": 2, "wortlaut": "finden auf Grundlage des Alphabets Wörter in Wörterverzeichnissen" },
+        { "id": "D.SC.RS.2.5", "stufe": 2, "wortlaut": "überprüfen und bearbeiten angeleitet ausgewählte orthografische Fehlerschwerpunkte", "gemeinsam": true },
+        { "id": "D.SC.RS.4.1", "stufe": 4, "wortlaut": "schreiben Texte unter Berücksichtigung der erarbeiteten Prinzipien der deutschen Orthographie (bezogen auf Wortbildung, Groß- und Kleinschreibung, Zeichensetzung)" },
+        { "id": "D.SC.RS.4.2", "stufe": 4, "wortlaut": "schreiben mithilfe von Rechtschreibstrategien (silbierendes Sprechen, Verlängern, Ableiten, Wörter zerlegen, Nachschlagen, Ausnahmeschreibung merken)", "gemeinsam": true },
+        { "id": "D.SC.RS.4.3", "stufe": 4, "wortlaut": "untersuchen Wörter des Rechtschreibwortschatzes und identifizieren anhand prototypischer Beispiele die Grundprinzipien der deutschen Orthographie", "gemeinsam": true },
+        { "id": "D.SC.RS.4.4", "stufe": 4, "wortlaut": "identifizieren sprachliche Zweifelsfälle und setzen gezielt Wörterbuch oder digitale Rechtschreibhilfen zur Klärung ein" },
+        { "id": "D.SC.RS.4.5", "stufe": 4, "wortlaut": "überprüfen und bearbeiten angeleitet ausgewählte orthografische Fehlerschwerpunkte", "gemeinsam": true }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "LE",
+     "name": "Lesen – mit Texten und Medien umgehen",
+     "schwerpunkte": [
+      {
+       "id": "LF",
+       "name": "Über Lesefähigkeiten verfügen",
+       "erwartungen": [
+        { "id": "D.LE.LF.2.1", "stufe": 2, "wortlaut": "identifizieren häufig wiederkehrende Morpheme (u. a. ver-, vor-, nach- als Präfixe, bekannte Stamm-Morpheme) und Silben auf einen Blick" },
+        { "id": "D.LE.LF.2.2", "stufe": 2, "wortlaut": "identifizieren vertraute Wörter auf einen Blick (Sichtwortschatz)" },
+        { "id": "D.LE.LF.2.3", "stufe": 2, "wortlaut": "erlesen Texte durch die Identifikation von Wörtern und Sätzen" },
+        { "id": "D.LE.LF.2.4", "stufe": 2, "wortlaut": "identifizieren Einzelinformationen in Texten bzw. Textabschnitten", "gemeinsam": true },
+        { "id": "D.LE.LF.2.5", "stufe": 2, "wortlaut": "verknüpfen Informationen in Texten bzw. Textabschnitten (lokale Kohärenz)", "gemeinsam": true },
+        { "id": "D.LE.LF.2.6", "stufe": 2, "wortlaut": "entwickeln ein Gesamtverständnis des Textes (globale Kohärenz)", "gemeinsam": true },
+        { "id": "D.LE.LF.2.7", "stufe": 2, "wortlaut": "begründen eigene Positionen zum Text und seinen Aussagen", "gemeinsam": true },
+        { "id": "D.LE.LF.2.8", "stufe": 2, "wortlaut": "lesen einfache Texte" },
+        { "id": "D.LE.LF.4.1", "stufe": 4, "wortlaut": "erlesen Texte in kooperativen Verfahren (u. a. Lautlese-Tandem)" },
+        { "id": "D.LE.LF.4.2", "stufe": 4, "wortlaut": "identifizieren Einzelinformationen in Texten bzw. Textabschnitten", "gemeinsam": true },
+        { "id": "D.LE.LF.4.3", "stufe": 4, "wortlaut": "verknüpfen Informationen in Texten bzw. Textabschnitten (lokale Kohärenz)", "gemeinsam": true },
+        { "id": "D.LE.LF.4.4", "stufe": 4, "wortlaut": "entwickeln ein Gesamtverständnis des Textes (globale Kohärenz)", "gemeinsam": true },
+        { "id": "D.LE.LF.4.5", "stufe": 4, "wortlaut": "begründen eigene Positionen zum Text und seinen Aussagen", "gemeinsam": true },
+        { "id": "D.LE.LF.4.6", "stufe": 4, "wortlaut": "lesen auch komplexere Texte flüssig" }
+       ]
+      },
+      {
+       "id": "LS",
+       "name": "Lesestrategien nutzen",
+       "erwartungen": [
+        { "id": "D.LE.LS.2.1", "stufe": 2, "wortlaut": "wenden Strategien zum Aufbau einer Leseerwartung an (Vorwissen zum Thema des Textes und zur Textart aktivieren, ein Leseziel setzen, Überschrift und Bilder beachten, Vermutungen formulieren)", "gemeinsam": true },
+        { "id": "D.LE.LS.2.2", "stufe": 2, "wortlaut": "wenden Strategien zur Texterschließung an (unbekannte Wörter klären, optische Markierungen nutzen, Sinnabschnitte einteilen und benennen, Wichtiges unterstreichen, Notizen machen, Informationen sortieren, passende Strukturhilfen nutzen)", "gemeinsam": true },
+        { "id": "D.LE.LS.2.3", "stufe": 2, "wortlaut": "wenden Strategien zur Vertiefung des Textverständnisses an (wiederholendes Lesen, zusammenfassen, visualisieren, Austausch mit anderen über das Gelesene, Abgleich mit den Leseerwartungen und dem Leseziel)", "gemeinsam": true },
+        { "id": "D.LE.LS.2.4", "stufe": 2, "wortlaut": "begründen die Auswahl von Lesestrategien für ihr Textverstehen", "gemeinsam": true },
+        { "id": "D.LE.LS.2.5", "stufe": 2, "wortlaut": "begründen ihr Nichtverstehen anhand des Textes", "gemeinsam": true },
+        { "id": "D.LE.LS.4.1", "stufe": 4, "wortlaut": "wenden Strategien zum Aufbau einer Leseerwartung an (Vorwissen zum Thema des Textes und zur Textart aktivieren, ein Leseziel setzen, Überschrift und Bilder beachten, Vermutungen formulieren)", "gemeinsam": true },
+        { "id": "D.LE.LS.4.2", "stufe": 4, "wortlaut": "wenden Strategien zur Texterschließung an (unbekannte Wörter klären, optische Markierungen nutzen, Sinnabschnitte einteilen und benennen, Wichtiges unterstreichen, Notizen machen, Informationen sortieren, passende Strukturhilfen nutzen)", "gemeinsam": true },
+        { "id": "D.LE.LS.4.3", "stufe": 4, "wortlaut": "wenden Strategien zur Vertiefung des Textverständnisses an (wiederholendes Lesen, zusammenfassen, visualisieren, Austausch mit anderen über das Gelesene, Abgleich mit den Leseerwartungen und dem Leseziel)", "gemeinsam": true },
+        { "id": "D.LE.LS.4.4", "stufe": 4, "wortlaut": "begründen die Auswahl von Lesestrategien für ihr Textverstehen", "gemeinsam": true },
+        { "id": "D.LE.LS.4.5", "stufe": 4, "wortlaut": "begründen ihr Nichtverstehen anhand des Textes", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "TM",
+       "name": "Sich mit Texten und Medien auseinandersetzen",
+       "erwartungen": [
+        { "id": "D.LE.TM.2.1", "stufe": 2, "wortlaut": "lesen Texte der Kinderliteratur (u. a. erzählende Texte, Bilderbücher, Ganzschriften) und beschreiben ihre Leseeindrücke", "gemeinsam": true },
+        { "id": "D.LE.TM.2.2", "stufe": 2, "wortlaut": "beschreiben Figuren und Handlungsverlauf von kurzen literarischen Texten" },
+        { "id": "D.LE.TM.2.3", "stufe": 2, "wortlaut": "erläutern Gedanken und Gefühle literarischer Figuren" },
+        { "id": "D.LE.TM.2.4", "stufe": 2, "wortlaut": "äußern Gedanken und Gefühle zu Texten" },
+        { "id": "D.LE.TM.2.5", "stufe": 2, "wortlaut": "verfassen Texte produktionsorientiert zu literarischen Vorlagen in Hinblick auf die inhaltliche, sprachliche und mediale Gestaltung (Veränderung, Weiterschreiben, Paralleltext)", "gemeinsam": true },
+        { "id": "D.LE.TM.2.6", "stufe": 2, "wortlaut": "untersuchen typische Elemente von kontinuierlichen und diskontinuierlichen Sachtexten" },
+        { "id": "D.LE.TM.2.7", "stufe": 2, "wortlaut": "ermitteln Informationen und Daten aus digitalen Medien" },
+        { "id": "D.LE.TM.2.8", "stufe": 2, "wortlaut": "lesen Hypertexte und einfache interaktive Informationen" },
+        { "id": "D.LE.TM.4.1", "stufe": 4, "wortlaut": "lesen Texte der Kinderliteratur (u. a. erzählende Texte, Bilderbücher, Ganzschriften) und beschreiben ihre Leseeindrücke", "gemeinsam": true },
+        { "id": "D.LE.TM.4.2", "stufe": 4, "wortlaut": "untersuchen erzählerische Elemente (Handlungsschritte, Figuren und -beziehungen) in literarischen Texten und nehmen Stellung zum Dargestellten" },
+        { "id": "D.LE.TM.4.3", "stufe": 4, "wortlaut": "nehmen zu Figuren und deren Verhalten Stellung" },
+        { "id": "D.LE.TM.4.4", "stufe": 4, "wortlaut": "formulieren die eigene Lesart von Texten und vergleichen sie mit den Lesarten anderer" },
+        { "id": "D.LE.TM.4.5", "stufe": 4, "wortlaut": "verfassen Texte produktionsorientiert zu literarischen Vorlagen in Hinblick auf die inhaltliche, sprachliche und mediale Gestaltung (Veränderung, Weiterschreiben, Paralleltext)", "gemeinsam": true },
+        { "id": "D.LE.TM.4.6", "stufe": 4, "wortlaut": "untersuchen die Struktur von kontinuierlichen und diskontinuierlichen Sachtexten (u. a. Tabellen, Bilder, Text-Bild-Kombinationen)" },
+        { "id": "D.LE.TM.4.7", "stufe": 4, "wortlaut": "unterscheiden grundlegende Funktionen von Sachtexten (u. a. informieren, argumentieren, werben)" },
+        { "id": "D.LE.TM.4.8", "stufe": 4, "wortlaut": "ermitteln Informationen und Daten aus digitalen Quellen und nutzen sie für eigene Produkte" },
+        { "id": "D.LE.TM.4.9", "stufe": 4, "wortlaut": "führen einfache – auch digitale – Recherchen (Suchmaschinen für Kinder) durch" },
+        { "id": "D.LE.TM.4.10", "stufe": 4, "wortlaut": "identifizieren angeleitet Internet-Kommunikation als potenziell öffentliche Kommunikation und schätzen Konsequenzen für sich und andere ein" },
+        { "id": "D.LE.TM.4.11", "stufe": 4, "wortlaut": "untersuchen angeleitet die Qualität verschiedener altersgemäßer analoger und digitaler Informationsquellen und bewerten diese (Autorin/Autor, Ausgewogenheit, Informationsgehalt, Belege)" },
+        { "id": "D.LE.TM.4.12", "stufe": 4, "wortlaut": "setzen analoge und digitale Medien zur Organisation von Lernprozessen und zur Dokumentation und Präsentation von Arbeitsergebnissen ein" }
+       ]
+      },
+      {
+       "id": "LR",
+       "name": "Über Leseerfahrungen verfügen",
+       "erwartungen": [
+        { "id": "D.LE.LR.2.1", "stufe": 2, "wortlaut": "wählen Bücher und andere Medien interessenbezogen aus und orientieren sich in einer Bücherei und auf Internetseiten für Kinder" },
+        { "id": "D.LE.LR.2.2", "stufe": 2, "wortlaut": "unterscheiden angeleitet literarische Texte und Sachtexte" },
+        { "id": "D.LE.LR.2.3", "stufe": 2, "wortlaut": "identifizieren literarische Texte (u. a. Bilderbuch, Liedtext, Lyrik) als ästhetische Textform mit ihren sprachlichen und klanglichen Besonderheiten und beschreiben ihre Wirkung", "gemeinsam": true },
+        { "id": "D.LE.LR.2.4", "stufe": 2, "wortlaut": "lesen – auch aktuelle – Kinderliteratur (u. a. erzählende Texte, Bilderbücher, Ganzschriften) und beschreiben ihre Leseeindrücke", "gemeinsam": true },
+        { "id": "D.LE.LR.2.5", "stufe": 2, "wortlaut": "beschreiben ihre eigenen Leseerfahrungen mit analogen und digitalen Werkzeugen (u. a. Lesekiste, roter Faden, Lesetagebuch, Buchvorstellung)", "gemeinsam": true },
+        { "id": "D.LE.LR.4.1", "stufe": 4, "wortlaut": "wählen begründet Bücher und andere Medien interessenbezogen aus und orientieren sich in einer Bücherei und auf Internetseiten für Kinder und begründen ihre Auswahl" },
+        { "id": "D.LE.LR.4.2", "stufe": 4, "wortlaut": "unterscheiden literarische Texte und Sachtexte in unterschiedlichen medialen Erscheinungsformen" },
+        { "id": "D.LE.LR.4.3", "stufe": 4, "wortlaut": "unterscheiden verschiedene literarische Texte (u. a. Erzähltexte, lyrische und dialogische Texte, Filme, Hörspiele)" },
+        { "id": "D.LE.LR.4.4", "stufe": 4, "wortlaut": "identifizieren literarische Texte (u. a. Bilderbuch, Liedtext, Lyrik) als ästhetische Textform mit ihren sprachlichen und klanglichen Besonderheiten und beschreiben ihre Wirkung", "gemeinsam": true },
+        { "id": "D.LE.LR.4.5", "stufe": 4, "wortlaut": "lesen – auch aktuelle – Kinderliteratur (u. a. erzählende Texte, Bilderbücher, Ganzschriften) und beschreiben ihre Leseeindrücke", "gemeinsam": true },
+        { "id": "D.LE.LR.4.6", "stufe": 4, "wortlaut": "beschreiben ihre eigenen Leseerfahrungen mit analogen und digitalen Werkzeugen (u. a. Lesekiste, roter Faden, Lesetagebuch, Buchvorstellung)", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "IP",
+       "name": "Inhalte präsentieren",
+       "erwartungen": [
+        { "id": "D.LE.IP.2.1", "stufe": 2, "wortlaut": "unterscheiden verschiedene analoge und digitale Werkzeuge zur Präsentation und stellen damit einfache Medienprodukte her" },
+        { "id": "D.LE.IP.4.1", "stufe": 4, "wortlaut": "wählen für die Erstellung eigener Medienprodukte analoge und digitale Werkzeuge zur Präsentation sowie passende Gestaltungsmittel begründet aus" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "SU",
+     "name": "Sprache und Sprachgebrauch untersuchen",
+     "schwerpunkte": [
+      {
+       "id": "SV",
+       "name": "Sprachliche Verständigung erforschen",
+       "erwartungen": [
+        { "id": "D.SU.SV.2.1", "stufe": 2, "wortlaut": "benennen Verstehens- und Verständigungsprobleme", "gemeinsam": true },
+        { "id": "D.SU.SV.2.2", "stufe": 2, "wortlaut": "deuten Mimik und Gestik anderer und wenden in Gesprächssituationen Mimik und Gestik angemessen an" },
+        { "id": "D.SU.SV.2.3", "stufe": 2, "wortlaut": "untersuchen die Wirkung nonverbaler Kommunikation und setzen sie gezielt ein", "gemeinsam": true },
+        { "id": "D.SU.SV.2.4", "stufe": 2, "wortlaut": "beschreiben die Wirkung von sprachlichen Mitteln", "gemeinsam": true },
+        { "id": "D.SU.SV.2.5", "stufe": 2, "wortlaut": "beschreiben verschiedene Sichtweisen in einem Gespräch" },
+        { "id": "D.SU.SV.2.6", "stufe": 2, "wortlaut": "formulieren wertschätzend und sachlich, auch im Hinblick auf Genderaspekte und Rollen", "gemeinsam": true },
+        { "id": "D.SU.SV.2.7", "stufe": 2, "wortlaut": "unterscheiden Merkmale der Schriftlich- und Mündlichkeit in digitaler und analoger Kommunikation (u. a. Öffentlichkeit vs. Privatheit, Fremdheit vs. Vertrautheit des Kommunikationspartners)", "gemeinsam": true },
+        { "id": "D.SU.SV.4.1", "stufe": 4, "wortlaut": "benennen Verstehens- und Verständigungsprobleme", "gemeinsam": true },
+        { "id": "D.SU.SV.4.2", "stufe": 4, "wortlaut": "verbinden nonverbale und verbale Kommunikation und erkennen Verstehens- und Verständigungsprobleme bei Missverständnissen" },
+        { "id": "D.SU.SV.4.3", "stufe": 4, "wortlaut": "untersuchen die Wirkung nonverbaler Kommunikation und setzen sie gezielt ein", "gemeinsam": true },
+        { "id": "D.SU.SV.4.4", "stufe": 4, "wortlaut": "beschreiben die Wirkung von sprachlichen Mitteln", "gemeinsam": true },
+        { "id": "D.SU.SV.4.5", "stufe": 4, "wortlaut": "nehmen unterschiedliche Sichtweisen ein und reflektieren diese" },
+        { "id": "D.SU.SV.4.6", "stufe": 4, "wortlaut": "formulieren wertschätzend und sachlich, auch im Hinblick auf Genderaspekte und Rollen", "gemeinsam": true },
+        { "id": "D.SU.SV.4.7", "stufe": 4, "wortlaut": "unterscheiden Merkmale der Schriftlich- und Mündlichkeit in digitaler und analoger Kommunikation (u. a. Öffentlichkeit vs. Privatheit, Fremdheit vs. Vertrautheit des Kommunikationspartners)", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "WS",
+       "name": "An Wörtern, Sätzen und Texten arbeiten",
+       "erwartungen": [
+        { "id": "D.SU.WS.2.1", "stufe": 2, "wortlaut": "unterscheiden Buchstaben, Silben, Wörter und Sätze", "gemeinsam": true },
+        { "id": "D.SU.WS.2.2", "stufe": 2, "wortlaut": "ordnen Wörtern Wortarten (u. a. Nomen, Verben, Adjektive, Artikel) zu", "gemeinsam": true },
+        { "id": "D.SU.WS.2.3", "stufe": 2, "wortlaut": "unterscheiden verschiedene Satzarten" },
+        { "id": "D.SU.WS.2.4", "stufe": 2, "wortlaut": "unterscheiden Satzglieder und bilden damit flexibel unterschiedliche Sätze", "gemeinsam": true },
+        { "id": "D.SU.WS.2.5", "stufe": 2, "wortlaut": "legen Wortsammlungen nach thematischen, grammatischen und orthografischen Gesichtspunkten für den Aufbau eines individuellen Wortschatzes an", "gemeinsam": true },
+        { "id": "D.SU.WS.2.6", "stufe": 2, "wortlaut": "identifizieren Wortbausteine" },
+        { "id": "D.SU.WS.2.7", "stufe": 2, "wortlaut": "untersuchen Schreibweisen von Wörtern durch Ableiten und Analogiebildung" },
+        { "id": "D.SU.WS.2.8", "stufe": 2, "wortlaut": "setzen angeleitet Fachbegriffe zu Wörtern, Sätzen und Texten ein" },
+        { "id": "D.SU.WS.2.9", "stufe": 2, "wortlaut": "gehen experimentell und kreativ mit Sprache um (u. a. poetische Sprache)", "gemeinsam": true },
+        { "id": "D.SU.WS.4.1", "stufe": 4, "wortlaut": "unterscheiden Buchstaben, Silben, Wörter und Sätze", "gemeinsam": true },
+        { "id": "D.SU.WS.4.2", "stufe": 4, "wortlaut": "ordnen Wörtern Wortarten (u. a. Nomen, Verben, Adjektive, Artikel) zu", "gemeinsam": true },
+        { "id": "D.SU.WS.4.3", "stufe": 4, "wortlaut": "unterscheiden Satzglieder und bilden damit flexibel unterschiedliche Sätze", "gemeinsam": true },
+        { "id": "D.SU.WS.4.4", "stufe": 4, "wortlaut": "legen Wortsammlungen nach thematischen, grammatischen und orthografischen Gesichtspunkten für den Aufbau eines individuellen Wortschatzes an", "gemeinsam": true },
+        { "id": "D.SU.WS.4.5", "stufe": 4, "wortlaut": "strukturieren Wörter und unterscheiden Möglichkeiten der Wortbildung (Zusammensetzung, Ableitung, Umwandlung)" },
+        { "id": "D.SU.WS.4.6", "stufe": 4, "wortlaut": "untersuchen Schreibweisen und wenden orthografische und grammatische Regeln an" },
+        { "id": "D.SU.WS.4.7", "stufe": 4, "wortlaut": "setzen Fachbegriffe zu Wörtern, Sätzen und Texten ein" },
+        { "id": "D.SU.WS.4.8", "stufe": 4, "wortlaut": "unterstützen die Textproduktion und das Textverständnis durch die Anwendung sprachlicher Operationen (u. a. Sprachproben: Umstellen, Ersetzen, Ergänzen, Weglassen)" },
+        { "id": "D.SU.WS.4.9", "stufe": 4, "wortlaut": "gehen experimentell und kreativ mit Sprache um (u. a. poetische Sprache)", "gemeinsam": true }
+       ]
+      },
+      {
+       "id": "SP",
+       "name": "Gemeinsamkeiten und Unterschiede von Sprachen entdecken",
+       "erwartungen": [
+        { "id": "D.SU.SP.2.1", "stufe": 2, "wortlaut": "beschreiben Erfahrungen mit verschiedenen Sprachen und finden Unterschiede in Klang und Aussprache" },
+        { "id": "D.SU.SP.2.2", "stufe": 2, "wortlaut": "untersuchen und klären gebräuchliche Fremdwörter", "gemeinsam": true },
+        { "id": "D.SU.SP.2.3", "stufe": 2, "wortlaut": "unterscheiden anhand einfacher Beispiele Alltagssprache und Bildungssprache", "gemeinsam": true },
+        { "id": "D.SU.SP.2.4", "stufe": 2, "wortlaut": "beschreiben die Bedeutung und Herkunft von ausgewählten Wörtern", "gemeinsam": true },
+        { "id": "D.SU.SP.4.1", "stufe": 4, "wortlaut": "untersuchen Gemeinsamkeiten und Unterschiede von verschiedenen Sprachen (Sprachen der Lerngruppe, Geheimsprache, Dialekt, Regionalsprache wie Niederdeutsch)" },
+        { "id": "D.SU.SP.4.2", "stufe": 4, "wortlaut": "untersuchen und klären gebräuchliche Fremdwörter", "gemeinsam": true },
+        { "id": "D.SU.SP.4.3", "stufe": 4, "wortlaut": "unterscheiden anhand einfacher Beispiele Alltagssprache und Bildungssprache", "gemeinsam": true },
+        { "id": "D.SU.SP.4.4", "stufe": 4, "wortlaut": "beschreiben die Bedeutung und Herkunft von ausgewählten Wörtern", "gemeinsam": true }
+       ]
+      }
+     ]
+    }
    ]
   },
   {
    "id": "SU",
    "name": "Sachunterricht",
+   "hinweis": "Im Sachunterricht sind alle Erwartungen getrennt nach Schuleingangsphase und Klasse 4 ausgewiesen.",
    "bereiche": [
-    { "id": "DG", "name": "Demokratie und Gesellschaft", "schwerpunkte": [] },
-    { "id": "KG", "name": "Körper und Gesundheit", "schwerpunkte": [] },
-    { "id": "NU", "name": "Natur und Umwelt", "schwerpunkte": [] },
-    { "id": "RM", "name": "Raum und Mobilität", "schwerpunkte": [] },
-    { "id": "TD", "name": "Technik, digitale Technologie und Arbeit", "schwerpunkte": [] },
-    { "id": "ZW", "name": "Zeit und Wandel", "schwerpunkte": [] }
+    {
+     "id": "DG",
+     "name": "Demokratie und Gesellschaft",
+     "schwerpunkte": [
+      {
+       "id": "ZL",
+       "name": "Zusammenleben in der Klasse, in der Schule und in der Gesellschaft",
+       "erwartungen": [
+        { "id": "SU.DG.ZL.2.1", "stufe": 2, "wortlaut": "benennen und berücksichtigen eigene Gefühle, Bedürfnisse und Interessen sowie die anderer Personen im Zusammenleben in der Klasse und in der Schule" },
+        { "id": "SU.DG.ZL.2.2", "stufe": 2, "wortlaut": "verhandeln Aufgaben und Regeln für das Zusammenleben in der Klasse und in der Schule und gestalten sie mit" },
+        { "id": "SU.DG.ZL.2.3", "stufe": 2, "wortlaut": "beteiligen sich an demokratischen Entscheidungsprozessen in der Klassen- und Schulgemeinschaft (u. a. Abstimmungen, Beratungen) und setzen Mehrheitsentscheidungen um" },
+        { "id": "SU.DG.ZL.4.1", "stufe": 4, "wortlaut": "verhandeln unterschiedliche Interessen und Bedürfnisse zwischen einzelnen und zwischen Gruppen lösungsorientiert" },
+        { "id": "SU.DG.ZL.4.2", "stufe": 4, "wortlaut": "erkunden und recherchieren auch mit digitalen Werkzeugen Aufgaben und Ämter in der Kommune und Institutionen der öffentlichen Versorgung und begründen deren Bedeutung für das gesellschaftliche Zusammenleben (Rathaus bzw. Kreishaus, Polizei, Verkehrsbetriebe)" },
+        { "id": "SU.DG.ZL.4.3", "stufe": 4, "wortlaut": "erklären demokratische Entscheidungsprozesse im politischen Zusammenhang (u. a. Wahlen)" },
+        { "id": "SU.DG.ZL.4.4", "stufe": 4, "wortlaut": "beurteilen die Bedeutung der Kinderrechte und reflektieren deren Umsetzung in ihrem Umfeld (u. a. Recht auf Mitbestimmung)" },
+        { "id": "SU.DG.ZL.4.5", "stufe": 4, "wortlaut": "beschreiben Formen von (Cyber-)Mobbing und (Cyber-)Gewalt sowie jugendgefährdende Inhalte und benennen Verhaltensempfehlungen" },
+        { "id": "SU.DG.ZL.4.6", "stufe": 4, "wortlaut": "unterscheiden zwischen Codierung und Verschlüsselung von Daten und beschreiben Möglichkeiten zum Schutz persönlicher Daten" }
+       ]
+      },
+      {
+       "id": "MK",
+       "name": "Leben in der Medien- und Konsumgesellschaft",
+       "erwartungen": [
+        { "id": "SU.DG.MK.2.1", "stufe": 2, "wortlaut": "unterscheiden eigene Bedürfnisse und Wünsche und erklären die Bedeutung von Gütern und Dienstleistungen für die eigene Bedürfnisbefriedigung" },
+        { "id": "SU.DG.MK.2.2", "stufe": 2, "wortlaut": "beschreiben den Einfluss der Werbung auf Konsumbedürfnisse und -wünsche" },
+        { "id": "SU.DG.MK.2.3", "stufe": 2, "wortlaut": "beurteilen die Bedeutung der verfügbaren Mittel für Kaufentscheidungen (u. a. Taschengeld)" },
+        { "id": "SU.DG.MK.4.1", "stufe": 4, "wortlaut": "unterscheiden Medien nach ihrer Funktion und bewerten auf dieser Grundlage die eigene Mediennutzung" },
+        { "id": "SU.DG.MK.4.2", "stufe": 4, "wortlaut": "beschreiben Einflussfaktoren auf das Kaufverhalten und beurteilen die eigene Beeinflussbarkeit (u. a. Genderaspekte im Marketing, Dimensionen der Nachhaltigkeit)" },
+        { "id": "SU.DG.MK.4.3", "stufe": 4, "wortlaut": "beurteilen die Wirklichkeitsnähe medialer Darstellung und benennen Kriterien eines verantwortungsvollen Umgangs mit Medien" }
+       ]
+      },
+      {
+       "id": "LV",
+       "name": "Leben in Vielfalt",
+       "erwartungen": [
+        { "id": "SU.DG.LV.2.1", "stufe": 2, "wortlaut": "beschreiben Gemeinsamkeiten und Unterschiede von Lebenssituationen von Menschen in ihrem Umfeld (u. a. Familienformen, Wohnort, Freizeitgestaltung)" },
+        { "id": "SU.DG.LV.4.1", "stufe": 4, "wortlaut": "recherchieren und präsentieren auch mit digitalen Werkzeugen Lebensgewohnheiten und Traditionen verschiedener Kulturen aus ihrem Alltag (Feste und Bräuche, Essensgewohnheiten)" },
+        { "id": "SU.DG.LV.4.2", "stufe": 4, "wortlaut": "vergleichen unterschiedliche Lebensgewohnheiten unter Berücksichtigung der eigenen kulturellen Bedingtheit der Wahrnehmung (u. a. Feste und Bräuche)" },
+        { "id": "SU.DG.LV.4.3", "stufe": 4, "wortlaut": "setzen sich mit gender- und kulturbezogenen Vorurteilen und Stereotypen sowie auch Vorurteilen und Stereotypen gegenüber Menschen mit Behinderung auseinander" },
+        { "id": "SU.DG.LV.4.4", "stufe": 4, "wortlaut": "setzen sich altersangemessen mit unterschiedlicher sexueller Orientierung und Gender auseinander" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "KG",
+     "name": "Körper und Gesundheit",
+     "schwerpunkte": [
+      {
+       "id": "KL",
+       "name": "Körper und gesunde Lebensführung",
+       "erwartungen": [
+        { "id": "SU.KG.KL.2.1", "stufe": 2, "wortlaut": "beschreiben Grundsätze der Körperpflege und der gesunden Lebensführung (u. a. Mundhygiene und Zahnpflege, gesunde Ernährung, Bewegung, aktive Freizeitgestaltung, Schlaf- und Ruhephasen)" },
+        { "id": "SU.KG.KL.2.2", "stufe": 2, "wortlaut": "beurteilen den individuellen Einfluss auf die Gesundheit" },
+        { "id": "SU.KG.KL.4.1", "stufe": 4, "wortlaut": "beurteilen den Einfluss der Umwelt auf die menschliche Gesundheit (u. a. Trinkwasser, Luft)" },
+        { "id": "SU.KG.KL.4.2", "stufe": 4, "wortlaut": "beschreiben die Auswirkungen von Drogenkonsum auf die Gesundheit" }
+       ]
+      },
+      {
+       "id": "KE",
+       "name": "Körper und Entwicklung",
+       "erwartungen": [
+        { "id": "SU.KG.KE.2.1", "stufe": 2, "wortlaut": "achten körperliche Grenzen bei anderen und fordern die Einhaltung von Grenzen für sich selbst" },
+        { "id": "SU.KG.KE.2.2", "stufe": 2, "wortlaut": "beschreiben Körperteile des Menschen und deren Funktion (u. a. Kopf, Rumpf, Gliedmaßen, Geschlechtsmerkmale)" },
+        { "id": "SU.KG.KE.2.3", "stufe": 2, "wortlaut": "untersuchen Leistung und Aufgaben der eigenen Sinne" },
+        { "id": "SU.KG.KE.4.1", "stufe": 4, "wortlaut": "erklären Bau und Grundfunktionen des menschlichen Körpers (u. a. Blutkreislauf, Verdauung)" },
+        { "id": "SU.KG.KE.4.2", "stufe": 4, "wortlaut": "beschreiben physische und psychische Veränderungen in der Pubertät, auch vor dem Hintergrund von Gender-Vielfalt" },
+        { "id": "SU.KG.KE.4.3", "stufe": 4, "wortlaut": "beschreiben die Entwicklung menschlichen Lebens von der Zeugung bis zur Geburt" },
+        { "id": "SU.KG.KE.4.4", "stufe": 4, "wortlaut": "benennen Möglichkeiten der Empfängnisverhütung und zum Schutz vor sexuell übertragbaren Infektionen" },
+        { "id": "SU.KG.KE.4.5", "stufe": 4, "wortlaut": "setzen sich mit Möglichkeiten zur Prävention sexualisierter Gewalt gegen Kinder auseinander" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "NU",
+     "name": "Natur und Umwelt",
+     "schwerpunkte": [
+      {
+       "id": "TP",
+       "name": "Tiere, Pflanzen, Lebensräume",
+       "erwartungen": [
+        { "id": "SU.NU.TP.2.1", "stufe": 2, "wortlaut": "unterscheiden typische Tiere in deren Lebensräumen (u. a. Körperbau, Ernährung)" },
+        { "id": "SU.NU.TP.2.2", "stufe": 2, "wortlaut": "unterscheiden typische Pflanzen in deren Lebensräumen (Teile der Pflanze, Entwicklung)" },
+        { "id": "SU.NU.TP.2.3", "stufe": 2, "wortlaut": "erklären Abhängigkeiten von Tieren und Pflanzen von ihrem Lebensraum" },
+        { "id": "SU.NU.TP.4.1", "stufe": 4, "wortlaut": "beschreiben das Prinzip der Angepasstheit von Tier- und Pflanzenarten an ihren Lebensraum (u. a. Wald)" },
+        { "id": "SU.NU.TP.4.2", "stufe": 4, "wortlaut": "erklären Einflüsse des Menschen auf den Lebensraum von Tieren und Pflanzen" },
+        { "id": "SU.NU.TP.4.3", "stufe": 4, "wortlaut": "bewerten die Bedeutung von Natur- und Umweltschutz für den Erhalt der Lebensbedingungen von Tieren, Pflanzen und Menschen und leiten Handlungsmöglichkeiten ab" }
+       ]
+      },
+      {
+       "id": "SK",
+       "name": "Stoffe, ihre Umwandlung und Stoffkreisläufe",
+       "erwartungen": [
+        { "id": "SU.NU.SK.2.1", "stufe": 2, "wortlaut": "ordnen Materialien und Gegenstände aus ihrem Alltag nach ausgewählten Aspekten (u. a. Volumen, Form)" },
+        { "id": "SU.NU.SK.2.2", "stufe": 2, "wortlaut": "untersuchen in Versuchen chemische und physikalische Eigenschaften von Stoffen" },
+        { "id": "SU.NU.SK.2.3", "stufe": 2, "wortlaut": "benennen und beschreiben Naturphänomene (u. a Magnetismus)" },
+        { "id": "SU.NU.SK.4.1", "stufe": 4, "wortlaut": "leiten auf Grundlage von Beobachtungen stofflicher Umwandlung Fragestellungen für Versuche und Experimente ab und führen sie durch" },
+        { "id": "SU.NU.SK.4.2", "stufe": 4, "wortlaut": "untersuchen Stoffkreisläufe (u. a. Atmung)" },
+        { "id": "SU.NU.SK.4.3", "stufe": 4, "wortlaut": "erfassen den Nutzen und die Gefahren der Eigenschaften von Stoffen für den Menschen an Beispielen aus dem Alltag (Lösungsmöglichkeiten von festen Stoffen, Stoffumwandlung bei Verbrennung)" },
+        { "id": "SU.NU.SK.4.4", "stufe": 4, "wortlaut": "beschreiben Voraussetzungen für den Verbrennungsvorgang und begründen daraus Löschmethoden" },
+        { "id": "SU.NU.SK.4.5", "stufe": 4, "wortlaut": "untersuchen Naturphänomene im Hinblick auf physikalische und chemische Gesetzmäßigkeiten" }
+       ]
+      },
+      {
+       "id": "ER",
+       "name": "Energie und Ressourcen",
+       "erwartungen": [
+        { "id": "SU.NU.ER.2.1", "stufe": 2, "wortlaut": "untersuchen Energienutzungen im Alltag und prüfen mögliche Handlungsalternativen (u. a. Energiebedarf digitaler Geräte, Mobilität)" },
+        { "id": "SU.NU.ER.4.1", "stufe": 4, "wortlaut": "erstellen einfache Stromkreise" },
+        { "id": "SU.NU.ER.4.2", "stufe": 4, "wortlaut": "beurteilen Gefahrensituationen im Umgang mit elektrischer Energie und beachten Sicherheitsregeln" },
+        { "id": "SU.NU.ER.4.3", "stufe": 4, "wortlaut": "unterscheiden endliche Energieträger (Kohle, Erdgas, Erdöl) von unbegrenzten Energieträgern (Wind, Sonne, fließendes Wasser)" },
+        { "id": "SU.NU.ER.4.4", "stufe": 4, "wortlaut": "bewerten Merkmale eines ressourcensparenden Umgangs mit Energie und leiten Handlungsmöglichkeiten ab" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "RM",
+     "name": "Raum und Mobilität",
+     "schwerpunkte": [
+      {
+       "id": "OR",
+       "name": "Orientierung in Räumen",
+       "erwartungen": [
+        { "id": "SU.RM.OR.2.1", "stufe": 2, "wortlaut": "stellen in subjektiven Karten vertraute Räume dar" },
+        { "id": "SU.RM.OR.2.2", "stufe": 2, "wortlaut": "lesen und zeichnen einfache Pläne von vertrauten Räumen" },
+        { "id": "SU.RM.OR.2.3", "stufe": 2, "wortlaut": "unterscheiden Merkmale verschiedener räumlicher Strukturen (ländlich, städtisch)" },
+        { "id": "SU.RM.OR.4.1", "stufe": 4, "wortlaut": "orientieren sich mit (digitalen) Karten und anderen Hilfsmittel in Räumen (Sonnenstand, markante Punkte, Kompass, Navigationsgeräte, GPS)" },
+        { "id": "SU.RM.OR.4.2", "stufe": 4, "wortlaut": "erstellen einfache Modelle ausgewählter Räume ihrer Umgebung und beschreiben das Verhältnis von Wirklichkeit zu ihrer Darstellung" },
+        { "id": "SU.RM.OR.4.3", "stufe": 4, "wortlaut": "setzen ihre vertraute Umgebung in Beziehung zu größeren räumlichen Einheiten (Nordrhein-Westfalen, Deutschland, Europa, Welt)" }
+       ]
+      },
+      {
+       "id": "RN",
+       "name": "Räume nutzen und schützen",
+       "erwartungen": [
+        { "id": "SU.RM.RN.2.1", "stufe": 2, "wortlaut": "benennen die räumliche Struktur ihrer vertrauten Umgebung (Wohnort, kulturelle Angebote, Freizeitangebote)" },
+        { "id": "SU.RM.RN.2.2", "stufe": 2, "wortlaut": "erkunden die Gestaltung und Nutzung eines vertrauten Raums durch den Menschen" },
+        { "id": "SU.RM.RN.2.3", "stufe": 2, "wortlaut": "beschreiben Grundsätze eines nachhaltigen Umgangs mit Räumen" },
+        { "id": "SU.RM.RN.4.1", "stufe": 4, "wortlaut": "vergleichen Lebenssituationen von Menschen in anderen Räumen mit der eigenen Lebenssituation (u. a. Familienformen, Wohnort, Schule)" },
+        { "id": "SU.RM.RN.4.2", "stufe": 4, "wortlaut": "erklären den Einfluss bestimmter Interessen auf die Gestaltung von Räumen (Tourismus, Mobilität)" },
+        { "id": "SU.RM.RN.4.3", "stufe": 4, "wortlaut": "entwickeln Handlungsmöglichkeiten zur Nutzung und zum Schutz von Räumen" }
+       ]
+      },
+      {
+       "id": "MR",
+       "name": "Mobilität im Raum",
+       "erwartungen": [
+        { "id": "SU.RM.MR.2.1", "stufe": 2, "wortlaut": "beschreiben verschiedene Formen von Mobilität im vertrauten Raum (u. a. Fußgänger, öffentliche Verkehrsmittel)" },
+        { "id": "SU.RM.MR.2.2", "stufe": 2, "wortlaut": "berücksichtigen wichtige Verkehrsregeln und Verkehrszeichen sowie Sicherheitsvorkehrungen (u. a. helle Kleidung, Straßenschilder, Straßenmarkierungen)" },
+        { "id": "SU.RM.MR.2.3", "stufe": 2, "wortlaut": "fahren mit einem Roller oder Fahrrad einen Parcours" },
+        { "id": "SU.RM.MR.4.1", "stufe": 4, "wortlaut": "orientieren sich auch mit digitalen Werkzeugen im ÖPNV" },
+        { "id": "SU.RM.MR.4.2", "stufe": 4, "wortlaut": "untersuchen die Verhaltensweisen von Verkehrsteilnehmerinnen und Verkehrsteilnehmern unter den Aspekten Verkehrssicherheit und Nachhaltigkeit und prüfen Handlungsalternativen" },
+        { "id": "SU.RM.MR.4.3", "stufe": 4, "wortlaut": "beherrschen das Fahrrad motorisch sicher und nehmen an einer Fahrradausbildung teil" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "TD",
+     "name": "Technik, digitale Technologie und Arbeit",
+     "schwerpunkte": [
+      {
+       "id": "BK",
+       "name": "Bauen und Konstruieren",
+       "erwartungen": [
+        { "id": "SU.TD.BK.2.1", "stufe": 2, "wortlaut": "überprüfen anhand selbstgebauter Fahrzeuge das Bewegungsverhalten rollender Objekte" },
+        { "id": "SU.TD.BK.2.2", "stufe": 2, "wortlaut": "finden Lösungen für einfache technische Aufgaben, planen und realisieren deren Umsetzung" },
+        { "id": "SU.TD.BK.2.3", "stufe": 2, "wortlaut": "fertigen und nutzen zum Bau ihrer Modelle einfache Modellzeichnungen" },
+        { "id": "SU.TD.BK.4.1", "stufe": 4, "wortlaut": "überprüfen die Stabilität selbst konstruierter Modelle und beschreiben die Merkmale stabiler Bauweisen (Materialumformungen, Aussteifungen)" },
+        { "id": "SU.TD.BK.4.2", "stufe": 4, "wortlaut": "bewerten und optimieren selbst konstruierte Modelle (u. a. Materialökonomie)" },
+        { "id": "SU.TD.BK.4.3", "stufe": 4, "wortlaut": "simulieren und beschreiben das EVA-Prinzip (Eingabe, Verarbeitung, Ausgabe) als Grundprinzip der Datenverarbeitung in Informatiksystemen anhand eines Beispiels" },
+        { "id": "SU.TD.BK.4.4", "stufe": 4, "wortlaut": "programmieren eine Sequenz" }
+       ]
+      },
+      {
+       "id": "TE",
+       "name": "Technische und digitale Entwicklungen",
+       "erwartungen": [
+        { "id": "SU.TD.TE.2.1", "stufe": 2, "wortlaut": "benutzen gebräuchliche (auch digitale) Werkzeuge und Materialien sach- und sicherheitsgemäß" },
+        { "id": "SU.TD.TE.2.2", "stufe": 2, "wortlaut": "erklären die Funktion ausgewählter, auch digitaler, Werkzeuge und Geräte für die Arbeitswelt" },
+        { "id": "SU.TD.TE.4.1", "stufe": 4, "wortlaut": "untersuchen den Aufbau und die Funktion einfacher technischer Geräte aus ihrem Alltag und beschreiben ihre Wirkungsweise" },
+        { "id": "SU.TD.TE.4.2", "stufe": 4, "wortlaut": "beschreiben – auch durch den Einfluss der Digitalisierung – die Entwicklung von Werkzeugen und Maschinen" },
+        { "id": "SU.TD.TE.4.3", "stufe": 4, "wortlaut": "bewerten technische und digitale Entwicklungen im Hinblick auf die individuelle und die gesellschaftliche Bedeutung" }
+       ]
+      },
+      {
+       "id": "AB",
+       "name": "Arbeit und Beruf",
+       "erwartungen": [
+        { "id": "SU.TD.AB.2.1", "stufe": 2, "wortlaut": "erkunden und recherchieren auch mit digitalen Werkzeugen aus dem Alltag bekannte Berufe" },
+        { "id": "SU.TD.AB.2.2", "stufe": 2, "wortlaut": "ordnen aus dem Alltag bekannte Berufe verschiedenen Arbeitsfeldern zu" },
+        { "id": "SU.TD.AB.4.1", "stufe": 4, "wortlaut": "unterscheiden Formen der Arbeitsorganisation und beschreiben die Auswirkungen auf Arbeitsprozesse, Menschen und Umwelt" },
+        { "id": "SU.TD.AB.4.2", "stufe": 4, "wortlaut": "stellen auch unter Berücksichtigung der Gender-Perspektive unterschiedliche Berufe dar" }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ZW",
+     "name": "Zeit und Wandel",
+     "schwerpunkte": [
+      {
+       "id": "OZ",
+       "name": "Orientierung in der Zeit",
+       "erwartungen": [
+        { "id": "SU.ZW.OZ.2.1", "stufe": 2, "wortlaut": "benennen unterschiedliche Zeiteinteilungen und Zeitmessungen (Jahreszeiten, Uhrzeit, Jahreskalender)" },
+        { "id": "SU.ZW.OZ.2.2", "stufe": 2, "wortlaut": "stellen wichtige Ereignisse und Daten zur eigenen Lebensgeschichte an einer Zeitleiste dar" },
+        { "id": "SU.ZW.OZ.4.1", "stufe": 4, "wortlaut": "verorten historische Ereignisse auf einer Zeitleiste" },
+        { "id": "SU.ZW.OZ.4.2", "stufe": 4, "wortlaut": "ordnen historische Ereignisse in ihren Kontext ein (Lebensbedingungen, Herrschaftsformen)" },
+        { "id": "SU.ZW.OZ.4.3", "stufe": 4, "wortlaut": "unterscheiden Bezeichnungen für größere Zeiträume und wenden sie zur Einordnung und Beschreibung von Ereignissen, Zeiträumen und Veränderungen an (u. a. Jahrhundert, Jahrtausend, Steinzeit)" },
+        { "id": "SU.ZW.OZ.4.4", "stufe": 4, "wortlaut": "erklären anhand von Beispielen langsame Prozesse und abrupte Brüche als Formen des Wandels (u. a. Entwicklung zur Sesshaftigkeit, Veränderung von familiären Lebensformen und Geschlechtern, Erfindung des Computers/ Digitalisierung)" }
+       ]
+      },
+      {
+       "id": "FH",
+       "name": "Früher, heute und morgen",
+       "erwartungen": [
+        { "id": "SU.ZW.FH.2.1", "stufe": 2, "wortlaut": "ordnen Beispiele aus der Lebenswelt „früher“, „heute“ und “morgen” zu und erklären ihre Zuordnung (Mobilität, Werkzeuge, Spielzeuge)" },
+        { "id": "SU.ZW.FH.4.1", "stufe": 4, "wortlaut": "benennen anhand von Beispielen und im Vergleich zu heute Unterschiede in den Lebensgewohnheiten und Lebensbedingungen von Menschen anderer Zeiträume (u. a. Steinzeit)" },
+        { "id": "SU.ZW.FH.4.2", "stufe": 4, "wortlaut": "entwickeln Fragen nach Veränderungen menschlichen Zusammenlebens in der Geschichte" },
+        { "id": "SU.ZW.FH.4.3", "stufe": 4, "wortlaut": "stellen gegenwärtiges, gemeinschaftliches Leben und zukünftige Handlungsmöglichkeiten im Rollenspiel dar" }
+       ]
+      },
+      {
+       "id": "FF",
+       "name": "Fakten und Fiktion",
+       "erwartungen": [
+        { "id": "SU.ZW.FF.2.1", "stufe": 2, "wortlaut": "unterscheiden die Darstellung historischer Begebenheiten in Sachtexten und Sachbilderbüchern und fiktiven Geschichten" },
+        { "id": "SU.ZW.FF.4.1", "stufe": 4, "wortlaut": "setzen aus unterschiedlichen Verfahren (u. a. Quellenarbeit, Besuch von historischen Orten und Gedenkstätten, Analyse von Erzählungen von Zeitzeugen) gewonnene Erkenntnisse über Historisches als Bilder und Texte in narrativer Form um" },
+        { "id": "SU.ZW.FF.4.2", "stufe": 4, "wortlaut": "unterscheiden in der Auseinandersetzung mit medialen Geschichtsdarstellungen zwischen Realität und Fiktion (u. a. Computerspiele, filmische Darstellung)" }
+       ]
+      }
+     ]
+    }
    ]
   }
  ]
