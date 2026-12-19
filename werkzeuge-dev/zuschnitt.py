@@ -23,11 +23,11 @@ FORMAT = {"figuren": "frei"}
 # "raster" = jedes Teil gehört zu der Rasterzelle, in der es liegt (für Symbole aus mehreren
 # getrennten Teilen, z. B. Auge über Buch, Sonnenstrahlen). Teile, die über eine Zellgrenze
 # ragen, und leere Zellen werden gemeldet statt geraten.
-TRENNUNG = {"symbole": "raster"}
+TRENNUNG = {"symbole": "raster", "mathe-zaehlen": "raster"}
 MIN_PIXEL = 60
 # Eingeschlossene weiße Flächen: bei Figuren werden große durchsichtig (Lücke zwischen Arm und Körper),
 # bei Symbolen bleiben alle weiß (Buchseiten, Blatt, Teller, Kerze)
-INNEN_WEISS = {"symbole"}       # Raster-Modus: kleinere Flecken gelten als Rauschen
+INNEN_WEISS = {"symbole", "mathe-zaehlen"}       # Raster-Modus: kleinere Flecken gelten als Rauschen
 WEISS = 232          # ab diesem Wert (kleinster Farbkanal) gilt ein Pixel als Hintergrund
 MIN_ANTEIL = 0.002   # kleinere Flecken werden dem nächsten Motiv zugeschlagen
 
@@ -143,6 +143,10 @@ def freistellen(arr, maske, innen_weiss=False):
 
 
 def formatieren(bild, fmt):
+    if fmt == "szene":
+        b = bild.copy()
+        b.thumbnail((1600, 900), Image.LANCZOS)
+        return b
     if fmt == "frei":
         rand = int(bild.height * 0.04)
         neu = Image.new("RGBA", (bild.width + 2 * rand, bild.height + 2 * rand), (0, 0, 0, 0))
@@ -191,15 +195,16 @@ def main():
     eintraege, fehler = [], []
     for nr, (pfad, seite) in enumerate(zip(seiten, z["seiten"]), 1):
         arr = np.asarray(Image.open(pfad).convert("RGB"))
-        if seite["art"] == "szene":
-            sys.exit("Szenenseiten: noch nicht umgesetzt")
-        finden = motive_im_raster if TRENNUNG.get(kuerzel) == "raster" else motive_finden
+        # Szenen: im Raster trennen, freistellen (eingeschlossenes Weiß bleibt), höchstens 1600 × 900 px
+        szene = seite["art"] == "szene"
+        finden = motive_im_raster if szene or TRENNUNG.get(kuerzel) == "raster" else motive_finden
         masken, f = finden(arr, len(seite["dateien"]), seite["raster"])
         if f:
             fehler.append(f"Seite {nr} ({pfad}): {f}")
             continue
         for name, m in zip(seite["dateien"], masken):
-            eintraege.append((name, formatieren(freistellen(arr, m, kuerzel in INNEN_WEISS), fmt)))
+            bild = freistellen(arr, m, szene or kuerzel in INNEN_WEISS)
+            eintraege.append((name, formatieren(bild, "szene" if szene else fmt)))
     for f in fehler:
         print("FEHLER", f)
     kb = WURZEL / "auftraege" / f"kontaktbogen-{kuerzel}.png"
