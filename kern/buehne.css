@@ -13,7 +13,7 @@
   --M:#7a4fa8; --HT:#b0552f; --ZT:#2f7d7a; --T:#444444; --H:#2e8b3e; --Z:#d03a32; --E:#2667c9;
   --room:#dfe5e0; --stage:#ffffff; --ink:#1d2320; --soft:#5d6862; --line:#b9c2bc; --feld:#ffffff;
   --gelb:#ffe066; --gelbrand:#b8860b; --hellgelb:#fff4c2; --hellblau:#d6eaff; --blaurand:#6d9fd8;
-  --ok:#2f7d4f; --okbg:#e8f5ec; --noch:#a35200; --nochrand:#e08a1e; --nochbg:#fff3e0;
+  --plaettchen:#3a3f3c; --ok:#2f7d4f; --okbg:#e8f5ec; --noch:#a35200; --nochrand:#e08a1e; --nochbg:#fff3e0;
   --font:"Andika","Comic Sans MS","Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -65,6 +65,47 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
 .rueck.muster{color:var(--soft)}
 .denkanlass{position:absolute;left:80px;bottom:44px;max-width:900px;display:flex;align-items:center;gap:16px;
   font-size:30px;font-weight:700;color:var(--ink)}
+
+/* ---------- Denk-Anlass mit Figur (G11) ---------- */
+.denkanlass.mit-figur{left:40px;bottom:16px;max-width:1080px;align-items:flex-end;gap:0;z-index:15;font-weight:400}
+.denkanlass .figur{flex:none;height:210px;width:auto;object-fit:contain}
+.sprechblase{position:relative;margin:0 0 46px 6px;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 24px 16px;
+  box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.sprechblase::before{content:"";position:absolute;left:-17px;bottom:26px;border:14px solid transparent;border-right:16px solid var(--ink);border-left:0}
+.sprechblase::after{content:"";position:absolute;left:-12px;bottom:28px;border:12px solid transparent;border-right:14px solid #fff;border-left:0}
+.sprechblase .wer{display:block;font-size:20px;font-weight:700;color:var(--soft);margin-bottom:2px}
+.sprechblase p{margin:0;font-size:30px;line-height:1.3}
+.sprechblase .sagt{font-weight:400}
+.sprechblase .frage{font-weight:700;margin-top:6px}
+
+/* ---------- Ziffernfeld, Eingabefelder, Antwortkarten (kern/eingabe.js) ---------- */
+.ziffernfeld{position:absolute;display:grid;grid-template-columns:repeat(3,80px);grid-auto-rows:80px;gap:10px;padding:14px;
+  background:#f4f7f4;border:3px solid var(--line);border-radius:20px;z-index:12}
+.zf-taste{font-family:var(--font);font-size:38px;font-weight:700;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;
+  cursor:pointer;touch-action:manipulation;padding:0}
+.zf-taste:active{background:#e3f2e8}
+.zf-taste.zf-ok{background:var(--ink);color:#fff;font-size:28px}
+.zf-taste.zf-weg{font-size:30px}
+.zf-taste:focus-visible{outline:4px solid var(--ok);outline-offset:2px}
+.e-feld{min-width:1.6em;height:1.35em;padding:0 .18em;font-family:var(--font);font-size:72px;font-weight:700;line-height:1;color:var(--ink);
+  background:#fff;border:3px dashed var(--soft);border-radius:14px;cursor:pointer;touch-action:manipulation;display:inline-grid;place-items:center;vertical-align:middle}
+.e-feld.klein{font-size:48px}
+.e-feld .leer{display:block;width:.5em;height:4px;background:transparent}
+.e-feld.aktiv{border:4px solid var(--blaurand);background:var(--hellblau)}
+.e-feld.ok{border:4px solid var(--ok);background:var(--okbg);color:var(--ok)}
+.e-feld.noch{border:4px solid var(--nochrand);background:var(--nochbg)}
+.e-feld.gesperrt{cursor:default;border-style:solid;border-color:var(--line)}
+.e-feld.gesperrt.ok{border-color:var(--ok)}
+.e-feld:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
+.karten{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.karte{min-width:120px;min-height:100px;padding:6px 26px;font-family:var(--font);font-weight:700;color:var(--ink);background:#fff;
+  border:3px solid var(--ink);border-radius:18px;cursor:pointer;touch-action:manipulation;line-height:1.1}
+.karte:hover{background:#f1f5f2}
+.karte.gewaehlt{border-color:var(--blaurand);background:var(--hellblau)}
+.karte.ok{border:4px solid var(--ok);background:var(--okbg);color:var(--ok)}
+.karte.noch{border:4px solid var(--nochrand);background:var(--nochbg);color:var(--noch)}
+.karten.gesperrt .karte{cursor:default}
+.karte:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 
 /* ---------- Satzstreifen ---------- */
 .streifen{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 20px;font-size:30px;line-height:1.3;min-height:66px}

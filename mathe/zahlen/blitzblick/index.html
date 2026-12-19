@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Blitzblick – Zahlen</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<link rel="stylesheet" href="../../../kern/darstellungen/darstellungen.css">
+<style>
+.blitz{display:grid;place-items:center}
+.blitz .bild{display:grid;place-items:center;cursor:pointer}
+.blitz .zaehler{font-size:200px;font-weight:700;color:var(--soft);line-height:1}
+.blitz .deckel{width:640px;height:300px;border-radius:28px;background:#eef0ee;border:3px dashed var(--line);display:grid;place-items:center;
+  font-size:150px;font-weight:700;color:#b9c2bc}
+.blitz .material{height:auto;max-width:1150px;justify-content:center;align-content:center;gap:10px 40px}
+.pl-gross th{width:150px;height:58px;font-size:30px}
+.pl-gross td{height:200px}
+.pl-gross .pl{grid-template-columns:repeat(5,22px);gap:7px}
+.pl-gross .pk{width:22px;height:22px}
+.muster{text-align:center;font-size:30px;color:var(--soft)}
+.blitz.betont .pf-voll{fill:var(--plaettchen)}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+// Hinweise für die Lehrkraft (im Lehrkraftmenü unter „Hinweise“)
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Eine strukturierte Anzahl erscheint nur kurz. Die Kinder sollen nicht zählen, sondern die Struktur nutzen (Kraft der 5, Kraft der 10, Stellenwerte). Danach ist das Gespräch wichtiger als die Zahl: „Wie hast du gesehen?“" },
+  { h: "So geht es", punkte: [
+    "Nach dem Countdown 3-2-1 erscheint das Bild für 1, 2 oder 3 Sekunden (Menü: **Zeigedauer**) und verschwindet.",
+    "Die Kinder nennen die Zahl, ein Kind tippt die passende Zahlkarte an.",
+    "**Aufdecken** zeigt das Bild wieder. Ein Tippen auf das Bild zeigt oder versteckt die Fünferrahmen, zum Erklären." ] },
+  { h: "Darstellung je Klasse", punkte: [
+    "**Klasse 1**: Zehnerfeld oder Zwanzigerfeld (Menü: **Feld**), bis 20.",
+    "**Klasse 2**: Hunderterfeld, bis 100.",
+    "**Klasse 3**: Material (Hunderterplatten, Zehnerstangen, Einer) in Fünferreihen, bis 1000.",
+    "**Klasse 4**: Plättchen in der Stellenwerttafel, bis 1 Million." ] },
+  { h: "Niveau", punkte: [
+    "● volle Fünfer und Zehner (Kl. 3/4: wenige Stellen, kleine Ziffern)",
+    "●● gemischte Anzahlen",
+    "●●● „fast voll“: Anzahlen kurz vor dem nächsten Fünfer oder Zehner, z. B. 19 = 20 − 1" ] },
+  { h: "Hilfen", punkte: [
+    "**Fünfer zeigen** rahmt volle Fünfergruppen ein (Kl. 1/2). **Stellenwertfarben** färbt das Material (Kl. 3/4). **Satzmuster**: „Ich sehe … und …, das sind …“",
+    "**Denk-Anlass** (Steuerung): Mia erzählt, dass sie nicht gezählt hat." ] },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script src="../../../kern/darstellungen/stellenwerte.js"></script>
+<script src="../../../kern/darstellungen/punktfeld.js"></script>
+<script>
+const T = Tafel, W = Stellenwerte, S = T.buehne({ id: "zahlen-blitzblick" });
+const f = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");   // 250 000 mit schmalem Abstand
+
+let K, klasse = 1, niveau = 1, feld = "zwanzig", dauer = 2, n = 0, vorher = [], phase = "", versuche = 0, aufgedeckt = false;
+let blitz, bild, kartenBox, karten = null, rueck, muster, aufKn, weiterKn, menue, denk, pf = null, fuenfer = false;
+
+// ---------- Anzahlen je Klasse und Niveau ----------
+const ziffernMax = (z, m) => String(z).split("").every(d => +d <= m);
+function kandidaten() {
+  const l = [];
+  if (klasse === 1) {
+    const G = feld === "zehn" ? 10 : 20;
+    for (let v = 1; v <= G; v++) {
+      const r = v % 5;
+      if (niveau === 1 ? r === 0 : niveau === 2 ? r === 1 || r === 2 : r === 3 || r === 4) l.push(v);
+    }
+  } else if (klasse === 2) {
+    for (let v = 10; v <= 100; v++) {
+      const e = v % 10;
+      if (niveau === 1 ? e === 0 : niveau === 2 ? [1, 2, 5, 6, 7].includes(e) : [3, 4, 8, 9].includes(e)) l.push(v);
+    }
+  } else if (klasse === 3) {
+    for (let v = 100; v <= 999; v++) {
+      const s = W.teile(v, ["H", "Z", "E"]);
+      if (niveau === 1 ? s.E === 0 && s.Z <= 5 && s.H <= 5 : niveau === 2 ? s.E > 0 && s.Z > 0 && ziffernMax(v, 7) : s.Z > 0 && s.E > 0 && (s.Z >= 8 || s.E >= 8)) l.push(v);
+    }
+  } else {
+    // Klasse 4: zufällige Zahlen mit Bedingungen (die Liste wäre zu lang)
+    for (let i = 0; i < 400; i++) {
+      const st = ["HT", "ZT", "T", "H", "Z", "E"], z = {};
+      const belegt = niveau === 1 ? T.mischen(st).slice(0, T.zufall(2, 3)) : niveau === 2 ? T.mischen(st).slice(0, T.zufall(4, 5)) : st;
+      st.forEach(p => { z[p] = belegt.includes(p) ? T.zufall(1, niveau === 1 ? 5 : niveau === 2 ? 7 : 9) : 0; });
+      if (!z.HT && !z.ZT) z.T = z.T || T.zufall(1, 5);
+      l.push(W.wert(z));
+    }
+  }
+  return l;
+}
+function waehle(aus = []) {
+  const l = kandidaten(), frei = l.filter(v => !vorher.includes(v) && !aus.includes("bb-" + v));
+  const z = T.wahl(frei.length ? frei : l);
+  vorher.push(z); if (vorher.length > Math.min(6, l.length - 1)) vorher.shift();
+  return z;
+}
+// Ablenker: typische Verwechslungen (eins daneben, einen Fünfer/Zehner daneben, eine Stelle daneben)
+function ablenker(z) {
+  const G = klasse === 1 ? (feld === "zehn" ? 10 : 20) : klasse === 2 ? 100 : klasse === 3 ? 999 : 999999;
+  let schritte;
+  if (klasse === 1) schritte = [1, -1, 5, -5, 2, -2];
+  else if (klasse === 2) schritte = [1, -1, 10, -10, 5, -5];
+  else if (klasse === 3) schritte = [1, -1, 10, -10, 100, -100];
+  else schritte = [1, 10, 100, 1000, 10000, 100000].flatMap(s => [s, -s]);
+  const l = new Set();
+  T.mischen(schritte).forEach(s => { const v = z + s; if (l.size < 3 && v >= 1 && v <= G && v !== z) l.add(v); });
+  return T.mischen([z, ...l]).sort((a, b) => a - b);
+}
+
+// ---------- Darstellung ----------
+function zeichne() {
+  bild.innerHTML = ""; pf = null;
+  if (klasse === 1) {
+    pf = Punktfeld.baue(bild, feld === "zehn" ? { zeilen: 2, spalten: 5, d: 90, abstand: 18 } : { zeilen: 2, spalten: 10, d: 74, abstand: 14 });
+    pf.fuelle(n);
+  } else if (klasse === 2) {
+    pf = Punktfeld.baue(bild, { zeilen: 10, spalten: 10, d: 31, abstand: 6, luecke: 16 });
+    pf.fuelle(n);
+  } else if (klasse === 3) {
+    const box = T.el("div"); box.style.cssText = "width:1150px;height:400px;display:flex;align-items:center;justify-content:center"; bild.appendChild(box);
+    const m = W.material(box, 16, { fuenfer: true }); m.el.classList.remove("farbig");   // Farben nur mit der Hilfe (G6)
+    m.zeige(n);
+  } else {
+    const p = W.plaettchen(bild, { spalten: ["HT", "ZT", "T", "H", "Z", "E"] }); p.el.classList.add("pl-gross");
+    p.zeige(W.teile(n, p.spalten));
+  }
+  if (pf) pf.gruppen(fuenfer);
+  blitz.dataset.anzahl = n;   // für die Tests (Lösungsweg)
+}
+function zeigeBild(an) {
+  const d = blitz.querySelector(".deckel"), z = blitz.querySelector(".zaehler");
+  // visibility statt hidden: Das Material wird auch verdeckt richtig ausgemessen
+  bild.style.visibility = an ? "" : "hidden"; d.hidden = an || phase === "zaehlt"; z.hidden = phase !== "zaehlt";
+}
+
+async function neu(aus) {
+  T.stop(); const lauf = T.lauf;
+  n = waehle(aus); versuche = 0; aufgedeckt = false;
+  if (menue.farbenSchalter && menue.farbenSchalter.getAttribute("aria-pressed") !== "true") S.classList.remove("farben");
+  if (pf && !fuenfer) pf.gruppen(false);
+  zeichne();
+  T.melde(rueck, "", ""); muster.hidden = true;
+  kartenBox.innerHTML = ""; karten = null;
+  aufKn.disabled = true;
+  T.auftrag("Wie viele siehst du? Nicht zählen!", "auftrag-sprechen");
+  // Countdown 3-2-1, dann kurz zeigen, dann verdecken
+  phase = "zaehlt"; zeigeBild(false);
+  const z = blitz.querySelector(".zaehler");
+  for (const c of [3, 2, 1]) { z.textContent = c; await T.warte(550); if (T.lauf !== lauf) return; }
+  phase = "zeigt"; zeigeBild(true);
+  await T.warte(dauer * 1000); if (T.lauf !== lauf) return;
+  phase = "verdeckt"; zeigeBild(false);
+  aufKn.disabled = false;
+  karten = Eingabe.karten(kartenBox, ablenker(n), { onWahl: (w, b) => waehlt(w, b), text: f, groesse: klasse === 4 ? 52 : 64, aria: w => "Zahl " + w });
+  T.melde(rueck, "", "");
+  return;
+}
+function waehlt(w, b) {
+  if (phase === "fertig") return;
+  if (w === n) {
+    phase = "fertig"; karten.markiere(w, "ok"); karten.sperre();
+    zeigeBild(true); aufKn.disabled = true;
+    T.melde(rueck, "ok", `${T.lob()} Es sind ${f(n)}. Wie hast du gesehen?`); muster.hidden = false;
+    T.fertig(versuche === 0 && !aufgedeckt);
+    return;
+  }
+  versuche++;
+  karten.markiere(w, "noch");
+  // Bild wieder zeigen und die Gliederung betonen
+  zeigeBild(true); if (pf) { pf.gruppen(true); }
+  if (klasse >= 3) S.classList.add("farben");
+  T.melde(rueck, "noch", `Noch nicht. Schau dir ${klasse <= 2 ? "die Fünfer und Zehner" : "die Stellen"} genau an.`);
+}
+function aufdecken() {
+  if (phase !== "verdeckt") return;
+  aufgedeckt = true; zeigeBild(true);
+  T.melde(rueck, "grau", "Schau genau hin. Wie viele sind es?");
+}
+function loesung() {
+  if (!karten) return;
+  phase = "fertig"; zeigeBild(true); karten.markiere(n, "ok"); karten.sperre(); aufKn.disabled = true;
+  T.melde(rueck, "grau", `Es sind ${f(n)}.`); muster.hidden = false;
+}
+
+// ---------- Start ----------
+(async function () {
+  K = await Klasse.start({ id: "blitzblick" });
+  klasse = K.klasse; niveau = K.niveau;
+
+  const feldBox = T.el("div");
+  const bauFeld = () => {
+    feldBox.innerHTML = "";
+    if (klasse !== 1) { feldBox.hidden = true; return; }
+    feldBox.hidden = false;
+    const g = T.gruppe("Feld", [{ wert: "zehn", text: "Zehnerfeld" }, { wert: "zwanzig", text: "Zwanzigerfeld" }], "zwanzig", v => { feld = v; vorher = []; neu(); }, "feld");
+    feld = g.wert; feldBox.appendChild(g);
+  };
+  bauFeld();
+  const dWahl = T.gruppe("Zeigedauer", [1, 2, 3].map(s => ({ wert: s, text: s + " s", aria: s + " Sekunden" })), 2, v => { dauer = v; }, "dauer");
+  dauer = dWahl.wert;
+  const fuenferSch = T.schalter("Fünfer zeigen", false, v => { fuenfer = v; if (pf) pf.gruppen(v); });
+  const beschreibung = () => `Zahlen · Klasse ${K.klasse} · ${["", "Zwanzigerfeld", "Hunderterfeld", "Material bis 1000", "Stellenwerttafel bis 1 Million"][K.klasse]}`;
+  menue = T.kopf({ titel: "Blitzblick", beschreibung: beschreibung(), klasse: K, onNeu: () => neu(), onLoesung: () => loesung(),
+    extra: [feldBox, dWahl], hilfen: [fuenferSch] });
+
+  blitz = T.blk(80, 120, 1440, 440, "blitz");
+  blitz.innerHTML = '<div class="zaehler" aria-live="polite"></div><div class="deckel" aria-label="Das Bild ist verdeckt">?</div>';
+  bild = T.el("div", "bild"); blitz.appendChild(bild);
+  [...blitz.children].forEach(c => { c.style.gridArea = "1 / 1"; });
+  bild.addEventListener("click", () => { if (phase === "zeigt") return; fuenfer = !fuenfer; if (pf) pf.gruppen(fuenfer); fuenferSch.setAttribute("aria-pressed", fuenfer); });
+  kartenBox = T.blk(100, 572, 1400, 120);
+  muster = T.el("div", "muster hilfe", "Ich sehe … und …, das sind …"); muster.hidden = true;
+  T.blk(100, 770, 1000, 50).appendChild(muster);
+  rueck = T.rueck(706);
+  aufKn = T.knopf("Aufdecken", () => aufdecken(), "haupt");
+  weiterKn = T.knopf("Weiter →", () => neu()); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(aufKn, weiterKn);
+  denk = T.denkanlass({ figur: "mia", pose: "erklaert", sagt: "Ich habe gar nicht gezählt. Ich wusste es trotzdem sofort.", frage: "Wie geht das?" });
+
+  K.wechsel((_, w) => {
+    klasse = K.klasse; niveau = K.niveau; S.dataset.klasse = K.klasse;
+    if (w.klasse) { bauFeld(); S.classList.remove("farben"); const b = menue.schublade.querySelector(".lkm-besch"); if (b) b.textContent = beschreibung(); }
+    vorher = []; neu();
+  });
+
+  S.dataset.klasse = K.klasse;
+  if (!T.runde({ id: "blitzblick", neu: (nv, aus) => { niveau = nv; neu(aus); return "bb-" + n; } })) neu();
+})();
+</script>
+</body>
+</html>

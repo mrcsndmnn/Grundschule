@@ -19,7 +19,9 @@ kern/               alles Gemeinsame
   speicher.js         localStorage/sessionStorage mit try/catch, Präfix je Tafelbild
   klasse.js           Klasse und Niveau (?k=, zuletzt gewählte Klasse, Profile)
   zufall.js           Zufall mit Startwert
-  darstellungen/      zahlenstrahl, stellenwerte (Stellenwerttafel, Material), hunderterfeld
+  eingabe.js          Ziffernfeld, Eingabefelder, Antwortkarten
+  darstellungen/      zahlenstrahl, stellenwerte (Stellenwerttafel, Material, Plättchen), hunderterfeld, punktfeld
+  mathe/              Zahlwörter, Aufgaben-Erzeuger (gemeinsam für Tafelbild, Runde und Generator)
   sprache/            Silbenschrift und Silbentrennung
   runde/              Übungsrunde       paket/   Aufgaben-Pakete (iPads, QR-Code)
   druck/              Gerüst für Druck-Generatoren

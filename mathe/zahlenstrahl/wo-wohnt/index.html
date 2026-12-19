@@ -126,16 +126,18 @@ function neu(aus) {
       abstand: strahlen.length > 1 ? st.o.L * 1.1 : undefined });
     mark.setAttribute("role", "button"); mark.setAttribute("tabindex", "0"); mark.setAttribute("aria-label", "Kästchen aufdecken");
     mark.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aufdecken(); } });
-    denk.innerHTML = T.symbol("auftrag-nachdenken", 48) + "<span>Woran erkennst du die Zahl? Begründe.</span>";
+    denk.setze({ figur: "ben", pose: "zeigt", sagt: "Ich schaue zuerst auf die langen Striche.", frage: "Woran erkennst du die Zahl? Begründe." });
   } else {
     if (modus === "zeigen") {
       T.auftrag("Zeige die Zahl am Zahlenstrahl.", "auftrag-legen");
       zielBox.innerHTML = `<div class="gross">${f(ziel)}</div><div class="muster hilfe">${zwischen(ziel)}</div>`;
-      denk.innerHTML = T.symbol("auftrag-nachdenken", 48) + "<span>Stimmt das? Begründe mit den langen Strichen.</span>";
+      const L = skala().L, a = Math.floor(ziel / L) * L, nah = ziel - a <= a + L - ziel ? a : a + L;
+      denk.setze({ figur: "lina", pose: "denkt", sagt: ziel % L === 0 ? `Die ${f(ziel)} steht genau unter einem langen Strich.` : `Die ${f(ziel)} wohnt näher bei ${f(nah)}.`,
+        frage: "Stimmt das? Begründe mit den langen Strichen." });
     } else {
       T.auftrag("Nenne eine Zahl. Dein Partner zeigt sie.", "sozial-partner");
       zielBox.innerHTML = `<div class="muster hilfe">Die Zahl … wohnt hier.</div>`;
-      denk.innerHTML = T.symbol("auftrag-nachdenken", 48) + "<span>Wie hast du die Stelle gefunden? Erkläre.</span>";
+      denk.setze({ figur: "emre", pose: "erklaert", sagt: "Ich habe zuerst den langen Strich davor gesucht.", frage: "Wie hast du die Stelle gefunden? Erkläre." });
     }
     strahlen.forEach((s, i) => {
       const z = Z.zeiger(s, { wert: s.o.von, label: "Zeiger ziehen", zahlZeigen: false,
@@ -210,13 +212,12 @@ function loesung() {
   const beschreibung = () => `Zahlenstrahl · Klasse ${K.klasse} · Zahlen bis ${f(G)}`;
   menue = T.kopf({ titel: "Wo wohnt die Zahl?", beschreibung: beschreibung(), klasse: K,
     onNeu: () => neu(), onLoesung: () => loesung(), extra: [bereichBox, mWahl] });
-  const denkKn = menue.steuer("Denk-Anlass zeigen", () => { denk.hidden = !denk.hidden; denkKn.textContent = denk.hidden ? "Denk-Anlass zeigen" : "Denk-Anlass ausblenden"; });
 
   // Bühne: Auftrag oben, Aufgabe in der Mitte, Rückmeldung darunter, Kinderknöpfe unten rechts
   zielBox = T.blk(300, 110, 1000, 190, "ziel");
   box = T.blk(30, 290, 1540, 400);
   rueck = T.rueck(712);
-  denk = T.el("div", "denkanlass"); denk.hidden = true; S.appendChild(denk);
+  denk = T.denkanlass();
   pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt");
   aufKn = T.knopf("Aufdecken", () => aufdecken(), "haupt");
   const weiterKn = T.knopf("Weiter →", () => neu());

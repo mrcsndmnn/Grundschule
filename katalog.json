@@ -2,6 +2,11 @@
  "hinweis": "Einzige Pflegestelle für Themen und Werkzeuge. Startseite, Paket-Bauer, Übungsrunde und Tests lesen nur hieraus. Jedes Thema hat im Ordner eine thema.json.",
  "themen": [
   {
+   "pfad": "mathe/zahlen",
+   "fach": "Mathematik",
+   "titel": "Zahlen"
+  },
+  {
    "pfad": "mathe/zahlenstrahl",
    "fach": "Mathematik",
    "titel": "Zahlenstrahl"
@@ -13,21 +18,34 @@
    "titel": "Silbenschrift-Editor",
    "beschreibung": "Texte mit Silbenbögen setzen und als Bild, PDF oder Word speichern.",
    "fach": "Deutsch",
-   "klassen": [1, 2]
+   "klassen": [
+    1,
+    2
+   ]
   },
   {
    "pfad": "lehrplan/kompass",
    "titel": "Lehrplan-Kompass",
    "beschreibung": "Welche Kompetenzerwartungen decken die Tafelbilder ab? Lücken rot, Filter nach Klasse und Fach.",
    "fach": "Übergreifend",
-   "klassen": [1, 2, 3, 4]
+   "klassen": [
+    1,
+    2,
+    3,
+    4
+   ]
   },
   {
    "pfad": "kern/paket/bauen",
    "titel": "Aufgaben-Pakete für iPads",
    "beschreibung": "Aufgaben zusammenstellen, per QR-Code auf die iPads bringen und Ergebnisse einsammeln.",
    "fach": "Übergreifend",
-   "klassen": [1, 2, 3, 4]
+   "klassen": [
+    1,
+    2,
+    3,
+    4
+   ]
   }
  ]
 }

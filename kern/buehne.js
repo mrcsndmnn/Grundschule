@@ -145,6 +145,32 @@
     return a;
   };
 
+  // ---------------- Denk-Anlass mit Figur (G11) ----------------
+  // Eine Figur (Mia, Ben, Emre, Lina aus kern/figuren/) sagt etwas, darunter die Frage an die Klasse.
+  // Beim Laden ausgeblendet; im Menü unter „Steuerung“ ein- und ausblenden.
+  //   const d = T.denkanlass({ figur: "mia", pose: "denkt", sagt: "Ich habe nicht gezählt.", frage: "Wie geht das?" });
+  //   d.setze({ … }) · d.zeige(true|false)
+  T.FIGUREN = { mia: "Mia", ben: "Ben", emre: "Emre", lina: "Lina" };
+  T.figur = (figur, pose = "", hoehe = 200) =>
+    `<img class="figur" src="${T.WURZEL}kern/figuren/${figur}${pose ? "-" + pose : ""}.webp" height="${hoehe}" alt="" draggable="false">`;
+  T.denkanlass = (inhalt = {}) => {
+    const d = T.el("div", "denkanlass mit-figur"); d.hidden = true; d.setAttribute("aria-live", "polite"); T.S.appendChild(d);
+    let kn = null;
+    const obj = {
+      el: d,
+      setze({ figur = "mia", pose = "denkt", sagt = "", frage = "" } = {}) {
+        d.innerHTML = T.figur(figur, pose, 210) +
+          `<div class="sprechblase"><span class="wer">${T.esc(T.FIGUREN[figur] || "")}</span>${sagt ? `<p class="sagt">${sagt}</p>` : ""}${frage ? `<p class="frage">${frage}</p>` : ""}</div>`;
+        d.setAttribute("aria-label", `${T.FIGUREN[figur] || ""} sagt: ${d.textContent}`);
+      },
+      zeige(an) { d.hidden = !an; if (kn) kn.textContent = an ? "Denk-Anlass ausblenden" : "Denk-Anlass zeigen"; },
+      get sichtbar() { return !d.hidden; },
+    };
+    obj.setze(inhalt);
+    if (T.menue) kn = T.menue.steuer("Denk-Anlass zeigen", () => obj.zeige(d.hidden));
+    return obj;
+  };
+
   // ---------------- Kinderknöpfe unten rechts (G1, G7) ----------------
   T.kinderknoepfe = (...kn) => {
     const d = T.el("div", "kinderknoepfe"); kn.filter(Boolean).forEach(k => { k.classList.add("kind"); d.appendChild(k); });

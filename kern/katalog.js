@@ -24,7 +24,7 @@
       (t.thema.tafelbilder || []).forEach(tb => eintraege.push({
         art: tb.art || "tafelbild", id: tb.id, titel: tb.titel, beschreibung: tb.beschreibung || "", fach: t.fach || t.thema.fach,
         klassen: tb.klassen || [], lehrplan: tb.lehrplan || [], href: WURZEL + t.pfad + "/" + tb.pfad,
-        themaTitel: t.titel, themaPfad: t.pfad, themaHref: WURZEL + t.pfad + "/", nr: t.thema.nr || "", svg: tb.svg || "", runde: !!tb.runde,
+        themaTitel: t.titel, themaPfad: t.pfad, themaHref: WURZEL + t.pfad + "/", nr: tb.nr || t.thema.nr || "", svg: tb.svg || "", runde: !!tb.runde,
       }));
     });
     (kat.werkzeuge || []).forEach(w => eintraege.push({

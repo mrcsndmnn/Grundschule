@@ -31,6 +31,7 @@ Dazu für alle Klassen: Jedes Tafelbild sieht mindestens **eine Handlung des Kin
 | Tausender | Grau `#444444` | `--T` |
 | richtig | dezentes Grün, nur als Rahmen/Text, kurz | `--ok` |
 | noch nicht | Orange, kurz (nie „falsch“) | `--noch` |
+| Plättchen und Punkte (ohne Bedeutung) | Dunkelgrau `#3a3f3c` | `--plaettchen` |
 
 Die Stellenwertfarben sind vorläufig die des alten Repos. Welche Farben an der Schule gelten (auch für Wortarten), ist noch offen (Bauplan, Abschnitt 8). Sie werden nur über die CSS-Variablen gesetzt, damit ein Wechsel an einer Stelle reicht.
 
@@ -97,6 +98,23 @@ In Tafelbildern: `T.kopf({ titel, beschreibung, klasse: K, onNeu, onLoesung, ext
 - Ein Tafelbild bietet nur die Klassen aus `klassen` in `thema.json` an. Was sich je Klasse ändert, steht im Steckbrief und in `profil`.
 - Übungsrunde und Pakete geben die Klasse mit (`&k=`). Paketformat v2: `[themenpfad, id, klasse, niveau, anzahl, einst?]`; v1-Links bleiben lesbar (Klasse = erste erlaubte).
 
+## Denk-Anlass mit Figur (G11)
+
+Den Denk-Anlass spricht immer eine Figur (Mia, Ben, Emre, Lina aus `kern/figuren/`): Sie sagt etwas, darunter steht die Frage an die Klasse. Beim Laden ist er ausgeblendet; die Lehrkraft zeigt ihn über „Denk-Anlass zeigen“ (Steuerung).
+
+```js
+const d = T.denkanlass({ figur: "mia", pose: "erklaert", sagt: "Ich habe gar nicht gezählt.", frage: "Wie geht das?" });
+d.setze({ … })   // z. B. passend zur Aufgabe
+```
+
+Posen: `denkt`, `erklaert`, `freut`, `meldet`, `unsicher`, `zeigt`. Die Figuren wechseln sich zwischen den Tafelbildern ab.
+
+## Eingabe an der Tafel (`kern/eingabe.js`)
+
+- **Ziffernfeld** (`Eingabe.neu`): erscheint rechts, sobald ein Eingabefeld angetippt ist; Tasten 80 px. Tastatur geht auch (Ziffern, Rücktaste, Enter).
+- **Antwortkarten** (`Eingabe.karten`): große Karten zum Antippen.
+- Ziffernfeld, Karten, Material und Zeiger zählen nicht als Kinderknöpfe (G1).
+
 ## Kinderknöpfe auf der Bühne
 
 Unten rechts, 72 px hoch, mit Wort (meist „Prüfen“ und „Weiter“). Höchstens 2 (Kl. 1/2) bzw. 3 (Kl. 3/4). Antwortkarten, Zeiger und antippbare Zahlen zählen nicht als Knöpfe, sie sind Teil der Aufgabe. In `kern/buehne.js`: `T.kinderknoepfe(k1, k2, k3)`.
@@ -114,6 +132,7 @@ Unten rechts, 72 px hoch, mit Wort (meist „Prüfen“ und „Weiter“). Höch
 <script src="…/kern/klasse.js"></script>
 <script src="…/kern/menue.js"></script>
 <script src="…/kern/buehne.js"></script>
+<!-- bei Bedarf: kern/eingabe.js, kern/mathe/*.js, kern/darstellungen/*.js -->
 ```
 
 Beispiel und Referenz: `mathe/zahlenstrahl/wo-wohnt/`.

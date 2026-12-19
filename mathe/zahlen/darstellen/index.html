@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Zahlen darstellen – Zahlen</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<link rel="stylesheet" href="../../../kern/darstellungen/darstellungen.css">
+<style>
+.vier{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px}
+.zelle{position:relative;border:3px solid var(--line);border-radius:22px;padding:34px 18px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+.zelle .titel{position:absolute;left:18px;top:6px;font-size:20px;font-weight:700;color:var(--soft)}
+.zelle.fehlt{border:4px dashed var(--blaurand);background:#f7fbff}
+.zelle.leuchtet{border-color:var(--ok);background:var(--okbg)}
+.zelle.verdeckt .inhalt{visibility:hidden}
+.zelle.verdeckt::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:700;color:#c7cec9}
+.zelle .inhalt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%}
+.matbox{width:100%;height:170px;display:flex;align-items:flex-end;justify-content:center}
+.matbox .material{height:auto;justify-content:center;cursor:pointer}
+.palette{display:flex;gap:14px}
+.palette .knopf{min-height:56px;font-size:22px;padding:0 16px}
+.palette i{display:inline-block}
+.gross{font-size:110px;font-weight:700;line-height:1}
+.gross .t{margin-right:.2em}
+.wort{font-size:44px;font-weight:700;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.wort.lang{font-size:32px}
+.vier .swt th{width:84px;height:46px;font-size:26px}
+.vier .swt td{height:96px;font-size:60px;min-width:84px}
+.vier .swt td .e-feld{font-size:56px;min-width:1.2em;border-width:3px}
+.vier .swt td.ungeb{font-size:52px}
+.vier .pl-tafel{border-spacing:4px 0}
+.vier .pl-tafel th{width:68px;height:44px;font-size:22px}
+.vier .pl-tafel .pl{grid-template-columns:repeat(5,10px);gap:3px}
+.vier .pl-tafel .pk{width:10px;height:10px}
+.vier .pl-tafel td{height:150px;cursor:pointer}
+.zelle .karten{flex-direction:column;gap:10px;width:100%}
+.zelle .karte{min-height:56px;font-size:28px!important;padding:4px 18px;overflow-wrap:anywhere}
+.zelle .karte.lang{font-size:22px!important}
+.satz{font-size:28px;color:var(--soft);text-align:center}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Eine Zahl in vier Darstellungen: Material, Stellenwerttafel, Ziffern und Zahlwort. Drei sind zu sehen, eine fehlt. Die Kinder übertragen die Zahl in die fehlende Darstellung (Darstellungswechsel)." },
+  { h: "So geht es", punkte: [
+    "**Material legen**: Hunderter, Zehner oder Einer antippen legt ein Teil dazu, ein Teil im Feld antippen nimmt es weg. In Klasse 4 werden Plättchen in die Stellenwerttafel gelegt: Spalte antippen legt ein Plättchen, ein Plättchen antippen nimmt es weg.",
+    "**Stellenwerttafel** und **Zahl**: Feld antippen und die Ziffer mit dem Ziffernfeld eintragen (oder mit der Tastatur).",
+    "**Zahlwort**: das passende Zahlwort antippen.",
+    "**Prüfen** zeigt, ob es stimmt. Wenn ja, leuchten alle vier Felder." ] },
+  { h: "Zahlenraum und Niveau", punkte: [
+    "Klasse 1 bis 20 (Zahlwort zuerst aus), Klasse 2 bis 100, Klasse 3 bis 1000, Klasse 4 bis 1 Million.",
+    "● ohne Nullen · ●● mit Nullen (z. B. 305) · ●●● ungebündelt (z. B. 2 Hunderter, 14 Zehner, 3 Einer): Die Kinder müssen bündeln." ] },
+  { h: "Typische Fehler", punkte: [
+    "Zahlendreher (35 statt 53): Die Rückmeldung erinnert an die Sprechweise.",
+    "Null vergessen (35 statt 305): Die leere Spalte bleibt sichtbar." ] },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script src="../../../kern/mathe/zahlwort.js"></script>
+<script src="../../../kern/darstellungen/stellenwerte.js"></script>
+<script>
+const T = Tafel, W = Stellenwerte, S = T.buehne({ id: "zahlen-darstellen" });
+const f = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+const SPALTEN = { 1: ["Z", "E"], 2: ["Z", "E"], 3: ["H", "Z", "E"], 4: ["HT", "ZT", "T", "H", "Z", "E"] };
+const ART = ["material", "tafel", "ziffern", "wort"];
+const TITEL = { material: "Material", tafel: "Stellenwerttafel", ziffern: "Zahl", wort: "Zahlwort" };
+
+let K, klasse = 1, niveau = 1, wahlFehlt = "zufall", mitWort = true, n = 0, teile = {}, fehlt = "ziffern", versteckt = [], vorher = [], versuche = 0, fertig = false;
+let zellen = {}, E, gebaut = {}, matAnz = null, karten = null, felder = {}, rueck, pruefKn, menue, denk;
+let sp = SPALTEN[1];
+
+// ---------- Zahlen ----------
+const ohneNull = v => !String(v).includes("0");
+function zufallZahl() {
+  const r = (a, b) => T.zufall(a, b);
+  for (let i = 0; i < 200; i++) {
+    let v;
+    if (klasse === 1) v = niveau === 1 ? r(11, 19) : niveau === 2 ? T.wahl([r(1, 9), 10, 20]) : r(11, 20);
+    else if (klasse === 2) v = niveau === 1 ? r(11, 99) : niveau === 2 ? T.wahl([r(1, 9) * 10, r(1, 9) * 10, r(2, 9)]) : r(21, 99);
+    else if (klasse === 3) v = niveau === 1 ? r(111, 999) : niveau === 2 ? r(101, 990) : r(110, 999);
+    else v = niveau === 1 ? r(1111, 9999) : r(10001, 999999);
+    if (niveau === 1 && !ohneNull(v)) continue;
+    if (niveau === 2 && klasse >= 3 && ohneNull(v)) continue;
+    if (vorher.includes(v)) continue;
+    return v;
+  }
+  return klasse === 1 ? 14 : 347;
+}
+// Ungebündelt: einen Teil der höheren Stelle in 10 der nächsten tauschen (z. B. 3 H 4 Z → 2 H 14 Z)
+function entbuendle(t) {
+  const moeglich = sp.slice(1).filter((p, i) => t[sp[i]] > 0 && t[p] <= 9);
+  if (!moeglich.length) return t;
+  const p = T.wahl(moeglich), q = sp[sp.indexOf(p) - 1];
+  const u = Object.assign({}, t); u[q] -= 1; u[p] += 10; return u;
+}
+
+// ---------- Aufbau der vier Felder ----------
+function baueZelle(art, box) {
+  const z = T.el("div", "zelle"); z.dataset.art = art;
+  z.innerHTML = `<span class="titel">${TITEL[art]}</span>`;
+  const inhalt = T.el("div", "inhalt"); z.appendChild(inhalt); z.inhalt = inhalt;
+  box.appendChild(z); return z;
+}
+const hatGebaut = () => W.wert(gebaut);
+function zeigeMaterial(z, t, legen) {
+  const i = z.inhalt; i.innerHTML = "";
+  if (klasse === 4) {
+    const p = W.plaettchen(i, { spalten: sp, onTap: legen ? (st, wie) => { if (fertig) return; gebaut[st] = Math.max(0, (gebaut[st] || 0) + (wie === "plaettchen" ? -1 : 1)); if (gebaut[st] > 19) gebaut[st] = 19; p.zeige(gebaut); geaendert(); } : null });
+    p.zeige(t); matAnz = p;
+    if (legen) i.appendChild(T.el("div", "satz hilfe", "Spalte antippen: Plättchen dazu. Plättchen antippen: weg."));
+    return;
+  }
+  const mb = T.el("div", "matbox"); i.appendChild(mb);
+  const m = W.material(mb, 12, { onTap: legen ? st => { if (fertig) return; gebaut[st] = Math.max(0, (gebaut[st] || 0) - 1); m.zeigeTeile(gebaut); geaendert(); } : null });
+  m.zeigeTeile(t); matAnz = m;
+  if (legen) {
+    const pal = T.el("div", "palette");
+    sp.forEach(st => {
+      const symbol = { H: '<i class="gs gs-h" style="--s:4px"></i>', Z: '<i class="gs gs-z" style="--s:4px"></i>', E: '<i class="gs gs-e" style="--s:12px"></i>' }[st];
+      const b = T.knopf(`${symbol} ${W.KURZ[st]}`, () => { if (fertig) return; gebaut[st] = Math.min(19, (gebaut[st] || 0) + 1); m.zeigeTeile(gebaut); geaendert(); });
+      b.dataset.stelle = st; b.setAttribute("aria-label", W.KURZ[st] + " dazulegen"); b.classList.add("farbig"); pal.appendChild(b);
+    });
+    i.appendChild(pal);
+  }
+}
+function zeigeTafel(z, t, eingeben) {
+  const i = z.inhalt; i.innerHTML = ""; felder = {};
+  const tb = T.el("table", "swt"); i.appendChild(tb);
+  tb.innerHTML = "<tr>" + sp.map(p => `<th class="${p.toLowerCase()}">${p}</th>`).join("") + "</tr><tr>" + sp.map(p => `<td class="${p.toLowerCase()}"></td>`).join("") + "</tr>";
+  // führende Nullen bleiben leer
+  const erste = sp.findIndex(p => t[p] > 0);
+  sp.forEach((p, k) => {
+    const td = tb.rows[1].cells[k];
+    if (eingeben) { felder[p] = E.feld(td, { stellen: 1, label: W.KURZ[p], onEingabe: () => geaendert() }); felder[p].el.dataset.stelle = p; }
+    else { td.textContent = k < erste ? "" : t[p]; if (t[p] > 9) td.classList.add("ungeb"); }
+  });
+}
+function zeigeZiffern(z, eingeben) {
+  const i = z.inhalt; i.innerHTML = ""; felder.zahl = null;
+  if (eingeben) { felder.zahl = E.feld(i, { stellen: klasse === 4 ? 7 : String(n).length + 1, label: "Zahl", gross: 96, onEingabe: () => geaendert(), onFertig: () => pruefen() }); }
+  else i.appendChild(T.el("div", "gross zahl", W.zahlHTML(n)));
+}
+function zeigeWort(z, waehlen) {
+  const i = z.inhalt; i.innerHTML = ""; karten = null;
+  const lang = klasse === 4;
+  if (!waehlen) { i.appendChild(T.el("div", "wort" + (lang ? " lang" : ""), Zahlwort.html(n))); return; }
+  const werte = new Set([n]);
+  const d = Zahlwort.dreher(n); if (d && d !== n) werte.add(d);
+  const nachbarn = klasse === 1 ? [n + 10, n - 10, n + 1, n - 1] : klasse === 2 ? [n + 10, n - 10, n + 1] : klasse === 3 ? [n + 100, n - 100, n + 10, n - 10] : [n + 1000, n + 10000, n - 1000, n + 100];
+  T.mischen(nachbarn).forEach(v => { if (werte.size < 3 && v > 0 && v < 1000000) werte.add(v); });
+  karten = Eingabe.karten(i, T.mischen([...werte]), { text: v => Zahlwort.html(v), onWahl: (w, b) => { if (fertig) return; karten.markiere(undefined, ""); b.classList.add("gewaehlt"); karten.wahl = w; pruefen(); } });
+  karten.knoepfe.forEach(b => { b.dataset.wert = b.wert; if (lang) b.classList.add("lang"); });
+}
+
+function neu(aus = []) {
+  T.stop(); fertig = false; versuche = 0;
+  n = zufallZahl(); vorher.push(n); if (vorher.length > 6) vorher.shift();
+  teile = W.teile(n, sp);
+  const gegeben = niveau === 3 ? entbuendle(teile) : teile;
+  // Was fehlt?
+  const moegl = ART.filter(a => mitWort || a !== "wort");
+  if (niveau === 3) fehlt = wahlFehlt === "wort" && mitWort ? "wort" : "ziffern";
+  else fehlt = wahlFehlt !== "zufall" && moegl.includes(wahlFehlt) ? wahlFehlt : T.wahl(moegl);
+  versteckt = niveau === 3 ? ["ziffern", "wort"].filter(a => a !== fehlt) : [];
+  E.leere(); gebaut = {}; sp.forEach(p => { gebaut[p] = 0; });
+  ART.forEach(a => { const z = zellen[a]; z.classList.remove("fehlt", "leuchtet", "verdeckt"); z.hidden = a === "wort" && !mitWort; });
+  zeigeMaterial(zellen.material, fehlt === "material" ? gebaut : gegeben, fehlt === "material");
+  zeigeTafel(zellen.tafel, gegeben, fehlt === "tafel");
+  zeigeZiffern(zellen.ziffern, fehlt === "ziffern");
+  zeigeWort(zellen.wort, fehlt === "wort");
+  zellen[fehlt].classList.add("fehlt");
+  versteckt.forEach(a => zellen[a].classList.add("verdeckt"));
+  T.auftrag(fehlt === "material" ? (klasse === 4 ? "Lege die Zahl mit Plättchen." : "Lege die Zahl mit Material.") : fehlt === "wort" ? "Welches Zahlwort passt?" : fehlt === "tafel" ? "Trage die Zahl in die Stellenwerttafel ein." : "Welche Zahl ist das? Schreibe sie.",
+    fehlt === "material" ? "auftrag-legen" : fehlt === "wort" ? "auftrag-lesen" : "auftrag-schreiben");
+  T.melde(rueck, "", ""); pruefKn.disabled = false;
+  satz.textContent = sp.slice(Math.max(0, sp.findIndex(p => teile[p] > 0))).map(p => `${teile[p]} ${W.KURZ[p]}`).join(", ");
+  S.dataset.zahl = n; S.dataset.fehlt = fehlt; S.dataset.klasse = klasse;
+  if (fehlt !== "material" && fehlt !== "wort") E.aktiviere(fehlt === "tafel" ? felder[sp.find(p => felder[p])] : felder.zahl);
+  return "dz-" + n;
+}
+function geaendert() { T.melde(rueck, "", ""); ART.forEach(a => zellen[a].classList.remove("leuchtet")); }
+
+// ---------- Prüfen ----------
+function richtig() {
+  fertig = true; pruefKn.disabled = true; E.aktiviere(null);
+  E.felder.forEach(x => { x.markiere("ok"); x.sperre(); });
+  if (karten) { karten.markiere(n, "ok"); karten.sperre(); }
+  versteckt.forEach(a => zellen[a].classList.remove("verdeckt"));
+  ART.forEach(a => { zellen[a].classList.remove("fehlt"); zellen[a].classList.add("leuchtet"); });
+  const geb = fehlt === "material" && sp.some(p => gebaut[p] > 9) ? " Kannst du noch bündeln?" : "";
+  T.melde(rueck, "ok", `${T.lob()} Alle vier zeigen die ${f(n)}.${geb}`);
+  T.fertig(versuche === 0);
+}
+function hinweisStelle(wert) {
+  const a = W.teile(wert, sp), p = sp.find(q => a[q] !== teile[q]);
+  return p ? `Schau dir die ${W.KURZ[p]} noch einmal an.` : "";
+}
+function pruefen() {
+  if (fertig) return;
+  if (fehlt === "ziffern") {
+    const w = felder.zahl.wert;
+    if (w === null) return T.melde(rueck, "noch", "Tippe zuerst die Zahl ein.");
+    if (w === n) return richtig();
+    versuche++; felder.zahl.markiere("noch");
+    if (Zahlwort.dreher(n) === w) return T.melde(rueck, "noch", "Fast! Zuerst die Zehner, dann die Einer. Sprich die Zahl langsam.");
+    if (String(w).length < String(n).length) return T.melde(rueck, "noch", "Noch nicht. Fehlt eine Stelle? Eine leere Stelle schreibt man als 0.");
+    return T.melde(rueck, "noch", "Noch nicht. " + hinweisStelle(w));
+  }
+  if (fehlt === "tafel") {
+    const erste = sp.findIndex(p => teile[p] > 0);
+    let ok = true, leer = false;
+    sp.forEach((p, k) => {
+      const v = felder[p].wert, soll = teile[p];
+      const passt = v === soll || (v === null && k < erste);
+      if (v === null && k >= erste) leer = true;
+      felder[p].markiere(passt ? "" : "noch"); if (!passt) ok = false;
+    });
+    if (ok) return richtig();
+    versuche++;
+    return T.melde(rueck, "noch", leer ? "Noch nicht. Jede Stelle ab der ersten Ziffer braucht eine Ziffer, auch die 0." : "Noch nicht. Schau dir die markierten Stellen noch einmal an.");
+  }
+  if (fehlt === "material") {
+    const w = hatGebaut();
+    if (w === n) return richtig();
+    versuche++;
+    if (w === 0) return T.melde(rueck, "noch", "Lege zuerst Material.");
+    const p = sp.find(q => (gebaut[q] || 0) !== teile[q]);
+    const mehr = (gebaut[p] || 0) < teile[p];
+    return T.melde(rueck, "noch", `Noch nicht. ${mehr ? "Es fehlen noch" : "Es sind zu viele"} ${W.KURZ[p]}.`);
+  }
+  if (fehlt === "wort") {
+    if (karten.wahl === undefined) return T.melde(rueck, "noch", "Tippe ein Zahlwort an.");
+    if (karten.wahl === n) return richtig();
+    versuche++; karten.markiere(karten.wahl, "noch");
+    return T.melde(rueck, "noch", Zahlwort.dreher(n) === karten.wahl ? "Fast! Lies genau: Welche Zahl hörst du zuerst?" : "Noch nicht. Lies das Zahlwort noch einmal genau.");
+  }
+}
+function loesung() {
+  if (fertig) return;
+  if (fehlt === "ziffern") felder.zahl.setze(n);
+  if (fehlt === "tafel") { const erste = sp.findIndex(p => teile[p] > 0); sp.forEach((p, k) => felder[p].setze(k < erste ? null : teile[p])); }
+  if (fehlt === "material") { Object.assign(gebaut, teile); matAnz[klasse === 4 ? "zeige" : "zeigeTeile"](gebaut); }
+  fertig = true; pruefKn.disabled = true; E.aktiviere(null); E.felder.forEach(x => x.sperre());
+  if (karten) { karten.markiere(n, "ok"); karten.sperre(); }
+  versteckt.forEach(a => zellen[a].classList.remove("verdeckt"));
+  ART.forEach(a => zellen[a].classList.add("leuchtet"));
+  T.melde(rueck, "grau", `So sieht die ${f(n)} aus.`);
+}
+
+// ---------- Start ----------
+let satz;
+const DENK = {
+  1: "14 Einer sind dasselbe wie 1 Zehner und 4 Einer.",
+  2: "4 Zehner und 15 Einer sind dasselbe wie 5 Zehner und 5 Einer.",
+  3: "2 Hunderter und 14 Zehner sind dasselbe wie 3 Hunderter und 4 Zehner.",
+  4: "12 Tausender sind dasselbe wie 1 Zehntausender und 2 Tausender.",
+};
+(async function () {
+  K = await Klasse.start({ id: "darstellen" });
+  const setzeKlasse = () => { klasse = K.klasse; niveau = K.niveau; sp = SPALTEN[klasse]; mitWort = T.laden("wort-" + klasse, klasse !== 1); };
+  setzeKlasse();
+  const fWahl = T.gruppe("Was fehlt?", [{ wert: "zufall", text: "zufällig" }, { wert: "material", text: "Material" }, { wert: "tafel", text: "Tafel" }, { wert: "ziffern", text: "Zahl" }, { wert: "wort", text: "Wort" }],
+    "zufall", v => { wahlFehlt = v; neu(); }, "fehlt");
+  wahlFehlt = fWahl.wert;
+  const wortBox = T.el("div");
+  const bauWort = () => { wortBox.innerHTML = ""; wortBox.appendChild(T.schalter("Zahlwort", mitWort, v => { mitWort = v; T.merken("wort-" + klasse, v); neu(); })); };
+  bauWort();
+  const beschreibung = () => `Zahlen · Klasse ${K.klasse} · Zahlen bis ${f(K.profil.zahlenraum || 1000)}`;
+  menue = T.kopf({ titel: "Zahlen darstellen", beschreibung: beschreibung(), klasse: K, onNeu: () => neu(), onLoesung: () => loesung(), extra: [fWahl, wortBox] });
+
+  const box = T.blk(40, 118, 1240, 574, "vier");
+  ART.forEach(a => { zellen[a] = baueZelle(a, box); });
+  E = Eingabe.neu({ x: 1296, y: 130 });
+  satz = T.el("div", "satz hilfe"); T.blk(40, 770, 900, 50).appendChild(satz);
+  rueck = T.rueck(704);
+  pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt");
+  const weiterKn = T.knopf("Weiter →", () => neu()); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(pruefKn, weiterKn);
+  denk = T.denkanlass({ figur: "emre", pose: "erklaert", sagt: DENK[klasse], frage: "Stimmt das? Begründe." });
+
+  K.wechsel((_, w) => {
+    setzeKlasse();
+    if (w.klasse) { bauWort(); denk.setze({ figur: "emre", pose: "erklaert", sagt: DENK[klasse], frage: "Stimmt das? Begründe." }); const b = menue.schublade.querySelector(".lkm-besch"); if (b) b.textContent = beschreibung(); }
+    vorher = []; neu();
+  });
+  if (!T.runde({ id: "darstellen", neu: (nv, aus) => { niveau = nv; return neu(aus); } })) neu();
+})();
+</script>
+</body>
+</html>

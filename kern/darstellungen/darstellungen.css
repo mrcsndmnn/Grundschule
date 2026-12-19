@@ -32,6 +32,29 @@
 .tausender{width:60px;height:60px;background:var(--T);border:2px solid #222;
   background-image:linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);background-size:6px 6px}
 
+/* Kraft der 5: Lücke nach jedem fünften Teil einer Gruppe */
+.material.fuenfer .grp>i:nth-child(5n):not(:last-child){margin-right:calc(var(--s,13px) * .9)}
+.material.fuenfer .grp.z,.material.fuenfer .grp.e{flex-wrap:nowrap}
+.material.fuenfer{flex-wrap:nowrap}
+.material.fuenfer .grp.h{max-width:calc(var(--s,13px) * 52 + 30px)}
+.material i{cursor:inherit}
+
+/* ---------- Plättchen in der Stellenwerttafel (Klasse 4) ---------- */
+.pl-tafel th{width:96px;height:48px;font-size:26px}
+.pl-tafel td{height:150px;vertical-align:middle;padding:6px}
+.pl-tafel .pl{display:grid;grid-template-columns:repeat(5,14px);gap:4px;justify-content:center;align-content:center}
+.pl-tafel .pl.viele{grid-template-columns:repeat(5,10px);gap:3px}
+.pl-tafel .pk{display:block;width:14px;height:14px;border-radius:50%;background:var(--plaettchen,#3a3f3c)}
+.pl-tafel .viele .pk{width:10px;height:10px}
+
+/* ---------- Punktfeld (Zehner-, Zwanziger-, Hunderterfeld; kern/darstellungen/punktfeld.js) ---------- */
+.punktfeld{display:block;overflow:visible}
+.punktfeld .pf-leer{fill:#fff;stroke:#c7cec9;stroke-width:2}
+.punktfeld .pf-voll{fill:var(--plaettchen,#3a3f3c)}
+.punktfeld .pf-rahmen{fill:#fff;stroke:var(--ink);stroke-width:3}
+.punktfeld .pf-gruppe{fill:none;stroke:var(--gelbrand);stroke-width:5;stroke-dasharray:14 8}
+.punktfeld .pf-aus{fill:#eef0ee}
+
 /* ---------- Hundertertafel ---------- */
 .qbox{position:absolute}
 .quadrat{--z:58px;display:grid;grid-template-columns:repeat(10,var(--z));grid-auto-rows:var(--z);gap:3px;position:relative}

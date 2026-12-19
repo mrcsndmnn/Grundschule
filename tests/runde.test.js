@@ -17,6 +17,30 @@ const LOESEN = {
     for (let i = 0; i < ziel / schritt; i++) await frame.page().keyboard.press("ArrowRight");
     await frame.getByRole("button", { name: "Prüfen" }).click();
   },
+  // Blitzblick: warten, bis die Zahlkarten da sind, dann die richtige antippen (das Bild steht in data-anzahl)
+  "mathe/zahlen/blitzblick": async frame => {
+    await frame.locator(".karte").first().waitFor({ timeout: 8000 });
+    const n = await frame.locator("[data-anzahl]").getAttribute("data-anzahl");
+    await frame.getByRole("button", { name: "Zahl " + n, exact: true }).click();
+  },
+  // Zahlen darstellen: je nach fehlender Darstellung tippen, legen oder wählen
+  "mathe/zahlen/darstellen": async frame => {
+    const S = frame.locator("#stage"), n = +(await S.getAttribute("data-zahl")), fehlt = await S.getAttribute("data-fehlt");
+    const st = String(n).padStart(6, "0").split("").map(Number);   // HT ZT T H Z E
+    const wert = { HT: st[0], ZT: st[1], T: st[2], H: st[3], Z: st[4], E: st[5] };
+    if (fehlt === "ziffern") { await frame.locator(".zelle.fehlt .e-feld").click(); await frame.page().keyboard.type(String(n)); }
+    else if (fehlt === "tafel") {
+      for (const f of await frame.locator(".zelle.fehlt .e-feld").all()) { await f.click(); await frame.page().keyboard.type(String(wert[await f.getAttribute("data-stelle")])); }
+    } else if (fehlt === "wort") { await frame.locator(`.zelle.fehlt .karte[data-wert="${n}"]`).click(); return; }
+    else if (fehlt === "material") {
+      const tafel = await frame.locator(".zelle.fehlt .pl-tafel").count();
+      for (const p of ["HT", "ZT", "T", "H", "Z", "E"]) for (let i = 0; i < wert[p]; i++) {
+        if (tafel) await frame.locator(`.zelle.fehlt td[data-stelle="${p}"]`).click({ position: { x: 5, y: 5 } });
+        else if (await frame.locator(`.zelle.fehlt .palette [data-stelle="${p}"]`).count()) await frame.locator(`.zelle.fehlt .palette [data-stelle="${p}"]`).click();
+      }
+    }
+    await frame.getByRole("button", { name: "Prüfen" }).click();
+  },
 };
 
 // Rahmen wie die Übungsrunde: iframe laden, Nachrichten sammeln, Befehle senden
