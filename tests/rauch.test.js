@@ -17,7 +17,7 @@ let browser, srv;
 test.before(async () => { srv = await server(); browser = await playwright().chromium.launch(); });
 test.after(async () => { await browser.close(); await srv.schliessen(); });
 
-const FESTE = ["", "impressum.html", "datenschutz.html", "kern/runde/?thema=mathe/zahlenstrahl", "kern/paket/bauen/", "kern/paket/einsammeln/", "p/"];
+const FESTE = ["", "impressum.html", "datenschutz.html", "kern/runde/?thema=mathe/zahlenstrahl", "kern/paket/bauen/", "kern/paket/einsammeln/", "p/", "s/"];
 
 for (const p of FESTE) {
   test(`Seite lädt ohne Fehler: /${p}`, async () => {

@@ -1,0 +1,4 @@
+{
+ "hinweis": "Adresse des Spiel-Dienstes für W9 Team-Rennen (spiel/dienst/LIESMICH.md). Ein Pfad wie /spiel-dienst gilt auf derselben Domain wie die Seiten; eine volle Adresse (https://…) zeigt auf einen anderen Server.",
+ "dienst": "/spiel-dienst"
+}

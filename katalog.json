@@ -61,6 +61,29 @@
     3,
     4
    ]
+  },
+  {
+   "pfad": "spiel/team-rennen",
+   "titel": "Team-Rennen",
+   "beschreibung": "Mathe-Spiel mit iPads: Zwei Teams lösen kurze Aufgaben, an der Tafel läuft ein Wettrennen. Braucht den Spiel-Dienst auf dem Webserver.",
+   "fach": "Mathematik",
+   "klassen": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "lehrplan": [
+    "M.ZO.SK.2.1",
+    "M.ZO.SK.2.2",
+    "M.ZO.SK.2.3",
+    "M.ZO.SK.4.1",
+    "M.ZO.SK.4.2",
+    "M.ZO.ZR.2.1",
+    "M.ZO.ZR.4.1",
+    "M.ZO.ZV.2.6",
+    "M.ZO.ZV.4.7"
+   ]
   }
  ]
 }

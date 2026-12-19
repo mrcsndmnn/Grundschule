@@ -1,0 +1,93 @@
+/* W9 Team-Rennen – Tafel (Bühne 1600 × 900) */
+#ansicht{position:absolute;inset:0}
+.getrennt::after{content:"Verbindung wird wiederhergestellt …";position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--nochbg);color:var(--noch);border:2px solid var(--nochrand);border-radius:12px;padding:6px 16px;font-size:22px;font-weight:700;z-index:30}
+.tr-meldung{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:var(--nochbg);color:var(--noch);border:2px solid var(--nochrand);border-radius:12px;padding:10px 20px;font-size:24px;font-weight:700;z-index:40}
+.t0bg{background:var(--team0bg)} .t1bg{background:var(--team1bg)}
+
+/* ---------- Einrichten ---------- */
+.a-einrichten .tr-titel{position:absolute;left:80px;top:34px;display:flex;align-items:center;gap:18px}
+.tr-titel h1{margin:0;font-size:56px}
+.tr-form{position:absolute;left:80px;top:150px;right:80px;display:flex;flex-direction:column;gap:16px}
+.tr-zeile{display:flex;align-items:center;gap:20px}
+.tr-zeile.tr-hoch{align-items:flex-start}
+.tr-label{width:170px;flex:none;font-size:26px;font-weight:700;color:var(--soft)}
+.tr-gruppe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-gruppe .knopf{min-height:60px;min-width:64px}
+.knopf[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tr-wert{font-size:40px;min-width:80px;text-align:center}
+.tr-klein{font-size:22px;color:var(--soft)}
+.tr-arten{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1}
+.knopf.tr-art{flex-direction:column;align-items:flex-start;gap:2px;min-height:78px;padding:6px 14px;white-space:normal;text-align:left}
+.tr-art b{font-size:22px}
+.tr-art small{font-size:17px;font-weight:400;opacity:.8}
+.tr-fehler{position:absolute;left:80px;bottom:56px;right:500px;font-size:24px;color:var(--noch);font-weight:700}
+.tr-los{position:absolute;right:60px;bottom:40px;min-height:80px;font-size:32px;padding:0 40px}
+
+/* ---------- Warten: QR-Code und Teams ---------- */
+.a-warten .tr-qr{position:absolute;left:50px;top:90px;width:460px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tr-qr svg{border:3px solid var(--line);border-radius:16px}
+.tr-code{font-size:40px}
+.tr-code b{font-size:72px;letter-spacing:6px}
+.tr-link{font-size:20px;color:var(--soft);text-align:center;word-break:break-all}
+.tr-rechts{position:absolute;left:560px;right:40px;top:80px;bottom:130px;display:flex;flex-direction:column}
+.tr-zahl{margin:0 0 16px;font-size:40px}
+.tr-teams{flex:1;display:flex;gap:20px;min-height:0}
+.tr-alle{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px}
+.tr-leer{font-size:30px;color:var(--soft)}
+.tr-spalte{flex:1;border-radius:18px;padding:14px;display:flex;flex-direction:column;min-height:0;border:3px solid transparent}
+.tr-spalte.ziel{border-color:var(--ink)}
+.tr-spaltenkopf{display:flex;align-items:center;justify-content:space-between;font-size:34px;margin-bottom:10px}
+.tr-anzahl{font-size:34px;font-weight:700;color:var(--soft)}
+.tr-liste{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:auto}
+.tr-chip{display:inline-flex;align-items:stretch;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.tr-chip.weg{opacity:.5}
+.tr-chip.zieht{outline:4px dashed var(--ink)}
+.tr-chip button{font-family:var(--font);border:0;background:none;cursor:pointer;touch-action:none;color:var(--ink)}
+.tr-name{font-size:26px;font-weight:700;padding:8px 12px}
+.tr-x{font-size:24px;padding:0 12px;color:var(--soft)!important;border-left:2px solid var(--line)!important}
+.tr-x.sicher{background:var(--nochbg)!important;color:var(--noch)!important;font-size:18px;font-weight:700}
+.tr-knoepfe{position:absolute;right:40px;bottom:30px;display:flex;gap:16px}
+.tr-knoepfe .knopf{min-height:72px;font-size:28px;padding:0 30px}
+
+/* ---------- Spiel ---------- */
+.tr-kopf{position:absolute;left:0;right:0;top:24px;height:130px}
+.tr-team{position:absolute;top:0;width:620px;margin-left:-310px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tr-team .teamname{font-size:40px}
+.tr-kopf .tr-team:first-child{left:480px} .tr-kopf .tr-team:last-child{left:1120px}
+.tr-punkte{font-size:26px;color:var(--soft)}
+.tr-punkte b{font-size:48px;color:var(--ink)}
+.tr-bahn{position:absolute;left:0;top:200px;width:1600px;height:640px}
+.tr-bahn.gedimmt{opacity:.25}
+.tr-ecke{position:absolute;left:70px;bottom:16px;font-size:22px;color:var(--soft)}
+.tr-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.82);font-size:140px;font-weight:700;z-index:10}
+.tr-count{font-size:300px}
+
+/* ---------- Ende ---------- */
+.tr-ende{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tr-sieger{display:flex;flex-direction:column;align-items:center}
+.tr-sieger h2{font-size:96px;margin:10px 0 0}
+.tr-stand{font-size:30px;color:var(--soft);margin:8px 0 0}
+.tr-ende .tr-knoepfe{position:static;margin-top:40px}
+
+.tr-fehlerblatt,.tr-qr-overlay{position:absolute;inset:0;background:#fff;z-index:20;padding:40px 80px}
+.tr-qr-overlay{display:flex;align-items:center;justify-content:center}
+.tr-qr-overlay .tr-qr{position:static}
+.tr-zu{position:absolute;right:110px;top:24px}
+.tr-fehlerblatt h2{font-size:48px;margin:0 0 10px}
+.tr-fliste{font-size:28px;margin:0 0 20px;columns:2}
+.tr-fliste li{margin:4px 0}
+.tr-denk{display:flex;align-items:flex-end;gap:30px;border-top:3px solid var(--line);padding-top:20px}
+.tr-denkinhalt{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.tr-hilfe{font-size:40px;color:var(--soft)}
+.tr-frage{font-size:72px;font-weight:700}
+.tr-sagt{font-size:34px;margin:0;background:var(--hellgelb);border-radius:16px;padding:10px 20px}
+.tr-frage-klasse{font-size:40px;font-weight:700;margin:0}
+.tr-denkinhalt .ab-breit{width:800px}
+.tr-denkinhalt .ab-hoch{width:300px}
+
+/* ---------- Lehrkraftmenü ---------- */
+.lkm-spiel{display:flex;flex-direction:column;gap:12px}
+.lkm-reihe{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lkm-reihe .knopf{min-height:52px;font-size:20px;padding:0 14px}
+.lkm-wert{font-size:30px;min-width:60px;text-align:center}
+.lkm-klein{margin:0;font-size:20px;color:var(--soft)}

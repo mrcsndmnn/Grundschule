@@ -236,7 +236,7 @@ Dazu das **Niveau 1–3** innerhalb jeder Klasse (Differenzierung: Basis, Standa
 
 **Verbindliche Vorgaben für Claude Code** (übernommen und ergänzt):
 
-- Kein Server, keine Datenbank, keine fremden Dienste, keine Analyse- oder Zählskripte, keine CDN-Links. Alle Bibliotheken und Schriften liegen im Repo.
+- Kein Server, keine Datenbank, keine fremden Dienste, keine Analyse- oder Zählskripte, keine CDN-Links. Alle Bibliotheken und Schriften liegen im Repo. Einzige Ausnahme: der Spiel-Dienst für W9 Team-Rennen (`spiel/dienst/`) auf dem eigenen Webserver der Lehrkraft.
 - Jede Seite: `<meta name="robots" content="noindex, nofollow">`, `lang="de"`.
 - Ohne Build-Schritt lauffähig (GitHub Pages). Node wird nur für Tests gebraucht (`package.json` mit `devDependencies`).
 - Keine Namen von Kindern speichern. Wo Namen nötig sind (Zufallsauswahl, Gruppen), nur im Arbeitsspeicher des Lehrkraftgeräts oder als Kürzel; Knopf „Alles löschen“.
@@ -426,6 +426,7 @@ Sensible Themen (Pubertät, Entstehung des Lebens, Prävention sexualisierter Ge
 | W6 | Aufgaben-Pakete und Übungsrunde | übernommen, mit Klasse |
 | W7 | Stundenpfad | mehrere Tafelbilder zu einer Stunde verbinden (Einstieg → Erarbeitung → Sicherung), Weiter-Pfeil für die Lehrkraft |
 | W8 | Vertretungsbaukasten | übernommen, Klassenwahl statt SEP |
+| W9 | Team-Rennen (Mathe-Klassenspiel mit iPads) | zwei Teams, kurze Aufgaben mit vier Antworten, Wettrennen an der Tafel; braucht den Spiel-Dienst `spiel/dienst/` (Ausnahme von „kein Server“, Steckbrief `mathe-team-rennen.md`) |
 
 ---
 

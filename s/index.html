@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Team-Rennen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../kern/darstellungen/darstellungen.css">
+<link rel="stylesheet" href="../kern/darstellungen/zahlenstrahl.css">
+<link rel="stylesheet" href="../kern/spiel/spiel.css">
+<link rel="stylesheet" href="kind.css">
+</head>
+<!--
+  Team-Rennen: Seite für das iPad des Kindes (W9, auftraege/steckbriefe/mathe-team-rennen.md).
+  Der Name geht nur an den Spiel-Dienst der Lehrkraft und wird auf diesem Gerät nicht gespeichert.
+  Auf dem Gerät liegt nur eine zufällige Spielerkennung (sessionStorage), damit das Kind
+  nach dem Entsperren des iPads wieder im selben Team ist.
+-->
+<body>
+<header id="leiste" hidden></header>
+<main id="app" aria-live="polite"></main>
+<script src="../kern/zufall.js"></script>
+<script src="../kern/mathe/aufgaben.js"></script>
+<script src="../kern/darstellungen/punktfeld.js"></script>
+<script src="../kern/darstellungen/stellenwerte.js"></script>
+<script src="../kern/darstellungen/zahlenstrahl.js"></script>
+<script src="../kern/spiel/verbindung.js"></script>
+<script src="../kern/spiel/grafik.js"></script>
+<script src="../kern/spiel/bild.js"></script>
+<script src="kind.js"></script>
+</body>
+</html>

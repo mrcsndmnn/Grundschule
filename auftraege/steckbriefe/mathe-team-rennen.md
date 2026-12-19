@@ -1,6 +1,6 @@
 # Steckbrief: Mathe-W9 Team-Rennen (Klassenspiel mit iPads)
 
-Vorlage nach Bauplan Abschnitt 7.2, erweitert um Technik und Datenschutz, weil das Spiel als einziges Angebot im Repo einen kleinen Dienst auf dem Webserver der Lehrkraft braucht. Gebaut wird erst nach Freigabe.
+Vorlage nach Bauplan Abschnitt 7.2, erweitert um Technik und Datenschutz, weil das Spiel als einziges Angebot im Repo einen kleinen Dienst auf dem Webserver der Lehrkraft braucht. Freigegeben am 20.12.2026 mit den Antworten unten.
 
 - **Ziel** (ein Satz): Zwei Teams lösen auf ihren iPads kurze Mathe-Aufgaben mit vier Antworten; jede richtige Antwort bringt dem eigenen Team einen Punkt, und an der Tafel läuft ein Wettrennen, bis ein Team die Zielpunktzahl erreicht.
 - **Lehrplan-IDs**: M.ZO.SK.2.1, M.ZO.SK.2.2, M.ZO.SK.2.3, M.ZO.SK.4.1, M.ZO.SK.4.2, M.ZO.ZR.2.1, M.ZO.ZR.4.1, M.ZO.ZV.2.5, M.ZO.ZV.2.6, M.ZO.ZV.2.7, M.ZO.ZV.4.7 (je nach gewählten Aufgabenarten).
@@ -43,7 +43,7 @@ Jedes Kind bekommt seine eigene zufällige Aufgabenfolge; dieselbe Aufgabe kommt
 2. Warten: Das Kind sieht seinen Namen, danach Teamname, Teamfarbe und Symbol.
 3. Spiel: Oben klein Teamname und Teampunkte, in der Mitte die Aufgabe groß, darunter vier große Antwortkarten (2 × 2).
 4. Richtig: Karte leuchtet kurz grün, „Richtig!“, nach 0,6 s kommt die nächste Aufgabe.
-5. Noch nicht: Karte leuchtet orange, „Noch nicht.“ und 2 Sekunden Pause mit sichtbar ablaufendem Balken; die Karten sind gesperrt. Danach die nächste Aufgabe.
+5. Noch nicht: Karte leuchtet orange, „Noch nicht.“, die richtige Karte wird grün markiert, und 2 Sekunden Pause mit sichtbar ablaufendem Balken; die Karten sind gesperrt. Danach die nächste Aufgabe.
 6. Ende: Großes Siegerbild mit dem Namen des Siegerteams, auf allen Geräten gleich.
 
 ## Animationen (Motiv)
@@ -66,8 +66,8 @@ Jeder Punkt bewegt die Figur des Teams um einen Schritt, sanft animiert. Bei `pr
 - **Farben (G4):** Die Teamfarben dürfen nicht mit den Stellenwertfarben (Blau, Rot, Grün) und nicht mit „richtig“/„noch nicht“ verwechselt werden. Vorschlag: Violett und Ocker, dazu immer ein Symbol, damit Farbe nicht allein unterscheidet.
 - **Rückmeldung:** „Richtig!“ in dezentem Grün, „Noch nicht.“ in Orange, nie „falsch“ (GESTALTUNG.md).
 - **Texte:** Aufgaben ohne Satz, wo möglich; Zahlen ≥ 96 px auf dem iPad in Klasse 1/2. Keine Vorlesefunktion.
-- **Typische Fehlvorstellung:** Steckt in den falschen Antworten (siehe Tabelle). Nach der Runde kann die Lehrkraft im Menü „Häufige Fehler“ öffnen: z. B. „Zehnerfehler 9-mal“, ohne Namen.
-- **Denk-Anlass (G11):** Nach dem Spiel im Menü abrufbar. Eine Figur zeigt eine häufig falsch gelöste Aufgabe und die häufigste falsche Antwort: „Lina hat 54 getippt. Wie kann das passieren?“
+- **Typische Fehlvorstellung:** Steckt in den falschen Antworten (siehe Tabelle). Nur wenn die Lehrkraft beim Einrichten „Fehlerübersicht“ ausdrücklich einschaltet (Standard: aus), zählt der Dienst Fehlerarten, und nach der Runde gibt es „Häufige Fehler“: z. B. „Zehnerfehler 9-mal“, ohne Namen.
+- **Denk-Anlass (G11):** Nur mit eingeschalteter Fehlerübersicht, nach dem Spiel abrufbar. Eine Figur zeigt eine häufig falsch gelöste Aufgabe und die häufigste falsche Antwort: „Lina hat 54 getippt. Wie kann das passieren?“
 - **Rundenmodus / Prüfung:** nein (eigenes Spiel) · Prüfung auto.
 
 ## Technik
@@ -89,9 +89,9 @@ Jeder Punkt bewegt die Figur des Teams um einen Schritt, sanft animiert. Bei `pr
 - `datenschutz.html` bekommt einen Abschnitt zum Spiel-Dienst.
 - `CLAUDE.md` und Bauplan bekommen eine Ausnahme: „Kein Server“ gilt für alles außer `spiel/dienst/`, das auf dem eigenen Webserver der Lehrkraft läuft.
 
-## Offene Fragen an die Lehrkraft
+## Antworten der Lehrkraft (20.12.2026)
 
-1. **Webserver:** Läuft dort Apache oder nginx, und darfst du ein Node-Programm dauerhaft starten (z. B. über systemd oder pm2)? Erreichen die iPads den Server im Schul-WLAN, und hat er HTTPS?
-2. **Lösung zeigen:** Soll das iPad während der 2-Sekunden-Pause die richtige Antwort grün markieren? Vorschlag: ja, das ist der schnellste Lerneffekt.
-3. **Name:** Passt „Team-Rennen“? Und sind Teamnamen-Paare aus Natur und Tieren recht (Sonne/Mond, Igel/Eule, Blitz/Donner …)?
-4. **Fehlerübersicht** nach der Runde (ohne Namen): gewünscht oder lieber weglassen?
+1. **Webserver:** Apache und nginx laufen, HTTPS ist vorhanden, der Server ist im Schulnetz erreichbar. Der Node-Dienst läuft hinter einer Weiterleitung von `/spiel-dienst/`.
+2. **Lösung zeigen:** Ja, während der 2-Sekunden-Pause wird die richtige Karte markiert.
+3. **Name und Teamnamen:** „Team-Rennen“ und die Teamnamen-Paare passen.
+4. **Fehlerübersicht:** Nur, wenn die Lehrkraft sie vorher ausdrücklich einschaltet.

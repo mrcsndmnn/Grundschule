@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Team-Rennen – Mathe-Spiel mit iPads</title>
+<link rel="stylesheet" href="../../kern/buehne.css">
+<link rel="stylesheet" href="../../kern/menue.css">
+<link rel="stylesheet" href="../../kern/darstellungen/darstellungen.css">
+<link rel="stylesheet" href="../../kern/darstellungen/zahlenstrahl.css">
+<link rel="stylesheet" href="../../kern/spiel/spiel.css">
+<link rel="stylesheet" href="tafel.css">
+</head>
+<body>
+<div id="fit"><div id="stage"><div id="ansicht" aria-live="polite"></div></div></div>
+<script>
+// Hinweise für die Lehrkraft (im Lehrkraftmenü unter „Hinweise“)
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Zwei Teams lösen auf ihren iPads kurze Mathe-Aufgaben mit vier Antworten. Jede richtige Antwort bringt dem Team einen Punkt. An der Tafel läuft ein Wettrennen, bis ein Team die Zielpunktzahl erreicht." },
+  { h: "Ablauf", punkte: [
+    "**Einrichten**: Klasse, Niveau, Aufgabenarten und Zielpunktzahl wählen. Das Motiv ist zufällig und lässt sich ändern.",
+    "**Beitreten**: Die Kinder scannen den QR-Code oder öffnen die Adresse und tippen den Code ein. Dann geben sie ihren Namen ein.",
+    "**Teams**: „Teams bilden“ verteilt die Kinder zufällig. Ein Name lässt sich antippen oder ins andere Team ziehen. Das × entfernt ein Kind (zweimal tippen).",
+    "**Los!** startet einen Countdown auf allen Geräten.",
+    "Bei einer falschen Antwort zeigt das iPad die richtige Lösung und wartet 2 Sekunden. Raten lohnt sich so nicht." ] },
+  { h: "Zielpunktzahl", text: "Vorschlag: etwa 5 Punkte je Kind im kleineren Team. Bei 12 Kindern je Team also 60. Teams mit unterschiedlich schnellen Kindern gleichen Sie über die Teameinteilung aus." },
+  { h: "Fehlerübersicht", text: "Nur wenn Sie sie beim Einrichten einschalten, zählt der Dienst, welche Fehlerarten vorkommen (z. B. „Zehnerfehler“). Namen werden dabei nicht gespeichert. Nach der Runde zeigt eine Figur eine häufige falsche Antwort als Denk-Anlass." },
+  { h: "Technik und Datenschutz", punkte: [
+    "Das Spiel braucht den Spiel-Dienst auf Ihrem Webserver (Anleitung: spiel/dienst/LIESMICH.md).",
+    "Namen liegen nur im Arbeitsspeicher des Dienstes. Das Spiel wird gelöscht, wenn Sie es beenden oder 2 Stunden nichts passiert.",
+    "Verliert ein iPad die Verbindung (z. B. Bildschirm gesperrt), ist das Kind nach dem Entsperren wieder im selben Team." ] },
+ ],
+};
+</script>
+<script src="../../kern/speicher.js"></script>
+<script src="../../kern/zufall.js"></script>
+<script src="../../kern/menue.js"></script>
+<script src="../../kern/buehne.js"></script>
+<script src="../../kern/lib/qrcode-generator.js"></script>
+<script src="../../kern/paket/paket.js"></script>
+<script src="../../kern/mathe/aufgaben.js"></script>
+<script src="../../kern/mathe/quiz.js"></script>
+<script src="../../kern/darstellungen/punktfeld.js"></script>
+<script src="../../kern/darstellungen/stellenwerte.js"></script>
+<script src="../../kern/darstellungen/zahlenstrahl.js"></script>
+<script src="../../kern/spiel/verbindung.js"></script>
+<script src="../../kern/spiel/grafik.js"></script>
+<script src="../../kern/spiel/bild.js"></script>
+<script src="tafel.js"></script>
+</body>
+</html>
