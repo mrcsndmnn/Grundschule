@@ -65,6 +65,29 @@
    "pruefung": "auto",
    "dauerSek": 50,
    "svg": "<rect x=\"5\" y=\"5\" width=\"15\" height=\"15\" rx=\"2\"/><rect x=\"24\" y=\"5\" width=\"15\" height=\"15\" rx=\"2\"/><rect x=\"5\" y=\"24\" width=\"15\" height=\"15\" rx=\"2\"/><rect x=\"24\" y=\"24\" width=\"15\" height=\"15\" rx=\"2\" stroke-dasharray=\"4 3\"/>"
+  },
+  {
+   "id": "hundertertafel",
+   "nr": "M4",
+   "titel": "Hundertertafel und Tausenderbuch",
+   "beschreibung": "Rechts +1, unten +10: Zahlenkreuz, Wege mit Pfeilen und Zahlendetektiv auf der Hundertertafel und im Tausenderbuch.",
+   "pfad": "hundertertafel/",
+   "art": "tafelbild",
+   "klassen": [2, 3],
+   "lehrplan": ["M.ZO.ZV.2.6", "M.ZO.ZV.2.7", "M.ZO.ZV.4.7", "M.ZO.ZV.4.8", "M.P.AR.4.1"],
+   "profil": {
+    "2": {
+     "zahlenraum": 100
+    },
+    "3": {
+     "zahlenraum": 1000
+    }
+   },
+   "niveaus": [1, 2, 3],
+   "runde": true,
+   "pruefung": "auto",
+   "dauerSek": 45,
+   "svg": "<rect x=\"4\" y=\"4\" width=\"36\" height=\"36\"/><path d=\"M4 13 H40 M4 22 H40 M4 31 H40 M13 4 V40 M22 4 V40 M31 4 V40\"/>"
   }
  ]
 }

@@ -57,6 +57,19 @@ const LOESEN = {
     for (const f of await frame.locator(".e-feld[data-loesung]").all()) { await f.click(); await frame.page().keyboard.type(await f.getAttribute("data-loesung")); }
     await frame.getByRole("button", { name: "Prüfen" }).click();
   },
+  // Hundertertafel: Zahlenkreuz (Karten), Wege (Ziel antippen) oder Zahlendetektiv (alle anderen abdecken)
+  "mathe/zahlen/hundertertafel": async frame => {
+    const S = frame.locator("#stage"), m = await S.getAttribute("data-modus");
+    if (m === "kreuz") {
+      for (const f of await frame.locator(".z.frage").all()) { await f.click(); await frame.getByRole("button", { name: "Zahl " + (await f.getAttribute("data-soll")), exact: true }).last().click(); }
+      await frame.getByRole("button", { name: "Prüfen" }).click();
+    } else if (m === "wege") await frame.locator(`.z[data-zahl="${await S.getAttribute("data-ziel")}"]`).click();
+    else {
+      for (let i = 0; i < 2; i++) await frame.getByRole("button", { name: "Nächster Hinweis" }).click();
+      const n = await S.getAttribute("data-zahl");
+      await frame.evaluate(n => document.querySelectorAll(`.z:not([data-zahl="${n}"])`).forEach(z => z.click()), n);
+    }
+  },
   // Zahlen darstellen: je nach fehlender Darstellung tippen, legen oder wählen
   "mathe/zahlen/darstellen": async frame => {
     const S = frame.locator("#stage"), n = +(await S.getAttribute("data-zahl")), fehlt = await S.getAttribute("data-fehlt");

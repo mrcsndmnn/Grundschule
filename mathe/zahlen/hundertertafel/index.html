@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Suchmaschinen sollen diese Seite nicht aufnehmen -->
+<meta name="robots" content="noindex, nofollow">
+<title>Hundertertafel und Tausenderbuch – Zahlen</title>
+<link rel="stylesheet" href="../../../kern/buehne.css">
+<link rel="stylesheet" href="../../../kern/menue.css">
+<style>
+.tafel{display:grid;grid-template-columns:repeat(10,76px);grid-auto-rows:56px;gap:4px;touch-action:none}
+.z{font-family:var(--font);font-size:28px;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:8px;padding:0;
+  cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.kl3 .z{font-size:25px}
+.z:focus-visible{outline:4px solid var(--ok);outline-offset:1px}
+.zeilen-an .z.ungerade-zeile{background:#eef4fb}
+.zeilen-an .z.spalte{background:#fdf3d6}
+.z.mitte,.z.start{background:var(--gelb)!important;border:4px solid var(--gelbrand)}
+.z.frage{border:4px dashed var(--blaurand);background:#fff!important}
+.z.frage.aktiv{background:var(--hellblau)!important;border-style:solid}
+.z.frage.ok,.z.ziel.ok{border:4px solid var(--ok);background:var(--okbg)!important;color:var(--ok)}
+.z.frage.noch{border:4px solid var(--nochrand);background:var(--nochbg)!important}
+.z.falsch{border:4px solid var(--nochrand)}
+.z.ab{background:#5d6862!important;color:transparent;border-color:#5d6862}
+.z.wackelt{animation:wackel .35s}
+@keyframes wackel{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.reiter{display:flex;flex-direction:column;gap:4px}
+.reiter button{width:96px;height:56px;min-height:0;font-size:22px;padding:0;border-radius:0 12px 12px 0}
+.reiter button[aria-pressed="true"]{background:var(--gelb);border-color:var(--gelbrand)}
+.pfeile{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+.pfeile path{fill:none;stroke:var(--nochrand);stroke-width:6;stroke-linecap:round}
+.pfeile path.weg{stroke:var(--blaurand)}
+.rechts{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.rechts .gross{font-size:96px;font-weight:700;line-height:1}
+.befehle{display:flex;gap:14px;flex-wrap:wrap}
+.befehl{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;padding:6px 16px;font-size:44px;font-weight:700;background:#fff}
+.befehl .p{font-size:56px;color:var(--blaurand)}
+.hkarte{font-size:32px;line-height:1.3;border:3px solid var(--ink);border-radius:14px;padding:10px 16px;background:#fff;display:flex;gap:14px;align-items:baseline}
+.hkarte .nr{font-size:24px;color:var(--soft);font-weight:700}
+.rechts .karten{flex-wrap:wrap;gap:14px}
+.rechts .karte{min-width:150px}
+.muster{font-size:28px}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage"></div></div>
+<script>
+window.HINWEISE = {
+ teile: [
+  { h: "Worum geht es?", text: "Die Struktur der Hundertertafel (Kl. 2) und des Tausenderbuchs (Kl. 3) entdecken: rechts +1, unten +10. Nachbarzahlen, Wege und Zahlenrätsel nutzen diese Ordnung." },
+  { h: "Modi (Menü, sonst nach Niveau)", punkte: [
+    "**Zahlenkreuz** (●): Um die gelbe Zahl fehlen vier Nachbarn. Leeres Feld antippen, Zahl wählen, dann **Prüfen**.",
+    "**Wege** (●●): Vom gelben Start den Pfeilen folgen und das Zielfeld antippen.",
+    "**Zahlendetektiv** (●●●): Hinweise nacheinander aufdecken (**Nächster Hinweis**). Zahlen, die nicht passen, abdecken – antippen oder darüberwischen. Passt eine Zahl zu allen Hinweisen, bleibt sie offen." ] },
+  { h: "Klasse 3: Tausenderbuch", text: "Eine Seite ist ein Hunderter. Die Reiter rechts neben der Tafel blättern (101–200, 201–300 …); jede Seite sieht aus wie die Hundertertafel." },
+  { h: "Hilfen", punkte: [
+    "**Zeilen farbig**: jede zweite Zeile getönt, die Spalte der gelben Zahl hervorgehoben (gegen die Verwechslung unten = +1).",
+    "**Felder verdecken** (Menü): keine, einige oder alle Zahlen der Tafel ausblenden." ] },
+ ],
+};
+</script>
+<script src="../../../kern/runde/runde-client.js"></script>
+<script src="../../../kern/speicher.js"></script>
+<script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
+<script src="../../../kern/menue.js"></script>
+<script src="../../../kern/buehne.js"></script>
+<script src="../../../kern/eingabe.js"></script>
+<script>
+const T = Tafel, S = T.buehne({ id: "hundertertafel" });
+const NS = "http://www.w3.org/2000/svg";
+const R = { r: { dr: 0, dc: 1, p: "→", name: "rechts" }, l: { dr: 0, dc: -1, p: "←", name: "links" }, u: { dr: 1, dc: 0, p: "↓", name: "unten" }, o: { dr: -1, dc: 0, p: "↑", name: "oben" } };
+
+let K, klasse = 2, niveau = 1, modus = "auto", verdecken = "keine", seite = 0, seiteFest = null, zeilenAn = false;
+let zellen = [], aufg = {}, versuche = 0, phase = "", vorher = [];
+let tafelBox, reiterBox, rechts, rueck, svg, denk, pruefKn, hinweisKn, muster;
+const erste = () => seite * 100 + 1;
+const pos = n => { const i = n - erste(); return { r: Math.floor(i / 10), c: i % 10 }; };
+const zahlBei = (r, c) => erste() + r * 10 + c;
+const zelle = n => zellen[n - erste()];
+const aktModus = () => modus !== "auto" ? modus : ["kreuz", "wege", "detektiv"][niveau - 1];
+
+// ---------- Tafel ----------
+function zeichneTafel() {
+  tafelBox.innerHTML = ""; zellen = [];
+  const g = T.el("div", "tafel"); tafelBox.appendChild(g);
+  for (let i = 0; i < 100; i++) {
+    const n = erste() + i, z = T.el("button", "z" + (Math.floor(i / 10) % 2 ? " ungerade-zeile" : ""), String(n)); z.type = "button";
+    z.dataset.zahl = n; z.setAttribute("aria-label", "Zahl " + n);
+    z.addEventListener("click", () => tippe(n, z));
+    z.addEventListener("pointerdown", e => { wisch = { von: n, aktiv: false }; z.releasePointerCapture && z.releasePointerCapture(e.pointerId); });
+    z.addEventListener("pointerenter", e => { if (!wisch || !(e.buttons & 1) || aktModus() !== "detektiv") return;
+      if (!wisch.aktiv) { wisch.aktiv = true; decke(wisch.von, true); } decke(n, true); });
+    g.appendChild(z); zellen.push(z);
+  }
+  svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "pfeile"); tafelBox.appendChild(svg);
+  tafelBox.classList.toggle("zeilen-an", zeilenAn);
+  zeichneReiter();
+}
+let wisch = null;
+document.addEventListener("pointerup", () => { setTimeout(() => { wisch = null; }, 0); });
+function zeichneReiter() {
+  reiterBox.innerHTML = ""; reiterBox.hidden = klasse < 3;
+  if (klasse < 3) return;
+  for (let p = 0; p < 10; p++) {
+    const b = T.knopf(String(p * 100 + 100), () => { seiteFest = p; neu(); });
+    b.setAttribute("aria-label", `Seite ${p * 100 + 1} bis ${p * 100 + 100}`); b.setAttribute("aria-pressed", p === seite);
+    reiterBox.appendChild(b);
+  }
+}
+function verdecke(sichtbar) {
+  zellen.forEach((z, i) => { const n = erste() + i;
+    const weg = verdecken === "alle" || (verdecken === "einige" && (n * 7 + seite * 3) % 5 < 2);
+    if (weg && !sichtbar.includes(n)) z.textContent = ""; });
+}
+const mitte = z => { const t = tafelBox.getBoundingClientRect(), r = z.getBoundingClientRect(), f = 1600 / S.getBoundingClientRect().width;
+  return { x: (r.left - t.left + r.width / 2) * f, y: (r.top - t.top + r.height / 2) * f }; };
+function pfeil(a, b, cls = "") {
+  const p = mitte(a), q = mitte(b), w = Math.atan2(q.y - p.y, q.x - p.x), l = 18;
+  const d = `M${p.x} ${p.y} L${q.x} ${q.y} M${q.x} ${q.y} L${q.x - l * Math.cos(w - .5)} ${q.y - l * Math.sin(w - .5)} M${q.x} ${q.y} L${q.x - l * Math.cos(w + .5)} ${q.y - l * Math.sin(w + .5)}`;
+  const e = document.createElementNS(NS, "path"); e.setAttribute("d", d); if (cls) e.setAttribute("class", cls); svg.appendChild(e);
+}
+
+// ---------- Aufgaben ----------
+function neu(aus = []) {
+  T.stop(); versuche = 0; E && E.aktiviere(null);
+  seite = klasse >= 3 ? (seiteFest ?? T.zufall(0, 9)) : 0;
+  S.classList.toggle("kl3", klasse >= 3);
+  zeichneTafel(); rechts.innerHTML = ""; T.melde(rueck, "", "");
+  const m = aktModus(); S.dataset.modus = m;
+  pruefKn.hidden = m !== "kreuz"; hinweisKn.hidden = m !== "detektiv";
+  let id;
+  for (let v = 0; v < 20; v++) { id = m === "kreuz" ? kreuz() : m === "wege" ? wege() : detektiv(); if (!vorher.includes(id) && !aus.includes(id)) break; }
+  vorher.push(id); if (vorher.length > 10) vorher.shift();
+  return id;
+}
+
+// Zahlenkreuz: vier Nachbarn der gelben Zahl fehlen
+function kreuz() {
+  const r = T.zufall(1, 8), c = T.zufall(1, 8), n = zahlBei(r, c);
+  aufg = { n, felder: {} };
+  [["o", n - 10], ["u", n + 10], ["l", n - 1], ["r", n + 1]].forEach(([ri, v]) => {
+    const z = zelle(v); z.textContent = ""; z.classList.add("frage"); z.dataset.soll = v; aufg.felder[v] = { ri, z, wert: null };
+  });
+  zelle(n).classList.add("mitte");
+  zellen.forEach((z, i) => z.classList.toggle("spalte", i % 10 === c));
+  verdecke([n]);
+  phase = "kreuz";
+  T.auftrag(`Welche Zahlen stehen um die ${n}? Tippe ein leeres Feld an.`, "auftrag-nachdenken");
+  rechts.innerHTML = `<div class="gross">${n}</div>`;
+  muster.textContent = `… steht unter der ${n}, weil …`;
+  setzeDenk(n);
+  S.dataset.zahl = n;
+  return "k" + n;
+}
+const KREUZ_WAHL = { o: d => [d - 10, d - 1, d + 10, d - 11], u: d => [d + 10, d + 1, d - 10, d + 11], l: d => [d - 1, d + 1, d - 10, d - 2], r: d => [d + 1, d - 1, d + 10, d + 2] };
+function waehleFeld(v) {
+  const f = aufg.felder[v]; Object.values(aufg.felder).forEach(x => x.z.classList.toggle("aktiv", x === f));
+  rechts.querySelectorAll(".karten").forEach(e => e.remove());
+  const werte = [...new Set(KREUZ_WAHL[f.ri](aufg.n))].filter(x => x > 0).sort((a, b) => a - b);
+  Eingabe.karten(rechts, werte, { groesse: 72, aria: x => "Zahl " + x, onWahl: x => {
+    f.wert = x; f.z.textContent = x; f.z.classList.remove("ok", "noch", "aktiv"); svg.innerHTML = "";
+    rechts.querySelectorAll(".karten").forEach(e => e.remove());
+    const naechst = Object.entries(aufg.felder).find(([, y]) => y.wert == null);
+    if (naechst) waehleFeld(+naechst[0]); else T.melde(rueck, "grau", "Alle Felder sind gefüllt. Tippe auf Prüfen.");
+  } });
+}
+function pruefeKreuz() {
+  if (phase !== "kreuz") return;
+  const fs = Object.entries(aufg.felder), leer = fs.filter(([, f]) => f.wert == null);
+  if (leer.length) { leer.forEach(([, f]) => f.z.classList.add("noch")); return T.melde(rueck, "noch", "Es fehlen noch Zahlen."); }
+  svg.innerHTML = "";
+  const falsch = fs.filter(([soll, f]) => f.wert !== +soll);
+  fs.forEach(([soll, f]) => { f.z.classList.remove("ok", "noch", "aktiv"); f.z.classList.add(f.wert === +soll ? "ok" : "noch"); });
+  if (falsch.length) {
+    versuche++;
+    // Pfeil: von dort, wo die gewählte Zahl wohnt, zum Feld, um das es geht
+    falsch.forEach(([, f]) => { const wo = zelle(f.wert); if (wo && wo !== f.z) pfeil(wo, f.z); });
+    const [, f] = falsch[0], satz = { o: "Oben steht die Zahl, die um 10 kleiner ist.", u: "Unten steht die Zahl, die um 10 größer ist.", l: "Links steht die Zahl, die um 1 kleiner ist.", r: "Rechts steht die Zahl, die um 1 größer ist." }[f.ri];
+    return T.melde(rueck, "noch", `Noch nicht. Der Pfeil zeigt, wo deine Zahl wohnt. ${satz}`);
+  }
+  phase = "fertig"; T.melde(rueck, "ok", `${T.lob()} Oben −10, unten +10, links −1, rechts +1.`);
+  T.auftrag("Was fällt dir auf?", "auftrag-nachdenken");
+  T.fertig(versuche === 0);
+}
+
+// Wege: Start und Pfeilbefehle, Ziel antippen
+function wege() {
+  for (let v = 0; v < 100; v++) {
+    const r = T.zufall(0, 9), c = T.zufall(0, 9);
+    const h = T.wahl(["r", "l"]), vt = T.wahl(["u", "o"]), kh = T.zufall(1, 5), kv = T.zufall(1, 5);
+    const bef = T.wahl([[[h, kh], [vt, kv]], [[vt, kv], [h, kh]]]);
+    const r2 = r + R[vt].dr * kv, c2 = c + R[h].dc * kh;
+    if (r2 < 0 || r2 > 9 || c2 < 0 || c2 > 9) continue;
+    const s = zahlBei(r, c), z = zahlBei(r2, c2);
+    aufg = { start: s, ziel: z, bef };
+    break;
+  }
+  zelle(aufg.start).classList.add("start");
+  zellen.forEach((z, i) => z.classList.toggle("spalte", i % 10 === pos(aufg.start).c));
+  verdecke([aufg.start]);
+  phase = "wege";
+  T.auftrag(`Starte bei ${aufg.start}. Folge den Pfeilen. Tippe das Ziel an.`, "auftrag-lesen");
+  rechts.innerHTML = '<div class="befehle">' + aufg.bef.map(([ri, k]) => `<div class="befehl" aria-label="${k} Schritte nach ${R[ri].name}">${k > 1 ? k + " ×" : ""}<span class="p" aria-hidden="true">${R[ri].p}</span></div>`).join("") + "</div>";
+  muster.textContent = "Ich gehe … Schritte nach …, das ist … mehr.";
+  setzeDenk(aufg.start);
+  S.dataset.ziel = aufg.ziel;
+  return "w" + aufg.start + aufg.bef.flat().join("");
+}
+function tippeWeg(n, z) {
+  svg.innerHTML = ""; zellen.forEach(x => x.classList.remove("falsch"));
+  if (n === aufg.ziel) {
+    phase = "fertig"; z.textContent = n; z.classList.add("ziel", "ok");
+    zeigeWeg();
+    const plus = aufg.ziel - aufg.start;
+    T.melde(rueck, "ok", `${T.lob()} Von ${aufg.start} nach ${aufg.ziel}: ${plus >= 0 ? "+" : "−"}${Math.abs(plus)}.`);
+    T.auftrag("Wie kommst du noch zum Ziel?", "auftrag-nachdenken");
+    return T.fertig(versuche === 0);
+  }
+  versuche++; z.classList.add("falsch");
+  const p = pos(n), q = pos(aufg.ziel), teile = [];
+  if (q.r !== p.r) teile.push(q.r > p.r ? "weiter unten" : "weiter oben");
+  if (q.c !== p.c) teile.push(q.c > p.c ? "weiter rechts" : "weiter links");
+  // kurzer Richtungspfeil vom angetippten Feld aus
+  const ziel = zelle(zahlBei(p.r + Math.sign(q.r - p.r), p.c + Math.sign(q.c - p.c)));
+  if (ziel && ziel !== z) pfeil(z, ziel);
+  T.melde(rueck, "noch", `Noch nicht. Das Ziel liegt ${teile.join(" und ")}.` + (versuche >= 3 ? " Zähle die Schritte mit dem Finger." : ""));
+}
+function zeigeWeg() {
+  let n = aufg.start;
+  aufg.bef.forEach(([ri, k]) => { const p = pos(n), m = zahlBei(p.r + R[ri].dr * k, p.c + R[ri].dc * k); pfeil(zelle(n), zelle(m), "weg"); n = m; });
+}
+
+// Zahlendetektiv: Hinweise nacheinander, nicht passende Zahlen abdecken
+function detektiv() {
+  const alle = zellen.map((_, i) => erste() + i);
+  const H = n => {
+    const e = n % 10, z = Math.floor(n / 10) % 10, l = [];
+    l.push([n % 2 ? "Ich bin ungerade." : "Ich bin gerade.", x => x % 2 === n % 2]);
+    l.push([`Meine Einerziffer ist ${e}.`, x => x % 10 === e]);
+    l.push([`Meine Zehnerziffer ist ${z}.`, x => Math.floor(x / 10) % 10 === z]);
+    const g = n - T.zufall(1, 9); if (g >= erste()) l.push([`Ich bin größer als ${g}.`, x => x > g]);
+    const k = n + T.zufall(1, 9); if (k <= erste() + 99) l.push([`Ich bin kleiner als ${k}.`, x => x < k]);
+    const s = Math.floor((n - erste()) / 10); l.push([`Ich stehe in der ${s < 5 ? "oberen" : "unteren"} Hälfte der Seite.`, x => Math.floor((x - erste()) / 10) < 5 === s < 5]);
+    l.push([`Meine Einerziffer ist ${e < 5 ? "kleiner als 5" : "5 oder größer"}.`, x => (x % 10 < 5) === (e < 5)]);
+    return l;
+  };
+  for (let v = 0; v < 400; v++) {
+    const n = T.wahl(alle), pool = H(n);
+    const drei = T.mischen(pool).slice(0, 3);
+    const passt = hs => alle.filter(x => hs.every(([, f]) => f(x)));
+    if (passt(drei).length !== 1) continue;
+    if ([[0, 1], [0, 2], [1, 2]].some(([a, b]) => passt([drei[a], drei[b]]).length === 1)) continue;   // alle drei Hinweise werden gebraucht
+    drei.sort((a, b) => passt([b]).length - passt([a]).length);                                       // grober Hinweis zuerst
+    aufg = { n, hinweise: drei, offen: 1 };
+    break;
+  }
+  phase = "detektiv";
+  T.auftrag("Wer bin ich? Decke alle Zahlen ab, die nicht passen.", "auftrag-nachdenken");
+  zeigeHinweise();
+  muster.textContent = "… passt nicht, weil …";
+  setzeDenk(aufg.n);
+  S.dataset.zahl = aufg.n;
+  return "d" + aufg.n;
+}
+function zeigeHinweise() {
+  rechts.innerHTML = "";
+  aufg.hinweise.slice(0, aufg.offen).forEach(([t], i) => rechts.appendChild(T.el("div", "hkarte", `<span class="nr">${i + 1}</span>${t}`)));
+  hinweisKn.disabled = aufg.offen >= 3;
+}
+function decke(n, an) {
+  if (phase !== "detektiv") return;
+  const z = zelle(n); if (!z) return;
+  if (!an) { z.classList.remove("ab"); return; }
+  if (z.classList.contains("ab")) return;
+  const offeneH = aufg.hinweise.slice(0, aufg.offen);
+  if (offeneH.every(([, f]) => f(n))) {      // passt zu allen offenen Hinweisen: nicht abdecken
+    z.classList.remove("wackelt"); void z.offsetWidth; z.classList.add("wackelt");
+    return T.melde(rueck, "noch", `${n} passt zu ${offeneH.length === 1 ? "dem Hinweis" : "allen Hinweisen"}. ${aufg.offen < 3 ? "Nimm den nächsten Hinweis dazu." : ""}`);
+  }
+  z.classList.add("ab"); z.setAttribute("aria-label", `Zahl ${n}, abgedeckt`);
+  const offen = zellen.filter(x => !x.classList.contains("ab"));
+  if (offen.length === 1 && +offen[0].dataset.zahl === aufg.n) {
+    phase = "fertig"; offen[0].classList.add("start");
+    T.melde(rueck, "ok", `${T.lob()} Die Zahl ist ${aufg.n}.`); T.auftrag("Erkläre, wie du die Zahl gefunden hast.", "auftrag-sprechen");
+    T.fertig(versuche === 0);
+  } else T.melde(rueck, "", "");
+}
+function tippe(n, z) {
+  if (wisch && wisch.aktiv) return;          // Wischen hat schon abgedeckt
+  if (phase === "kreuz" && aufg.felder[n]) return waehleFeld(n);
+  if (phase === "wege") return tippeWeg(n, z);
+  if (phase === "detektiv") return decke(n, !z.classList.contains("ab"));
+}
+
+function setzeDenk(n) {
+  const e = n % 10;
+  denk.setze({ figur: "lina", pose: "zeigt", sagt: `In dieser Spalte enden alle Zahlen auf ${e}.`, frage: `Warum stehen alle Zahlen mit ${e} Einern untereinander?` });
+}
+function loesung() {
+  const m = aktModus(); versuche++;
+  if (phase === "kreuz") { Object.entries(aufg.felder).forEach(([v, f]) => { f.wert = +v; f.z.textContent = v; }); pruefeKreuz(); }
+  else if (phase === "wege") tippeWeg(aufg.ziel, zelle(aufg.ziel));
+  else if (phase === "detektiv") { aufg.offen = 3; zeigeHinweise(); zellen.forEach((z, i) => { if (erste() + i !== aufg.n) decke(erste() + i, true); }); }
+}
+
+let E = null;
+(async function () {
+  K = await Klasse.start({ id: "hundertertafel" });
+  klasse = K.klasse; niveau = K.niveau;
+  const mWahl = T.gruppe("Modus", [{ wert: "auto", text: "nach Niveau" }, { wert: "kreuz", text: "Zahlenkreuz" }, { wert: "wege", text: "Wege" }, { wert: "detektiv", text: "Zahlendetektiv" }], "auto", v => { modus = v; neu(); }, "modus");
+  modus = mWahl.wert;
+  const vWahl = T.gruppe("Felder verdecken", [{ wert: "keine", text: "keine" }, { wert: "einige", text: "einige" }, { wert: "alle", text: "alle" }], "keine", v => { verdecken = v; neu(); }, "verdecken");
+  verdecken = vWahl.wert;
+  const zSch = T.schalter("Zeilen farbig", false, v => { zeilenAn = v; tafelBox.classList.toggle("zeilen-an", v); });
+  T.kopf({ titel: "Hundertertafel und Tausenderbuch", beschreibung: `Zahlen · Klasse ${klasse}`, klasse: K, farben: false,
+    onNeu: () => neu(), onLoesung: () => loesung(), extra: [mWahl, vWahl], hilfen: [zSch] });
+
+  tafelBox = T.blk(60, 110, 800, 600, "tafelbox"); tafelBox.style.position = "absolute";
+  reiterBox = T.blk(862, 110, 100, 600, "reiter");
+  rechts = T.blk(1000, 120, 560, 560, "rechts");
+  muster = T.el("div", "muster hilfe"); T.blk(60, 790, 900, 46).appendChild(muster);
+  rueck = T.rueck(724); rueck.style.left = "60px"; rueck.style.right = "560px"; rueck.style.textAlign = "left";
+  pruefKn = T.knopf("Prüfen", () => pruefeKreuz(), "haupt");
+  hinweisKn = T.knopf("Nächster Hinweis", () => { if (phase !== "detektiv" || aufg.offen >= 3) return; aufg.offen++; zeigeHinweise(); T.melde(rueck, "", ""); }, "haupt");
+  const weiterKn = T.knopf("Weiter →", () => { seiteFest = null; neu(); }); weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(pruefKn, hinweisKn, weiterKn);
+  denk = T.denkanlass();
+  S.dataset.klasse = klasse;
+
+  K.wechsel(() => { klasse = K.klasse; niveau = K.niveau; S.dataset.klasse = klasse; seiteFest = null; vorher = []; neu(); });
+  if (!T.runde({ id: "hundertertafel", neu: (nv, aus) => { niveau = nv; modus = "auto"; verdecken = "keine"; seiteFest = null; return neu(aus); } })) neu();
+})();
+</script>
+</body>
+</html>
