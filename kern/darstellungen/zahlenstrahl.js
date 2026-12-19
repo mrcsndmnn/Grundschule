@@ -56,7 +56,9 @@
     if (schritt === 1 && v % 5 === 0) return "f5";
     return "e";
   };
-  S.SATZ = s => `Ein Strich bedeutet ${s}.`;
+  S.SATZ = s => `Ein Strich bedeutet ${S.zahl(s)}.`;
+  // Zahl für Beschriftung und Sätze: ab 10 000 in Dreiergruppen mit schmalem Abstand (100 000), sonst ohne
+  S.zahl = n => { n = Math.round(n * 1000) / 1000; return Math.abs(n) >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F") : String(n); };
 
   const el = (tag, attr = {}, parent) => {
     const e = document.createElementNS(NS, tag);
@@ -71,7 +73,11 @@
      ziel: HTML-Element (dann wird ein eigenes SVG angelegt) oder SVG-/g-Element
      optionen:
        von, bis          angezeigter Bereich
-       schritt           Wert eines kleinsten Strichs: 1, 10 oder 100
+       schritt           Wert eines kleinsten Strichs: 1, 10 oder 100 (mit faktor auch 1000, 10 000 …)
+       faktor            Stellenwert, ab dem die Strichlängen gelten (Standard 1): Mit faktor 1000 ist ein
+                         Hunderttausender lang wie ein Hunderter, ein Zehntausender wie ein Zehner usw.
+                         (Stellenwertfarben wiederholen sich je Dreiergruppe: HT grün, ZT rot, T blau)
+       format            Funktion(wert) → Text der Beschriftung (Standard: Zahlenstrahl.zahl)
        beschriftung      "hunderter" | "zehner" | "alle" | "enden" | "keine" | [Liste] | Funktion(wert) → bool
        pfeil             Pfeilspitze am rechten Ende (Standard: an)
        farben            true/false = fest; nicht angegeben = folgt der Klasse „farben“ weiter außen
@@ -96,6 +102,7 @@
     if (o.farben === true) root.classList.add("farbig");
     if (o.farben === false) root.classList.add("schwarz");
     if (o.klasse) o.klasse.split(" ").forEach(k => root.classList.add(k));
+    if (o.faktor === 1000) root.classList.add("tausender");   // Stellenwertfarben HT, ZT, T
 
     const api = { o, svg, root, striche: new Map(), labels: new Map() };
     const innen = () => o.breite - o.links - o.rechts;
@@ -146,7 +153,8 @@
       for (let v = erster; v <= o.bis + 1e-9; v += o.schritt) {
         v = Math.round(v * 1000) / 1000;
         if (o.strichFilter && !o.strichFilter(v)) continue;
-        let art = S.art(v, o.schritt);
+        const f = o.faktor || 1;
+        let art = S.art(Math.round(v / f * 1000) / 1000, o.schritt / f);
         if (o.einheitlich) art = (v === mitte && anzahl % 2 === 0) ? "m" : "n";
         const h = o.L * S.LAENGE[art] / 2, x = rund(api.x(v));
         const li = el("line", { x1: x, y1: rund(o.y - h), x2: x, y2: rund(o.y + h), class: "st st-" + art, "stroke-width": o.dicke }, gStriche);
@@ -154,7 +162,7 @@
         api.striche.set(v, li);
         if (beschriftet(v)) {
           const t = el("text", { x, y: rund(o.y + o.L / 2 + o.schrift * 1.05), class: "s-zahl", "font-size": o.schrift, "text-anchor": "middle" }, gText);
-          t.textContent = v; api.labels.set(v, t);
+          t.textContent = (o.format || S.zahl)(v); api.labels.set(v, t);
         }
       }
       (o.markierungen || []).forEach(m => api.markiere(m));
@@ -253,7 +261,7 @@
     z.setze = (w, still) => {
       z.wert = fang(w);
       g.setAttribute("transform", `translate(${rund(strahl.x(z.wert))} 0)`);
-      zt.textContent = opt.zahlZeigen ? Math.round(z.wert) : "";
+      zt.textContent = opt.zahlZeigen ? (o.format || S.zahl)(Math.round(z.wert)) : "";
       g.setAttribute("aria-valuenow", Math.round(z.wert));
       if (!still && opt.onBewegt) opt.onBewegt(z.wert);
     };

@@ -1,0 +1,62 @@
+{
+ "hinweis": "Vorschlagsverteilung nach Bauplan Abschnitt 4.2. Die Schule kann die Werte hier ändern, ohne Code anzufassen. Ein Tafelbild ergänzt oder überschreibt sie mit „profil“ in seiner thema.json.",
+ "niveaus": {
+  "1": { "name": "Basis", "zeichen": "●" },
+  "2": { "name": "Standard", "zeichen": "●●" },
+  "3": { "name": "Experte", "zeichen": "●●●" }
+ },
+ "klassen": {
+  "1": {
+   "kurz": "Zahlenraum bis 20, Druckschrift",
+   "zahlenraum": 20,
+   "rechnen": ["+ und − bis 20", "Zerlegen", "Einspluseins"],
+   "operationen": ["+", "-"],
+   "darstellungen": ["Zehnerfeld", "Zwanzigerfeld", "Zwanzigerreihe", "Rechenschiffchen", "Zahlenstrahl bis 20"],
+   "geld": "Cent bis 1 €, Euro bis 20 €",
+   "uhr": "volle und halbe Stunde",
+   "lesen": "Laute, Silben, Sichtwörter",
+   "schrift": "Druckschrift",
+   "grundwortschatz": "Auswahl Klasse 1/2",
+   "stufe": 2
+  },
+  "2": {
+   "kurz": "Zahlenraum bis 100, Einführung mal und geteilt",
+   "zahlenraum": 100,
+   "rechnen": ["+ und − bis 100 halbschriftlich", "Einführung · und :", "Kernaufgaben des Einmaleins"],
+   "operationen": ["+", "-", "·", ":"],
+   "darstellungen": ["Hunderterfeld", "Hundertertafel", "Rechenstrich", "Punktefeld"],
+   "geld": "bis 100 €",
+   "uhr": "Viertel, Dreiviertel, 5 Minuten",
+   "lesen": "Wörter, kurze Sätze",
+   "schrift": "Druckschrift, Beginn verbundene Schrift",
+   "grundwortschatz": "Auswahl Klasse 1/2",
+   "stufe": 2
+  },
+  "3": {
+   "kurz": "Zahlenraum bis 1000, schriftliches Plus und Minus",
+   "zahlenraum": 1000,
+   "rechnen": ["halbschriftlich alle vier Rechenarten", "Einmaleins automatisieren", "schriftlich + und −"],
+   "operationen": ["+", "-", "·", ":"],
+   "darstellungen": ["Tausenderbuch", "Tausenderfeld", "Stellenwerttafel bis H", "Rechenstrich", "Malkreuz"],
+   "geld": "Kommaschreibweise",
+   "uhr": "Minuten, Zeitspannen",
+   "lesen": "Sätze, kurze Texte",
+   "schrift": "verbundene Schrift",
+   "grundwortschatz": "Auswahl Klasse 3/4",
+   "stufe": 4
+  },
+  "4": {
+   "kurz": "Zahlenraum bis 1 Million, schriftliches Mal und Geteilt",
+   "zahlenraum": 1000000,
+   "rechnen": ["schriftlich · und :", "Überschlag", "flexibles Rechnen"],
+   "operationen": ["+", "-", "·", ":"],
+   "darstellungen": ["Stellenwerttafel bis M", "Zahlenstrahl-Ausschnitte", "Malkreuz"],
+   "geld": "Kommaschreibweise, Überschlag",
+   "uhr": "Sekunden, Zeitspannen über Tage",
+   "lesen": "Texte, Sachtexte, Tabellen",
+   "schrift": "verbundene Schrift",
+   "grundwortschatz": "Auswahl Klasse 3/4",
+   "stufe": 4
+  }
+ }
+}

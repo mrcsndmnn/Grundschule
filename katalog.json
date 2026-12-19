@@ -16,6 +16,13 @@
    "klassen": [1, 2]
   },
   {
+   "pfad": "lehrplan/kompass",
+   "titel": "Lehrplan-Kompass",
+   "beschreibung": "Welche Kompetenzerwartungen decken die Tafelbilder ab? Lücken rot, Filter nach Klasse und Fach.",
+   "fach": "Übergreifend",
+   "klassen": [1, 2, 3, 4]
+  },
+  {
    "pfad": "kern/paket/bauen",
    "titel": "Aufgaben-Pakete für iPads",
    "beschreibung": "Aufgaben zusammenstellen, per QR-Code auf die iPads bringen und Ergebnisse einsammeln.",

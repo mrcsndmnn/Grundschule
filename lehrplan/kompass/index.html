@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lehrplan-Kompass – Tafelbilder Grundschule</title>
+<meta name="description" content="Welche Kompetenzerwartungen des Lehrplans NRW decken die Tafelbilder ab, und wo sind noch Lücken?">
+<link rel="stylesheet" href="../../kern/seiten.css">
+<style>
+  :root{--rot:#b3261e;--rot-bg:#fbe7e5;--gut:#2f7d4f;--gut-bg:#e3f2e8}
+  @media (prefers-color-scheme: dark){:root{--rot:#ff8a80;--rot-bg:#3b211f;--gut:#6cc28f;--gut-bg:#1d3326}}
+  .wrap{max-width:1280px}
+  .bilanz{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 4px}
+  .bilanz .karte{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+  .bilanz strong{display:block;font-size:19px}
+  .balken{height:12px;border-radius:999px;background:var(--rot-bg);overflow:hidden;margin:8px 0 4px}
+  .balken span{display:block;height:100%;background:var(--gut)}
+  .bilanz small{color:var(--soft);font-size:15px}
+  h2 .zahl,h3 .zahl{font-size:15px;font-weight:700;color:var(--soft);margin-left:8px}
+  h3{font-size:19px;margin:22px 0 6px}
+  .tabelle-rahmen{overflow-x:auto;background:var(--card);border:2px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  thead th{position:sticky;top:0;background:var(--card);font-size:14px;color:var(--soft);z-index:1}
+  th.tb{text-align:center;width:64px;min-width:64px}
+  th.tb a{display:inline-flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.15}
+  th.tb svg{width:28px;height:28px}
+  td.id{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--soft)}
+  td.st{white-space:nowrap;font-weight:700;width:1%}
+  td.zelle{text-align:center;font-size:20px;color:var(--gut)}
+  td.zelle a{color:inherit;text-decoration:none}
+  td.schwerpunkt{background:var(--bg);font-weight:700;font-size:15px}
+  tr.luecke td{background:var(--rot-bg)}
+  tr.luecke td.st{color:var(--rot)}
+  tr.luecke td:first-child{box-shadow:inset 5px 0 0 var(--rot)}
+  tr.da td.st{color:var(--gut)}
+  .legende{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:15px;margin:10px 0 0}
+  .legende .l{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="oben"><a class="knopf-link" href="../../" id="zurueck"><span aria-hidden="true">←</span> Startseite</a></div>
+  <header>
+    <h1>Lehrplan-Kompass</h1>
+    <p>Welche Kompetenzerwartungen aus dem Lehrplan Primarstufe NRW (2021) decken die Tafelbilder schon ab? Rot markiert sind Lücken. Klasse 1 und 2 zeigen die Erwartungen zum Ende der Schuleingangsphase, Klasse 3 und 4 die zum Ende der Klasse 4.</p>
+  </header>
+
+  <div class="werkzeugleiste">
+    <div class="filter" id="fKlasse" role="group" aria-label="Klasse"><span class="flabel">Klasse</span></div>
+    <div class="filter" id="fFach" role="group" aria-label="Fach"><span class="flabel">Fach</span></div>
+    <div class="filter" id="fZeige" role="group" aria-label="Anzeigen"><span class="flabel">Zeigen</span></div>
+    <p class="legende"><span><span class="l" style="background:var(--rot-bg);box-shadow:inset 4px 0 0 var(--rot)"></span>Lücke: noch kein Tafelbild</span><span><span style="color:var(--gut);font-weight:700">●</span> Tafelbild deckt die Erwartung ab (Link öffnet es)</span></p>
+  </div>
+
+  <section class="bilanz" id="bilanz" aria-label="Abdeckung je Fach"></section>
+  <main id="matrix"></main>
+
+  <footer>Quelle: Lehrplan für die Primarstufe in Nordrhein-Westfalen, Sammelband 2021. Die Seite wird beim Öffnen aus <code>katalog.json</code>, den <code>thema.json</code>-Dateien und <code>lehrplan/lehrplan-nrw.json</code> berechnet.</footer>
+</div>
+<script src="../../kern/speicher.js"></script>
+<script src="../../kern/klasse.js"></script>
+<script src="../../kern/katalog.js"></script>
+<script>
+(async function () {
+  "use strict";
+  const $ = id => document.getElementById(id), esc = Katalog.esc;
+  const sp = Speicher.bereich("kompass");
+  const FACH_KLASSE = { M: "fach-mathe", D: "fach-deutsch", SU: "fach-su", E: "fach-englisch" };
+  // Klasse 1/2 → Erwartungen Ende Schuleingangsphase (Stufe 2), Klasse 3/4 → Ende Klasse 4 (Stufe 4)
+  const stufeVon = k => (k <= 2 ? 2 : 4);
+  const kLink = +new URLSearchParams(location.search).get("k");
+  const f = Object.assign({ fach: "M", zeige: "alle" }, sp.laden("filter", {}),
+    { klasse: Klasse.ALLE.includes(kLink) ? kLink : Klasse.zuletzt() || "alle" });
+
+  let lp, kat;
+  try {
+    [lp, kat] = await Promise.all([fetch("../lehrplan-nrw.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); }), Katalog.lade()]);
+  } catch (e) { $("matrix").innerHTML = '<p class="leer">Lehrplan oder Katalog lassen sich nicht laden. Die Seite muss über einen Webserver geöffnet werden (z. B. GitHub Pages).</p>'; return; }
+  const tafeln = kat.eintraege.filter(e => e.art !== "werkzeug" && (e.lehrplan || []).length);
+  if (!lp.faecher.some(x => x.id === f.fach)) f.fach = lp.faecher[0].id;
+
+  const chips = (box, key, werte) => werte.forEach(w => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = w.text;
+    if (w.aria) b.setAttribute("aria-label", w.aria);
+    b.setAttribute("aria-pressed", f[key] === w.wert);
+    b.addEventListener("click", () => {
+      f[key] = w.wert; sp.merken("filter", { fach: f.fach, zeige: f.zeige });
+      if (key === "klasse") Klasse.merkeZuletzt(w.wert);
+      box.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); zeige();
+    });
+    box.appendChild(b);
+  });
+  chips($("fKlasse"), "klasse", [...Klasse.ALLE.map(k => ({ wert: k, text: String(k), aria: "Klasse " + k })), { wert: "alle", text: "alle" }]);
+  chips($("fFach"), "fach", lp.faecher.map(x => ({ wert: x.id, text: x.name })));
+  chips($("fZeige"), "zeige", [{ wert: "alle", text: "alle Erwartungen" }, { wert: "luecken", text: "nur Lücken" }]);
+
+  // Tafelbilder, die zur gewählten Klasse passen
+  const passend = () => tafeln.filter(t => f.klasse === "alle" || t.klassen.includes(f.klasse));
+  // Erwartungen, die zur Klasse passen
+  const erwOk = e => f.klasse === "alle" || e.stufe === stufeVon(f.klasse);
+  const link = t => t.href + (f.klasse === "alle" ? "" : (t.href.includes("?") ? "&" : "?") + "k=" + f.klasse);
+  const prozent = (a, b) => (b ? Math.round(100 * a / b) : 0);
+
+  function bilanz(tbs) {
+    $("bilanz").innerHTML = lp.faecher.map(fach => {
+      const ids = []; fach.bereiche.forEach(b => b.schwerpunkte.forEach(s => s.erwartungen.forEach(e => { if (erwOk(e)) ids.push(e.id); })));
+      const da = ids.filter(id => tbs.some(t => t.lehrplan.includes(id))).length;
+      return `<div class="karte"><strong>${esc(fach.name)}</strong><div class="balken" role="img" aria-label="${prozent(da, ids.length)} Prozent abgedeckt"><span style="width:${prozent(da, ids.length)}%"></span></div>
+        <small>${da} von ${ids.length} Erwartungen abgedeckt (${prozent(da, ids.length)} %)</small></div>`;
+    }).join("");
+  }
+
+  function zeige() {
+    const tbs = passend();
+    bilanz(tbs);
+    const fach = lp.faecher.find(x => x.id === f.fach);
+    // Spalten: nur Tafelbilder dieses Fachs, die überhaupt etwas aus dem Fach abdecken
+    const spalten = tbs.filter(t => t.lehrplan.some(id => id.startsWith(fach.id + ".")));
+    const m = $("matrix"); m.innerHTML = "";
+    let zeilenGesamt = 0;
+    fach.bereiche.forEach(b => {
+      const gruppen = b.schwerpunkte.map(s => ({ s, erw: s.erwartungen.filter(erwOk).map(e => ({ e, wer: spalten.filter(t => t.lehrplan.includes(e.id)) })) }))
+        .map(g => Object.assign(g, { sichtbar: g.erw.filter(x => f.zeige === "alle" || !x.wer.length) }))
+        .filter(g => g.sichtbar.length);
+      const alleErw = b.schwerpunkte.flatMap(s => s.erwartungen.filter(erwOk));
+      if (!gruppen.length) return;
+      const da = alleErw.filter(e => spalten.some(t => t.lehrplan.includes(e.id))).length;
+      const h = document.createElement("h2");
+      h.innerHTML = `${esc(b.name)}<span class="zahl">${da} von ${alleErw.length} abgedeckt</span>`;
+      m.appendChild(h);
+      const kopf = spalten.map(t => `<th class="tb" scope="col"><a href="${esc(link(t))}" title="${esc(t.titel)} (${esc(t.themaTitel)}, ${esc(Katalog.klassenText(t.klassen))})">${t.svg ? `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.svg}</svg>` : ""}<span>${esc(t.nr || t.titel.slice(0, 6))}</span></a></th>`).join("");
+      const n = 3 + spalten.length;
+      const rumpf = gruppen.map(g => `<tr><td class="schwerpunkt" colspan="${n}">${esc(g.s.name)}</td></tr>` + g.sichtbar.map(({ e, wer }) => {
+        zeilenGesamt++;
+        const zellen = spalten.map(t => wer.includes(t) ? `<td class="zelle"><a href="${esc(link(t))}" aria-label="${esc(t.titel)} öffnen" title="${esc(t.titel)}">●</a></td>` : `<td class="zelle" aria-label="nicht abgedeckt"></td>`).join("");
+        return `<tr class="${wer.length ? "da" : "luecke"}" data-id="${esc(e.id)}"><td class="id">${esc(e.id)}</td><td>${esc(e.wortlaut)}</td><td class="st">${wer.length ? "✓" : "Lücke"}</td>${zellen}</tr>`;
+      }).join("")).join("");
+      const r = document.createElement("div"); r.className = "tabelle-rahmen";
+      r.innerHTML = `<table><thead><tr><th scope="col">ID</th><th scope="col">Die Schülerinnen und Schüler …</th><th scope="col">Stand</th>${kopf}</tr></thead><tbody>${rumpf}</tbody></table>`;
+      m.appendChild(r);
+    });
+    if (!zeilenGesamt) m.innerHTML = '<p class="leer">Keine Lücken für diese Auswahl.</p>';
+  }
+  zeige();
+})();
+</script>
+</body>
+</html>

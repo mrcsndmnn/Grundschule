@@ -2,6 +2,7 @@
    Themenseite – baut die Übersicht eines Themas aus seiner thema.json.
    Jede Themenseite (mathe/<thema>/index.html) ist nur eine Hülle:
      <div class="wrap" id="sammlung"></div>
+     <script src="../../kern/speicher.js"></script><script src="../../kern/klasse.js"></script>
      <script src="../../kern/katalog.js"></script><script src="../../kern/sammlung.js"></script>
    ===================================================================== */
 (async function () {
@@ -18,14 +19,19 @@
     art: tb.art || "tafelbild", titel: tb.titel, beschreibung: tb.beschreibung || "", fach: thema.fach, klassen: tb.klassen || [],
     href: tb.pfad, svg: tb.svg || "", themaTitel: "",
   }));
+  // Globale Klassenwahl (Startseite oder ?k=): nur passende Tafelbilder zeigen und die Klasse weitergeben
+  const kLink = +new URLSearchParams(location.search).get("k");
+  const kl = window.Klasse ? ([1, 2, 3, 4].includes(kLink) ? kLink : Klasse.zuletzt()) : null;
+  if (kl) eintraege.forEach(e => { if (e.klassen.includes(kl)) e.href += (e.href.includes("?") ? "&" : "?") + "k=" + kl; });
   const mitRunde = (thema.tafelbilder || []).some(t => t.runde);
   box.innerHTML = `
     <div class="oben">
       <a class="knopf-link" href="${K.WURZEL}"><span aria-hidden="true">←</span> Startseite</a>
-      ${mitRunde ? `<a class="knopf-link gruen" href="${K.WURZEL}kern/runde/?thema=${encodeURIComponent(themaPfad).replace(/%2F/g, "/")}">${RUNDE_SYM} Übungsrunde</a>` : ""}
+      ${mitRunde ? `<a class="knopf-link gruen" href="${K.WURZEL}kern/runde/?thema=${encodeURIComponent(themaPfad).replace(/%2F/g, "/")}${kl ? "&k=" + kl : ""}">${RUNDE_SYM} Übungsrunde</a>` : ""}
     </div>
     <header><h1>${K.esc(thema.titel)}</h1>${thema.beschreibung ? `<p>${K.esc(thema.beschreibung)}</p>` : ""}</header>
-    <h2>Tafelbilder</h2>
-    <div class="grid">${eintraege.map(e => K.kachel(e, { mitThema: false })).join("")}</div>
+    <h2>Tafelbilder${kl ? ` für Klasse ${kl}` : ""}</h2>
+    <div class="grid">${eintraege.filter(e => !kl || e.klassen.includes(kl)).map(e => K.kachel(e, { mitThema: false })).join("")}</div>
+    ${kl && eintraege.some(e => !e.klassen.includes(kl)) ? `<h2>Andere Klassen</h2><div class="grid">${eintraege.filter(e => !e.klassen.includes(kl)).map(e => K.kachel(e, { mitThema: false })).join("")}</div>` : ""}
     <footer><a href="${K.WURZEL}impressum.html">Impressum</a> · <a href="${K.WURZEL}datenschutz.html">Datenschutz</a></footer>`;
 })();

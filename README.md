@@ -17,6 +17,7 @@ kern/               alles Gemeinsame
   buehne.js/.css      Bühne 1600 × 900, Kinderknöpfe, Auftrag mit Symbol, Rückmeldung, Runde
   menue.js/.css       Lehrkraftmenü (Zahnrad, Schublade rechts)
   speicher.js         localStorage/sessionStorage mit try/catch, Präfix je Tafelbild
+  klasse.js           Klasse und Niveau (?k=, zuletzt gewählte Klasse, Profile)
   zufall.js           Zufall mit Startwert
   darstellungen/      zahlenstrahl, stellenwerte (Stellenwerttafel, Material), hunderterfeld
   sprache/            Silbenschrift und Silbentrennung
@@ -25,11 +26,13 @@ kern/               alles Gemeinsame
   katalog.js, sammlung.js, seiten.css   Startseite und Themenseiten
   symbole/            Symbole (Bogen 2)        figuren/   Mia, Ben, Emre, Lina
   lib/                jsPDF, html2canvas, qrcode, jsQR (mit LIZENZEN.md)
+einstellungen/      klassenprofile.json (Zahlenraum, Rechnen, Schrift … je Klasse)
 lehrplan/           lehrplan-nrw.json, begriffe.json (erzeugt mit werkzeuge-dev/lehrplan.py)
+  kompass/            Lehrplan-Kompass: Erwartungen × Tafelbilder, Lücken rot
 mathe/<thema>/      thema.json, Themenseite und je Tafelbild ein Ordner
 werkzeuge/          Silbenschrift-Editor
 p/                  Paket-Seite für die iPads
-tests/              Datenprüfung, Rauchtests, Rundenprotokoll
+tests/              Datenprüfung, Rauchtests, Rundenprotokoll je Klasse, Paketformat
 fonts/              Andika 7.000 von SIL (OFL), lokal eingebunden
 ```
 
@@ -37,7 +40,7 @@ fonts/              Andika 7.000 von SIL (OFL), lokal eingebunden
 
 1. Steckbrief nach [auftraege/steckbriefe/VORLAGE.md](auftraege/steckbriefe/VORLAGE.md) schreiben, Freigabe abwarten.
 2. Ordner `mathe/<thema>/<tafelbild>/index.html` nach dem Muster `mathe/zahlenstrahl/wo-wohnt/`.
-3. Eintrag in `<thema>/thema.json` mit `klassen` und `lehrplan`; neues Thema zusätzlich in `katalog.json`.
+3. Eintrag in `<thema>/thema.json` mit `klassen`, `lehrplan` und bei Bedarf `profil` je Klasse; neues Thema zusätzlich in `katalog.json`.
 4. `npm test`.
 
 ## Tests

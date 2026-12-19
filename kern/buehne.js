@@ -5,11 +5,12 @@
    in kern/speicher.js und kern/zufall.js.
 
    Reihenfolge der Skripte in einer Tafelbild-Seite:
-     kern/runde/runde-client.js · kern/speicher.js · kern/zufall.js · kern/menue.js · kern/buehne.js
+     kern/runde/runde-client.js · kern/speicher.js · kern/zufall.js · kern/klasse.js · kern/menue.js · kern/buehne.js
      · gebrauchte Darstellungen (kern/darstellungen/…)
 
    const T = Tafel, S = T.buehne({ id: "zahlenstrahl-wo-wohnt" });
-   T.kopf({ titel, beschreibung, onNeu, onLoesung, extra: [...], hilfen: [...] })   → Lehrkraftmenü
+   T.kopf({ titel, beschreibung, onNeu, onLoesung, extra: [...], hilfen: [...], klasse: K })   → Lehrkraftmenü
+                                                    (K aus kern/klasse.js: Bereiche „Klasse“ und „Niveau“)
    T.auftrag("Zeige die Zahl.", "auftrag-legen")    Arbeitsauftrag mit Symbol (G10)
    T.kinderknoepfe(k1, k2, k3)                      unten rechts (G1, G7)
    T.rueck(y)  → Rückmeldung unter der Aufgabe;  T.melde(el, "ok"|"noch"|"", text)
@@ -93,14 +94,31 @@
     g.wert = aktiv; g.setze = setze;
     return g;
   };
-  // Niveau 1–3 (Basis, Standard, Experte). In Phase 1 wandert es in den Menübereich „Niveau“.
+  // Niveau 1–3 (Basis, Standard, Experte) für Seiten ohne Klassenstufen-System (sonst T.kopf({ klasse: K })).
   T.niveaus = (onChange, key = "niveau") => T.gruppe("Niveau", [1, 2, 3].map(i => ({ wert: i, text: "●".repeat(i), aria: ["Basis", "Standard", "Experte"][i - 1] })), 1, onChange, key);
+
+  // Menübereiche „Klasse“ und „Niveau“ aus dem Klassenstufen-System (kern/klasse.js).
+  // Ein Wechsel ruft K.setze; das Tafelbild reagiert über K.wechsel(fn) mit einer neuen Aufgabe.
+  const klassenBereiche = (m, K) => {
+    const kurz = T.el("p", "lkm-klasse-kurz");
+    const zeigeKurz = () => { const t = K.kurz(K.klasse); kurz.textContent = t ? `Klasse ${K.klasse}: ${t}` : ""; kurz.hidden = !t; };
+    const gK = T.gruppe("", K.klassen.map(k => ({ wert: k, text: String(k), aria: "Klasse " + k })), K.klasse, v => K.setze({ klasse: v }));
+    gK.classList.add("lkm-klassen"); gK.setAttribute("aria-label", "Klasse");
+    if (K.klassen.length > 1) m.klasse(gK, kurz); else m.klasse(kurz);
+    let gN = null;
+    if (K.niveaus.length > 1) {
+      gN = T.gruppe("", K.niveaus.map(n => ({ wert: n, text: "●".repeat(n), aria: K.niveauName(n) })), K.niveau, v => K.setze({ niveau: v }));
+      gN.setAttribute("aria-label", "Niveau"); m.niveau(gN);
+    }
+    zeigeKurz();
+    K.wechsel(() => { gK.setze(K.klasse); if (gN) gN.setze(K.niveau); zeigeKurz(); });
+  };
 
   // ---------------- Lehrkraftmenü (GESTALTUNG.md, G1) ----------------
   // Kein Titel und keine Leisten auf der Bühne: Einstellungen, Hilfen und Steuerung liegen in der Schublade.
   // Hilfen stehen beim Laden immer auf aus (G6).
   T.kopf = ({ titel, beschreibung = "", onNeu, onLoesung, onZuruecksetzen, extra = [], hilfen = [], onHilfen, onFarben,
-    farben = true, farbenText = "Stellenwertfarben", satzmuster = true, start = "../" }) => {
+    farben = true, farbenText = "Stellenwertfarben", satzmuster = true, start = "../", klasse = null }) => {
     T.S.classList.remove("farben"); T.S.classList.add("hilfen-aus", "ruhig");
     const m = window.Menue.baue({ buehne: T.S, titel, beschreibung, aufgabe: extra,
       steuerung: { neu: onNeu ? () => { T.stop(); onNeu(); } : null, loesung: onLoesung || null, zuruecksetzen: onZuruecksetzen || null },
@@ -110,6 +128,7 @@
     if (satzmuster) sch.push(T.schalter("Satzmuster", false, v => { T.S.classList.toggle("hilfen-aus", !v); if (onHilfen) onHilfen(v); }));
     m.hilfe(...sch, ...hilfen);
     m.farbenSchalter = farben ? sch[0] : null; m.satzSchalter = satzmuster ? sch[farben ? 1 : 0] : null;
+    if (klasse) klassenBereiche(m, klasse);
     T.menue = m; return m;
   };
   T.hilfen = () => !T.S.classList.contains("hilfen-aus");

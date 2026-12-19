@@ -85,10 +85,17 @@ Gilt, wenn die Lehrkraft im Menü „Fokus“ einschaltet (ab Phase 7; bis dahin
 
 - Geschlossen: nur ein Zahnrad oben rechts (56 px) und ein kleines Haus oben links (zur Themenseite). Geöffnet: Schublade von rechts (440 px), die Bühne bleibt sichtbar.
 - Schließen über Zahnrad, „×“ oder Esc. Antippen der Bühne schließt das Menü **nicht**.
-- Reihenfolge: Titel und Beschreibung · (ab Phase 1: **Klasse**, **Niveau**) · **Aufgabe** (Einstellungen) · **Hilfen** (alle beim Laden aus) · **Steuerung** (Neue Aufgabe, Lösung zeigen, Denk-Anlass, Zurücksetzen) · Hinweise für die Lehrkraft · Zur Themenseite.
+- Reihenfolge: Titel und Beschreibung · **Klasse** (nur erlaubte Klassen, mit Kurzbeschreibung) · **Niveau** (● Basis, ●● Standard, ●●● Experte) · **Aufgabe** (Einstellungen) · **Hilfen** (alle beim Laden aus) · **Steuerung** (Neue Aufgabe, Lösung zeigen, Denk-Anlass, Zurücksetzen) · Hinweise für die Lehrkraft · Zur Themenseite.
 - In der Übungsrunde und in Aufgaben-Paketen sind Zahnrad und Haus ausgeblendet (`data-runde="aus"`).
 
-In Tafelbildern: `T.kopf({ titel, beschreibung, onNeu, onLoesung, extra: [...], hilfen: [...] })` (siehe `kern/buehne.js`).
+In Tafelbildern: `T.kopf({ titel, beschreibung, klasse: K, onNeu, onLoesung, extra: [...], hilfen: [...] })` (siehe `kern/buehne.js`).
+
+## Klasse und Niveau (`kern/klasse.js`, `einstellungen/klassenprofile.json`)
+
+- `const K = await Klasse.start({ id })` liest `thema.json` und die Klassenprofile. `K.klasse`, `K.niveau`, `K.profil` (Profil der Klasse, ergänzt um `profil[klasse]` aus `thema.json`), `K.wechsel(fn)` bei Wechsel im Menü.
+- Woher die Klasse kommt: `?k=` im Link, sonst die zuletzt gewählte Klasse der Lehrkraft (Startseite, Themenseite, Kompass und Tafelbilder teilen sie), sonst die erste erlaubte. In Übungsrunde und Paket gilt `?k=` nur für diese Aufgabe.
+- Ein Tafelbild bietet nur die Klassen aus `klassen` in `thema.json` an. Was sich je Klasse ändert, steht im Steckbrief und in `profil`.
+- Übungsrunde und Pakete geben die Klasse mit (`&k=`). Paketformat v2: `[themenpfad, id, klasse, niveau, anzahl, einst?]`; v1-Links bleiben lesbar (Klasse = erste erlaubte).
 
 ## Kinderknöpfe auf der Bühne
 
@@ -104,6 +111,7 @@ Unten rechts, 72 px hoch, mit Wort (meist „Prüfen“ und „Weiter“). Höch
 <script src="…/kern/runde/runde-client.js"></script>
 <script src="…/kern/speicher.js"></script>
 <script src="…/kern/zufall.js"></script>
+<script src="…/kern/klasse.js"></script>
 <script src="…/kern/menue.js"></script>
 <script src="…/kern/buehne.js"></script>
 ```

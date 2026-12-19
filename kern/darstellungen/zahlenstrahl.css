@@ -11,6 +11,9 @@
 .farben .strahl:not(.schwarz) .st-h,.strahl.farbig .st-h{stroke:var(--H,#2e8b3e)}
 .farben .strahl:not(.schwarz) .st-z,.strahl.farbig .st-z{stroke:var(--Z,#d03a32)}
 .farben .strahl:not(.schwarz) .st-e,.strahl.farbig .st-e{stroke:var(--E,#2667c9)}
+.farben .strahl.tausender:not(.schwarz) .st-h,.strahl.tausender.farbig .st-h{stroke:var(--HT,#2e8b3e)}
+.farben .strahl.tausender:not(.schwarz) .st-z,.strahl.tausender.farbig .st-z{stroke:var(--ZT,#d03a32)}
+.farben .strahl.tausender:not(.schwarz) .st-e,.strahl.tausender.farbig .st-e{stroke:var(--T,#444)}
 .strahl .s-zahl{fill:#1d2320;font-weight:700}
 .strahl .s-tipp{fill:transparent;cursor:pointer;touch-action:none}
 .strahl .st.leuchtet{animation:st-leuchten .8s ease-in-out 2}

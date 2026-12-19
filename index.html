@@ -20,7 +20,7 @@
     <label class="flabel" for="suche" hidden>Suche</label>
     <input class="suche" id="suche" type="search" placeholder="Suchen, z. B. Zahlenstrahl" autocomplete="off" aria-label="Tafelbilder durchsuchen">
     <div class="filter" id="fFach" role="group" aria-label="Fach"><span class="flabel">Fach</span></div>
-    <div class="filter" id="fKlasse" role="group" aria-label="Klasse"><span class="flabel">Klasse</span></div>
+    <div class="filter klassenwahl" id="fKlasse" role="group" aria-label="Ich unterrichte heute Klasse"><span class="flabel">Ich unterrichte heute Klasse</span></div>
     <div class="filter" id="fArt" role="group" aria-label="Art"><span class="flabel">Art</span></div>
     <p class="anzahl" id="anzahl" aria-live="polite"></p>
   </div>
@@ -30,15 +30,17 @@
   <footer><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></footer>
 </div>
 <script src="kern/speicher.js"></script>
+<script src="kern/klasse.js"></script>
 <script src="kern/katalog.js"></script>
 <script>
 (async function () {
   const $ = id => document.getElementById(id), K = Katalog, sp = Speicher.bereich("start");
   const FAECHER = ["Mathematik", "Deutsch", "Sachunterricht", "Englisch", "Übergreifend"];
-  // Filterzustand: zuletzt gewählte Werte merken (nur Fach, Klasse, Art; keine personenbezogenen Daten)
-  const f = Object.assign({ fach: "alle", klasse: "alle", art: "alle" }, sp.laden("filter", {}));
+  // Filterzustand: zuletzt gewählte Werte merken (nur Fach und Art; keine personenbezogenen Daten).
+  // Die Klasse ist die globale Klassenwahl der Lehrkraft (kern/klasse.js): Sie gilt auch in allen Tafelbildern.
+  const f = Object.assign({ fach: "alle", art: "alle" }, sp.laden("filter", {}), { klasse: Klasse.zuletzt() || "alle" });
   // Link mit ?k=3 setzt die Klasse
-  const kLink = +new URLSearchParams(location.search).get("k"); if ([1, 2, 3, 4].includes(kLink)) f.klasse = kLink;
+  const kLink = +new URLSearchParams(location.search).get("k"); if (Klasse.ALLE.includes(kLink)) { f.klasse = kLink; Klasse.merkeZuletzt(kLink); }
 
   let daten;
   try { daten = await K.lade(); }
@@ -49,14 +51,15 @@
     werte.forEach(w => {
       const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = w.text;
       b.setAttribute("aria-pressed", f[key] === w.wert);
-      b.addEventListener("click", () => { f[key] = w.wert; sp.merken("filter", { fach: f.fach, klasse: f.klasse, art: f.art });
+      b.addEventListener("click", () => { f[key] = w.wert; sp.merken("filter", { fach: f.fach, art: f.art });
+        if (key === "klasse") Klasse.merkeZuletzt(w.wert);
         box.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); zeige(); });
       box.appendChild(b);
     });
   };
   const faecher = FAECHER.filter(x => alle.some(e => e.fach === x));
   chips($("fFach"), "fach", [{ wert: "alle", text: "Alle" }, ...faecher.map(x => ({ wert: x, text: x }))]);
-  chips($("fKlasse"), "klasse", [{ wert: "alle", text: "Alle" }, ...[1, 2, 3, 4].map(k => ({ wert: k, text: String(k) }))]);
+  chips($("fKlasse"), "klasse", [...[1, 2, 3, 4].map(k => ({ wert: k, text: String(k) })), { wert: "alle", text: "alle" }]);
   chips($("fArt"), "art", [{ wert: "alle", text: "Alle" }, ...Object.keys(K.ART).filter(a => alle.some(e => e.art === a)).map(a => ({ wert: a, text: K.ART[a] + (a === "werkzeug" ? "e" : "er") }))]);
 
   const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -76,7 +79,7 @@
       const h = document.createElement("h2"); h.textContent = fach; liste.appendChild(h);
       const g = document.createElement("div"); g.className = "grid";
       g.innerHTML = l.map(e => K.kachel(e)).join("");
-      // Klasse aus dem Filter als ?k= an Tafelbilder weitergeben (wirkt ab Phase 1)
+      // Klasse als ?k= an Tafelbilder und Themenseiten weitergeben
       if (f.klasse !== "alle") g.querySelectorAll("a.kachel").forEach(a => { const u = new URL(a.href); u.searchParams.set("k", f.klasse); a.href = u.href; });
       liste.appendChild(g);
     });

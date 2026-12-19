@@ -37,27 +37,34 @@
     (window.crypto || window.msCrypto).getRandomValues(r);
     return [...r].map(x => z[x % 36]).join("");
   };
-  P.kodiere = p => P.b64(JSON.stringify({ v: 1, id: p.id, t: p.t, a: p.a, o: { hilfe: p.o.hilfe ? 1 : 0, ueberspringen: p.o.ueberspringen ? 1 : 0 } }));
+  // Format v2: a = [[themenpfad, id, klasse, niveau, anzahl, einst?], …]
+  // Format v1 (alt, nur noch lesbar): a = [[themenpfad, id, niveau, anzahl, einst?], …] – Klasse = erste erlaubte des Tafelbilds
+  P.kodiere = p => P.b64(JSON.stringify({ v: 2, id: p.id, t: p.t, a: p.a, o: { hilfe: p.o.hilfe ? 1 : 0, ueberspringen: p.o.ueberspringen ? 1 : 0 } }));
   P.link = (p, basis) => (basis || P.WURZEL) + "p/#" + P.kodiere(p);
-  // Aufbau und Grenzen prüfen (ohne thema.json). Liefert das bereinigte Paket oder null.
+  // Eine Zeile aus v1 in v2 umschreiben (Klasse 0 = „noch offen“, wird in P.pruefe gesetzt)
+  P.alsV2 = x => [x[0], x[1], 0, x[2], x[3]].concat(x.length === 5 ? [x[4]] : []);
+  // Aufbau und Grenzen prüfen (ohne thema.json). Liefert das bereinigte Paket (immer v2) oder null.
   P.dekodiere = frag => {
     try {
       const p = JSON.parse(P.unb64(String(frag || "").replace(/^#/, "")));
-      if (!p || p.v !== 1 || typeof p.id !== "string" || !/^[a-z0-9]{4}$/.test(p.id)) return null;
+      if (!p || (p.v !== 1 && p.v !== 2) || typeof p.id !== "string" || !/^[a-z0-9]{4}$/.test(p.id)) return null;
       if (typeof p.t !== "string" || !p.t.trim() || p.t.length > P.GRENZE.titel) return null;
       if (!Array.isArray(p.a) || !p.a.length || p.a.length > P.GRENZE.tafeln) return null;
+      const n = p.v === 1 ? 4 : 5;
+      if (p.a.some(x => !Array.isArray(x) || (x.length !== n && x.length !== n + 1))) return null;
+      const a = p.a.map(x => p.v === 1 ? P.alsV2(x) : x.slice());
       let summe = 0;
-      for (const x of p.a) {
-        if (!Array.isArray(x) || (x.length !== 4 && x.length !== 5)) return null;
-        const [pfad, id, stufe, anzahl, einst] = x;
-        if (x.length === 5 && !P.einstOk(einst)) return null;
+      for (const x of a) {
+        const [pfad, id, klasse, niveau, anzahl, einst] = x;
+        if (x.length === 6 && !P.einstOk(einst)) return null;
         if (typeof pfad !== "string" || !P.PFAD_MUSTER.test(pfad) || typeof id !== "string" || !/^[a-z0-9-]+$/.test(id)) return null;
-        if (![1, 2, 3].includes(stufe) || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > P.GRENZE.anzahl) return null;
+        if (![0, 1, 2, 3, 4].includes(klasse) || (p.v === 2 && !klasse)) return null;
+        if (![1, 2, 3].includes(niveau) || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > P.GRENZE.anzahl) return null;
         summe += anzahl;
       }
       if (summe > P.GRENZE.aufgaben) return null;
       const o = p.o && typeof p.o === "object" ? p.o : {};
-      return { v: 1, id: p.id, t: p.t.trim(), a: p.a.map(x => x.slice()), o: { hilfe: o.hilfe ? 1 : 0, ueberspringen: o.ueberspringen ? 1 : 0 } };
+      return { v: 2, alt: p.v === 1, id: p.id, t: p.t.trim(), a, o: { hilfe: o.hilfe ? 1 : 0, ueberspringen: o.ueberspringen ? 1 : 0 } };
     } catch (e) { return null; }
   };
   // thema.json laden (nur öffentliche Dateien des Repos, ohne Kinderdaten)
@@ -68,27 +75,33 @@
   P.einstOk = e => !!e && typeof e === "object" && !Array.isArray(e) && Object.keys(e).length <= P.GRENZE.einst &&
     Object.entries(e).every(([k, v]) => /^[A-Za-z0-9._:-]{1,40}$/.test(k) && typeof v === "string" && v.length <= P.GRENZE.einstWert);
   // Teil eines Pakets als Liste; Einstellungen nur, wenn es welche gibt
-  P.teil = (pfad, id, stufe, anzahl, einst) => einst && Object.keys(einst).length ? [pfad, id, stufe, anzahl, einst] : [pfad, id, stufe, anzahl];
+  P.teil = (pfad, id, klasse, niveau, anzahl, einst) => einst && Object.keys(einst).length ? [pfad, id, klasse, niveau, anzahl, einst] : [pfad, id, klasse, niveau, anzahl];
   // Nur Tafelbilder, die selbst prüfen: Ohne Lehrkraft kommt das Kind sonst nie zu „Weiter“.
   P.paketfaehig = t => !!t && t.runde === true && t.paket !== false && t.pruefung !== "lehrkraft";
-  // Vollständige Prüfung: Tafelbild steht in thema.json, ist paketfähig und kennt die Stufe.
-  // Liefert { paket, teile: [{ pfad, id, stufe, anzahl, tafel, thema }] } oder null.
+  // Erlaubte Klassen eines Tafelbilds (ohne Angabe: alle)
+  P.klassen = t => (Array.isArray(t.klassen) && t.klassen.length ? t.klassen : [1, 2, 3, 4]);
+  // Vollständige Prüfung: Tafelbild steht in thema.json, ist paketfähig und kennt Klasse und Niveau.
+  // Liefert { paket, teile: [{ pfad, id, klasse, niveau, stufe (= niveau), anzahl, tafel, thema }] } oder null.
   P.pruefe = async frag => {
     const p = typeof frag === "string" ? P.dekodiere(frag) : frag;
     if (!p) return null;
     try {
       const teile = [];
-      for (const [pfad, id, stufe, anzahl, einst] of p.a) {
+      for (const x of p.a) {
+        const [pfad, id, kl, niveau, anzahl, einst] = x;
         const th = await P.thema(pfad);
-        const t = (th.tafelbilder || []).find(x => x.id === id);
+        const t = (th.tafelbilder || []).find(y => y.id === id);
         if (!P.paketfaehig(t)) return null;
-        if (Array.isArray(t.niveaus) && t.niveaus.length && !t.niveaus.includes(stufe)) return null;
-        teile.push({ pfad, id, stufe, anzahl, einst: einst || {}, tafel: t, thema: th });
+        if (Array.isArray(t.niveaus) && t.niveaus.length && !t.niveaus.includes(niveau)) return null;
+        const klasse = kl || P.klassen(t)[0];          // v1: erste erlaubte Klasse
+        if (!P.klassen(t).includes(klasse)) return null;
+        x[2] = klasse;
+        teile.push({ pfad, id, klasse, niveau, stufe: niveau, anzahl, einst: einst || {}, tafel: t, thema: th });
       }
       return { paket: p, teile };
     } catch (e) { return null; }
   };
-  P.anzahlGesamt = p => p.a.reduce((s, x) => s + x[3], 0);
+  P.anzahlGesamt = p => p.a.reduce((s, x) => s + x[4], 0);
 
   // ---------------- Prüfsumme CRC-16/CCITT-FALSE ----------------
   P.crc16 = text => {

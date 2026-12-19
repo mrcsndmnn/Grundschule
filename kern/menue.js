@@ -1,7 +1,7 @@
 /* =====================================================================
    Lehrkraftmenü – gemeinsamer Baustein für alle Tafelbilder (siehe GESTALTUNG.md)
    Übernommen aus mrcsndmnn/tafelbilder (gemeinsam/lehrkraftmenue.js).
-   In Phase 1 kommen oben die Bereiche „Klasse“ und „Niveau“ dazu.
+   Oben die Bereiche „Klasse“ und „Niveau“ (obj.klasse(...el), obj.niveau(...el); bei T.kopf({ klasse: K }) automatisch).
    Menue.baue({ buehne, titel, beschreibung, aufgabe: [el], hilfen: [el],
                          steuerung: { neu, loesung, zuruecksetzen }, hinweise: { teile }, start: "../" })
    liefert { aufgabe(...el), hilfe(...el), steuer(text, fn), oeffnen(), schliessen(), zahnrad, schublade }.
@@ -28,11 +28,13 @@
     const zu = el("button", "lkm-zu", "×"); zu.type = "button"; zu.setAttribute("aria-label", "Menü schließen"); sch.appendChild(zu);
     if (beschreibung) innen.appendChild(el("p", "lkm-besch", esc(beschreibung)));
     const bereich = name => { const b = el("section", "lkm-bereich", `<h3>${esc(name)}</h3>`); const l = el("div", "lkm-liste"); b.appendChild(l); innen.appendChild(b); b.liste = l; return b; };
-    const bA = bereich("Aufgabe"), bH = bereich("Hilfen"), bS = bereich("Steuerung");
+    const bK = bereich("Klasse"), bN = bereich("Niveau"), bA = bereich("Aufgabe"), bH = bereich("Hilfen"), bS = bereich("Steuerung");
     const fuss = el("div", "lkm-fuss"); innen.appendChild(fuss);
-    const sichtbar = () => [bA, bH, bS].forEach(b => b.hidden = !b.liste.children.length);
+    const sichtbar = () => [bK, bN, bA, bH, bS].forEach(b => b.hidden = !b.liste.children.length);
     const obj = {
       zahnrad: rad, schublade: sch,
+      klasse(...e) { e.filter(Boolean).forEach(x => bK.liste.appendChild(x)); sichtbar(); return obj; },
+      niveau(...e) { e.filter(Boolean).forEach(x => bN.liste.appendChild(x)); sichtbar(); return obj; },
       aufgabe(...e) { e.filter(Boolean).forEach(x => bA.liste.appendChild(x)); sichtbar(); return obj; },
       hilfe(...e) { e.filter(Boolean).forEach(x => bH.liste.appendChild(x)); sichtbar(); return obj; },
       steuer(text, fn) { const b = el("button", "knopf", esc(text)); b.type = "button"; b.addEventListener("click", fn); bS.liste.appendChild(b); sichtbar(); return b; },

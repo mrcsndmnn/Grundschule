@@ -112,7 +112,9 @@
 <div id="druck" aria-hidden="true"></div>
 
 <script src="../../lib/qrcode-generator.js"></script>
-<script src="../paket.js?v=2026121002"></script>
+<script src="../../speicher.js"></script>
+<script src="../../klasse.js"></script>
+<script src="../paket.js?v=2026121901"></script>
 <script>
 (function () {
   "use strict";
@@ -147,7 +149,7 @@
     let th; try { th = await P.thema(aktThema.pfad); } catch (e) { box.textContent = "Dieses Thema lässt sich gerade nicht laden."; return; }
     (th.tafelbilder || []).forEach(t => {
       const ok = P.paketfaehig(t);
-      const b = el("button", "tb-wahl", `<span class="sym">${P.symbol(t, 36)}</span><span>${esc(t.titel)}<small>${ok ? `Stufen ${(t.niveaus || [1]).join(", ")}` : "nur an der Tafel"}</small></span>`);
+      const b = el("button", "tb-wahl", `<span class="sym">${P.symbol(t, 36)}</span><span>${esc(t.titel)}<small>${ok ? `Klasse ${P.klassen(t).join(", ")} · Niveau ${(t.niveaus || [1]).join(", ")}` : "nur an der Tafel"}</small></span>`);
       b.type = "button"; b.disabled = !ok;
       if (ok) b.addEventListener("click", () => hinzufuegen(aktThema.pfad, t, th));
       const zeile = el("div", "tb-zeile"); zeile.appendChild(b);
@@ -164,10 +166,12 @@
   function hinzufuegen(pfad, t, th) {
     if (auswahl.length >= P.GRENZE.tafeln || summe() >= P.GRENZE.aufgaben) return zeigeGrenzen();
     const anzahl = Math.min(5, P.GRENZE.aufgaben - summe());
-    auswahl.push({ pfad, id: t.id, stufe: (t.niveaus && t.niveaus[0]) || 1, anzahl, einst: {}, tafel: t, themaTitel: th.titel || "" });
+    auswahl.push({ pfad, id: t.id, klasse: klasseFuer(t), stufe: (t.niveaus && t.niveaus[0]) || 1, anzahl, einst: {}, tafel: t, themaTitel: th.titel || "" });
     if (!titelVonHand) $("titel").value = vorschlag();
     aenderung();
   }
+  // Klasse: die zuletzt gewählte der Lehrkraft (Startseite), wenn das Tafelbild sie erlaubt, sonst die erste erlaubte
+  const klasseFuer = (t, k) => { const ks = P.klassen(t), z = k || (window.Klasse && Klasse.zuletzt()); return ks.includes(z) ? z : ks[0]; };
   const vorschlag = () => {
     const ts = [...new Set(auswahl.map(x => x.themaTitel))];
     return ((ts.length === 1 ? ts[0] : ts.length ? "Gemischt" : "Paket") + " – " + TAGE[new Date().getDay()]).slice(0, 40);
@@ -186,8 +190,10 @@
       const weg = knopf("Entfernen", () => { auswahl.splice(i, 1); aenderung(); }, "klein");
       re.append(hoch, runter, weg); z.appendChild(re);
       const st = el("div", "steuer");
-      st.appendChild(el("span", "lbl", "Stufe"));
-      (x.tafel.niveaus || [1, 2, 3]).forEach(n => { const b = knopf(String(n), () => { x.stufe = n; aenderung(); }, "klein"); b.setAttribute("aria-pressed", n === x.stufe); b.setAttribute("aria-label", "Stufe " + n); st.appendChild(b); });
+      st.appendChild(el("span", "lbl", "Klasse"));
+      P.klassen(x.tafel).forEach(k => { const b = knopf(String(k), () => { x.klasse = k; aenderung(); }, "klein"); b.setAttribute("aria-pressed", k === x.klasse); b.setAttribute("aria-label", "Klasse " + k); b.dataset.klasse = k; st.appendChild(b); });
+      st.appendChild(el("span", "lbl", "Niveau"));
+      (x.tafel.niveaus || [1, 2, 3]).forEach(n => { const b = knopf("●".repeat(n), () => { x.stufe = n; aenderung(); }, "klein"); b.setAttribute("aria-pressed", n === x.stufe); b.setAttribute("aria-label", "Niveau " + n); st.appendChild(b); });
       st.appendChild(el("span", "lbl", "Aufgaben"));
       const minus = knopf("−", () => { if (x.anzahl > 1) { x.anzahl--; aenderung(); } }, "klein"); minus.setAttribute("aria-label", "eine Aufgabe weniger"); minus.disabled = x.anzahl <= 1;
       const plus = knopf("+", () => { x.anzahl++; aenderung(); }, "klein"); plus.setAttribute("aria-label", "eine Aufgabe mehr");
@@ -217,7 +223,7 @@
   $("titel").addEventListener("input", () => { titelVonHand = true; if (erstellt) aenderung(); });
   schalter($("optHilfe"), () => aenderung()); schalter($("optSpringen"), () => aenderung()); schalter($("optKarten"));
 
-  const paketDaten = id => ({ v: 1, id, t: ($("titel").value.trim() || vorschlag()).slice(0, 40), a: auswahl.map(x => P.teil(x.pfad, x.id, x.stufe, x.anzahl, x.einst)),
+  const paketDaten = id => ({ v: 2, id, t: ($("titel").value.trim() || vorschlag()).slice(0, 40), a: auswahl.map(x => P.teil(x.pfad, x.id, x.klasse, x.stufe, x.anzahl, x.einst)),
     o: { hilfe: $("optHilfe").getAttribute("aria-pressed") === "true" ? 1 : 0, ueberspringen: $("optSpringen").getAttribute("aria-pressed") === "true" ? 1 : 0 } });
 
   // ---------------- Einstellungen einer Aufgabe ----------------
@@ -226,9 +232,9 @@
   function einstellungen(x) {
     const d = el("div", "einst-dialog"); d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Einstellungen für " + x.tafel.titel);
     const kopf = el("div", "einst-kopf");
-    const text = el("div", "einst-text", `<b>Einstellungen: ${esc(x.tafel.titel)}</b><small>Stellen Sie im Tafelbild ein, wie die Aufgabe aussehen soll – im Lehrkraftmenü (Zahnrad oben rechts) oder direkt auf der Tafel. Stufe und Anzahl legen Sie im Paket fest. Die Einstellungen gelten nur für dieses Paket; Ihre Tafel bleibt unverändert.</small>`);
+    const text = el("div", "einst-text", `<b>Einstellungen: ${esc(x.tafel.titel)}</b><small>Stellen Sie im Tafelbild ein, wie die Aufgabe aussehen soll – im Lehrkraftmenü (Zahnrad oben rechts) oder direkt auf der Tafel. Klasse, Niveau und Anzahl legen Sie im Paket fest. Die Einstellungen gelten nur für dieses Paket; Ihre Tafel bleibt unverändert.</small>`);
     const fr = el("iframe"); fr.title = "Tafelbild " + x.tafel.titel;
-    const ladeFrame = e => { fr.src = `${P.WURZEL}${x.pfad}/${x.tafel.pfad}${x.tafel.pfad.includes("?") ? "&" : "?"}modus=einstellen&einst=${P.b64(JSON.stringify(e))}`; };
+    const ladeFrame = e => { fr.src = `${P.WURZEL}${x.pfad}/${x.tafel.pfad}${x.tafel.pfad.includes("?") ? "&" : "?"}modus=einstellen&k=${x.klasse}&einst=${P.b64(JSON.stringify(e))}`; };
     const meld = el("div", "meldung"); meld.id = "einstMeldung"; meld.setAttribute("role", "status");
     const zu = () => { d.remove(); removeEventListener("keydown", tasten); };
     const tasten = e => { if (e.key === "Escape") zu(); };
@@ -311,8 +317,10 @@
   });
   async function laden(v) {
     const neu = [];
-    for (const [pfad, id, stufe, anzahl, einst] of v.a) {
-      try { const th = await P.thema(pfad), t = (th.tafelbilder || []).find(x => x.id === id); if (P.paketfaehig(t)) neu.push({ pfad, id, stufe, anzahl, einst: P.einstOk(einst) ? einst : {}, tafel: t, themaTitel: th.titel || "" }); } catch (e) {}
+    for (const zeile of v.a) {
+      // Vorlagen aus der Zeit vor Format v2 haben keine Klasse: [pfad, id, niveau, anzahl, einst?]
+      const [pfad, id, kl, stufe, anzahl, einst] = typeof zeile[4] === "number" ? zeile : P.alsV2(zeile);
+      try { const th = await P.thema(pfad), t = (th.tafelbilder || []).find(x => x.id === id); if (P.paketfaehig(t)) neu.push({ pfad, id, klasse: klasseFuer(t, kl), stufe, anzahl, einst: P.einstOk(einst) ? einst : {}, tafel: t, themaTitel: th.titel || "" }); } catch (e) {}
     }
     auswahl = neu.slice(0, P.GRENZE.tafeln); $("titel").value = v.t; titelVonHand = true;
     $("optHilfe").setAttribute("aria-pressed", !!v.o.hilfe); $("optSpringen").setAttribute("aria-pressed", !!v.o.ueberspringen);

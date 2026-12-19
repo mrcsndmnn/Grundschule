@@ -33,9 +33,17 @@ const tb = id => thema.tafelbilder.find(t => t.id === id);
 const symHTML = t => t && t.svg ? `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.svg}</svg>`
   : `<span aria-hidden="true">${esc((t && t.titel || "?").charAt(0))}</span>`;
 
+// ---------- Klasse ----------
+// ?k=<1–4> aus dem Link der Themenseite, sonst die zuletzt gewählte Klasse der Lehrkraft (kern/klasse.js, Schlüssel gs-klasse:zuletzt)
+const KLASSEN = [1, 2, 3, 4];
+const klassenVon = t => (t && Array.isArray(t.klassen) && t.klassen.length ? t.klassen : KLASSEN);
+const passt = (t, k) => klassenVon(t).includes(k);
+const klasseLink = +new URLSearchParams(location.search).get("k");
+const klasseZuletzt = () => { const k = dauer.hol("gs-klasse:zuletzt", null); return KLASSEN.includes(k) ? k : null; };
+
 // ---------- Einstellungen ----------
 const STD = { auswahl: null, reihenfolge: "abwechselnd", anzahl: 8, kontingent: 2, namenAn: false, tiere: false, modus: "fenster",
-  niveaus: {}, spiel: false, joker: true, klang: false, animation: true, klassenrunde: true, klassenAbstand: 5 };
+  klasse: null, niveaus: {}, spiel: false, joker: true, klang: false, animation: true, klassenrunde: true, klassenAbstand: 5 };
 let cfg = null;
 const namenListe = () => A.namenAusText(namenFeld ? namenFeld.value : "");
 let namenFeld = null;
@@ -53,11 +61,15 @@ async function los() {
   } catch (e) { return fehler("Für diesen Themenblock gibt es noch keine Übungsrunde."); }
   document.title = "Übungsrunde – " + thema.titel;
   $("themaTitel").textContent = thema.titel; $("rThema").textContent = thema.titel;
-  $("zurThema").href = `${WURZEL}${themaPfad}/`;
+  $("zurThema").href = `${WURZEL}${themaPfad}/${klasseLink ? "?k=" + klasseLink : ""}`;
   cfg = Object.assign({}, STD, dauer.hol(EINST_KEY, sitzung.hol(EINST_KEY, {})));
-  const mitRunde = thema.tafelbilder.filter(t => t.runde).map(t => t.id);
+  // Klasse: Link vor zuletzt gewählter vor gespeicherter Einstellung; nur Klassen, die das Thema kennt
+  const themaKlassen = KLASSEN.filter(k => thema.tafelbilder.some(t => passt(t, k)));
+  cfg.klasse = [klasseLink, klasseZuletzt(), cfg.klasse].find(k => themaKlassen.includes(k)) || themaKlassen[0] || 1;
+  const mitRunde = thema.tafelbilder.filter(t => t.runde && passt(t, cfg.klasse)).map(t => t.id);
   if (!Array.isArray(cfg.auswahl)) cfg.auswahl = mitRunde;
   cfg.auswahl = cfg.auswahl.filter(id => mitRunde.includes(id));
+  if (!cfg.auswahl.length) cfg.auswahl = mitRunde;
   // Laufende Runde in diesem Tab?
   const gesp = sitzung.hol(RUNDE_KEY, null);
   if (gesp && gesp.phase && gesp.phase !== "ende" && gesp.runde) return fragFortsetzen(gesp);
@@ -107,20 +119,30 @@ function zeigeEinrichtung() {
   const f = $("form"); f.innerHTML = "";
   zeigeVorlagen();
 
-  // ① Tafelbilder
-  const b1 = bereich(1, "Tafelbilder");
+  // ① Klasse und Tafelbilder
+  const b1 = bereich(1, "Klasse und Tafelbilder");
+  const themaKlassen = KLASSEN.filter(k => thema.tafelbilder.some(t => passt(t, k)));
+  const kz = el("div", "namen-zeile klassen-zeile"); kz.style.alignItems = "center";
+  kz.append(el("span", "", "Klasse"), gruppe("Klasse", themaKlassen.map(k => ({ wert: k, text: String(k), aria: "Klasse " + k })), cfg.klasse, v => {
+    cfg.klasse = v; cfg.auswahl = cfg.auswahl.filter(id => passt(tb(id), v));
+    if (!cfg.auswahl.length) cfg.auswahl = thema.tafelbilder.filter(t => t.runde && passt(t, v)).map(t => t.id);
+    speichereEinst(); zeigeEinrichtung();
+  }));
+  if (themaKlassen.length > 1) b1.appendChild(kz);
   const kacheln = el("div", "kacheln");
   thema.tafelbilder.forEach(t => {
-    const k = el("button", "kachel", `<span class="sym">${symHTML(t)}</span><strong>${esc(t.titel)}</strong><small>${t.runde ? (t.pruefung === "auto" ? "prüft selbst" : "Lehrkraft prüft") : t.hinweis ? "nicht in der Runde: " + esc(t.hinweis) : "noch nicht für Übungsrunden"}</small>`);
+    const fremd = !passt(t, cfg.klasse);
+    const k = el("button", "kachel", `<span class="sym">${symHTML(t)}</span><strong>${esc(t.titel)}</strong><small>${fremd ? "nicht für Klasse " + cfg.klasse : t.runde ? (t.pruefung === "auto" ? "prüft selbst" : "Lehrkraft prüft") : t.hinweis ? "nicht in der Runde: " + esc(t.hinweis) : "noch nicht für Übungsrunden"}</small>`);
     k.type = "button"; k.dataset.id = t.id;
-    if (!t.runde) { k.disabled = true; k.setAttribute("aria-label", t.titel + (t.hinweis ? " – nicht in der Runde: " + t.hinweis : " – noch nicht für Übungsrunden")); }
+    if (fremd) { k.disabled = true; k.setAttribute("aria-label", t.titel + " – nicht für Klasse " + cfg.klasse); }
+    else if (!t.runde) { k.disabled = true; k.setAttribute("aria-label", t.titel + (t.hinweis ? " – nicht in der Runde: " + t.hinweis : " – noch nicht für Übungsrunden")); }
     else { k.setAttribute("aria-pressed", cfg.auswahl.includes(t.id)); k.addEventListener("click", () => { const an = !cfg.auswahl.includes(t.id);
       cfg.auswahl = an ? thema.tafelbilder.filter(x => x.id === t.id || cfg.auswahl.includes(x.id)).map(x => x.id) : cfg.auswahl.filter(x => x !== t.id);
       k.setAttribute("aria-pressed", an); aktualisiere(); }); }
     kacheln.appendChild(k);
   });
   const alleZeile = el("div", "namen-zeile");
-  alleZeile.append(knopf("Alle", () => { cfg.auswahl = thema.tafelbilder.filter(t => t.runde).map(t => t.id); kacheln.querySelectorAll(".kachel:not(:disabled)").forEach(k => k.setAttribute("aria-pressed", true)); aktualisiere(); }, "klein"),
+  alleZeile.append(knopf("Alle", () => { cfg.auswahl = thema.tafelbilder.filter(t => t.runde && passt(t, cfg.klasse)).map(t => t.id); kacheln.querySelectorAll(".kachel:not(:disabled)").forEach(k => k.setAttribute("aria-pressed", true)); aktualisiere(); }, "klein"),
     knopf("Keine", () => { cfg.auswahl = []; kacheln.querySelectorAll(".kachel:not(:disabled)").forEach(k => k.setAttribute("aria-pressed", false)); aktualisiere(); }, "klein"));
   b1.append(kacheln, alleZeile);
   f.appendChild(b1);
@@ -237,7 +259,7 @@ function aktualisiere() {
   gew.filter(t => (t.niveaus || []).length > 1).forEach(t => {
     const z = el("div", "niveau-zeile"); z.appendChild(el("span", "", esc(t.titel)));
     const akt = cfg.niveaus[t.id] || t.niveaus[0];
-    z.appendChild(gruppe("Niveau " + t.titel, t.niveaus.map(n => ({ wert: n, text: "★".repeat(n), aria: `Niveau ${n}` })), akt, v => { cfg.niveaus[t.id] = v; speichereEinst(); }));
+    z.appendChild(gruppe("Niveau " + t.titel, t.niveaus.map(n => ({ wert: n, text: "●".repeat(n), aria: `Niveau ${n}` })), akt, v => { cfg.niveaus[t.id] = v; speichereEinst(); }));
     niveauBox.appendChild(z);
   });
   if (!niveauBox.children.length) niveauBox.appendChild(el("span", "hinweis", "Die gewählten Tafelbilder haben keine Niveaus."));
@@ -279,6 +301,7 @@ const sende = (typ, daten) => { try { frame.contentWindow.postMessage(Object.ass
 function zeigeRunde(fortsetzen) {
   document.querySelectorAll(".konfetti").forEach(k => k.remove());
   $("einrichtung").hidden = true; $("ende").hidden = true; $("runde").hidden = false;
+  $("rThema").textContent = thema.titel + (cfg.klasse ? " · Klasse " + cfg.klasse : "");
   baueKopf();
   $("rHilfe").setAttribute("aria-pressed", !!stand.hilfe);
   $("rJoker").hidden = true;   // Joker und „Neue Aufgabe“ liegen im ☰-Menü (GESTALTUNG.md, R1)
@@ -349,10 +372,11 @@ async function naechsterZug() {
   neueAufgabeSenden();
   waehleKind();
 }
+function klasseVon(id) { const t = tb(id); return passt(t, cfg.klasse) ? cfg.klasse : klassenVon(t)[0]; }
 function niveauVon(id) { const t = tb(id); return cfg.niveaus[id] || (t.niveaus && t.niveaus[0]) || 1; }
 function neueAufgabeSenden() {
   const id = stand.tbAkt;
-  sende("neue-aufgabe", { niveau: niveauVon(id), ausschliessen: (stand.aufgaben[id] || []).slice(-30) });
+  sende("neue-aufgabe", { niveau: niveauVon(id), klasse: klasseVon(id), ausschliessen: (stand.aufgaben[id] || []).slice(-30) });
   if (stand.hilfe) sende("hilfe", { an: true });
 }
 function ladeTafelbild(id, sofort) {
@@ -370,7 +394,7 @@ function ladeTafelbild(id, sofort) {
     bereitWarten = () => { const rest = ueber ? Math.max(0, 1000 - (Date.now() - start)) : 0; setTimeout(() => { if (ueber) ueber.remove(); fertig(); }, rest); };
     // Falls sich ein Tafelbild nicht meldet: nach 5 Sekunden trotzdem weiter (Lehrkraft schließt dann mit „Fertig“ ab)
     setTimeout(() => { if (bereitWarten && stand && stand.tbAkt === id) { const f = bereitWarten; bereitWarten = null; f(); } }, 5000);
-    frame.src = `${WURZEL}${themaPfad}/${t.pfad}${t.pfad.includes("?") ? "&" : "?"}modus=runde&niveau=${niveauVon(id)}`;
+    frame.src = `${WURZEL}${themaPfad}/${t.pfad}${t.pfad.includes("?") ? "&" : "?"}modus=runde&k=${klasseVon(id)}&niveau=${niveauVon(id)}`;
     frame.title = t.titel;
   });
 }

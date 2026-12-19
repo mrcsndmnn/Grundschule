@@ -3,7 +3,7 @@
  "nr": "M3",
  "titel": "Zahlenstrahl",
  "fach": "Mathematik",
- "beschreibung": "Zahlen am Zahlenstrahl ablesen, zeigen und verorten. Phase 0: nur Klasse 3 (bis 1000); Klasse 1, 2 und 4 folgen in Phase 1.",
+ "beschreibung": "Zahlen am Zahlenstrahl ablesen, zeigen und verorten, von Klasse 1 (bis 20) bis Klasse 4 (bis 1 Million).",
  "tafelbilder": [
   {
    "id": "wo-wohnt",
@@ -11,10 +11,13 @@
    "beschreibung": "Zahl ablesen oder mit dem Zeiger zeigen, auch als Partnerübung.",
    "pfad": "wo-wohnt/",
    "art": "tafelbild",
-   "klassen": [3],
-   "lehrplan": ["M.ZO.ZV.4.7", "M.ZO.ZV.4.4", "M.P.DA.4.8"],
+   "klassen": [1, 2, 3, 4],
+   "lehrplan": ["M.ZO.ZV.2.6", "M.ZO.ZV.2.4", "M.ZO.ZV.4.7", "M.ZO.ZV.4.4", "M.P.DA.4.8"],
    "profil": {
-    "3": { "zahlenraum": 1000 }
+    "1": { "zahlenraum": 20 },
+    "2": { "zahlenraum": 100 },
+    "3": { "zahlenraum": 1000 },
+    "4": { "zahlenraum": 1000000 }
    },
    "niveaus": [1, 2, 3],
    "runde": true,

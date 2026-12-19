@@ -21,60 +21,56 @@
 // Hinweise für die Lehrkraft (im Lehrkraftmenü unter „Hinweise“)
 window.HINWEISE = {
  teile: [
-  { h: "Worum geht es?", text: "Zahlen bis 1000 am Strahl ablesen und zeigen. Gut als tägliche Kurzübung oder als Partnerübung „Einer nennt, der andere zeigt“." },
+  { h: "Worum geht es?", text: "Zahlen am Strahl ablesen und zeigen, in Klasse 1 bis 20, in Klasse 2 bis 100, in Klasse 3 bis 1000 und in Klasse 4 bis 1 Million. Gut als tägliche Kurzübung oder als Partnerübung „Einer nennt, der andere zeigt“." },
   { h: "Modus", punkte: [
     "**Ablesen**: Ein Pfeil zeigt auf einen Strich. Die Klasse nennt die Zahl. **Aufdecken** zeigt die Lösung.",
     "**Zeigen**: Oben steht eine Zahl. Ein Kind zieht den Zeiger an die Stelle oder tippt auf den Strahl. **Prüfen** sagt, ob es stimmt oder wie viele Striche es noch sind.",
     "**Partner**: Ein Kind nennt eine Zahl, das andere zeigt sie. Der Zeiger zeigt dann die Zahl an, an der er steht." ] },
-  { h: "Einstellungen", punkte: [
-    "**Bereich**: 0–1000 (ein Strich bedeutet 10), dasselbe in zwei Zeilen (0–500 und 500–1000) oder ein Ausschnitt um eine Zahl (ein Strich bedeutet 1).",
-    "**Niveau**: ● Hunderterzahlen (im Ausschnitt Zehnerzahlen), ●● Zahlen auf den Fünfzigerstrichen (im Ausschnitt Fünferstriche), ●●● beliebige Zahlen.",
-    "**Stellenwertfarben** färben die Striche: Hunderter grün, Zehner rot, Einer blau. **Satzmuster** zeigt einen Satz zum Mitsprechen.",
+  { h: "Bereich je Klasse", punkte: [
+    "**Klasse 1**: 0–20 (ein Strich bedeutet 1) oder zwei Zeilen 0–10 und 10–20.",
+    "**Klasse 2**: 0–100 (ein Strich bedeutet 1) oder zwei Zeilen 0–50 und 50–100.",
+    "**Klasse 3**: 0–1000 (ein Strich bedeutet 10), zwei Zeilen oder ein Ausschnitt um die Zahl (ein Strich bedeutet 1).",
+    "**Klasse 4**: 0–1 000 000 (ein Strich bedeutet 10 000), zwei Zeilen oder ein Ausschnitt (ein Strich bedeutet 1000)." ] },
+  { h: "Niveau", punkte: [
+    "**Klasse 1**: ● 5, 10, 15 · ●● Zahlen bis 10 · ●●● Zahlen von 11 bis 19.",
+    "**Klasse 2 bis 4**: ● Zahlen an den beschrifteten Strichen (Zehner, Hunderter, Hunderttausender; im Ausschnitt eine Stufe kleiner) · ●● Zahlen genau dazwischen (Fünfer, Fünfziger …) · ●●● alle übrigen Zahlen." ] },
+  { h: "Hilfen", punkte: [
+    "**Stellenwertfarben** färben die Striche nach Stellenwert (in Klasse 4: Hunderttausender, Zehntausender, Tausender). **Satzmuster** zeigt einen Satz zum Mitsprechen.",
     "**Denk-Anlass** (Steuerung) blendet eine Frage zum Begründen ein." ] },
-  { h: "Klassen", text: "Phase 0: nur Klasse 3. In Phase 1 lässt sich der Zahlenraum über die Klasse einstellen (Klasse 1 bis 20, Klasse 2 bis 100, Klasse 4 Ausschnitte bis 1 Million)." },
  ],
 };
 </script>
 <script src="../../../kern/runde/runde-client.js"></script>
 <script src="../../../kern/speicher.js"></script>
 <script src="../../../kern/zufall.js"></script>
+<script src="../../../kern/klasse.js"></script>
 <script src="../../../kern/menue.js"></script>
 <script src="../../../kern/buehne.js"></script>
 <script src="../../../kern/darstellungen/zahlenstrahl.js"></script>
 <script>
 const T = Tafel, Z = Zahlenstrahl, S = T.buehne({ id: "zahlenstrahl-wo-wohnt" });
-let bereich = "1000", modus = "zeigen", niveau = 1, ziel = 0, vorher = [], strahlen = [], zeiger = [], aktiv = 0, mark = null, versuche = 0, fertig = false;
+const f = Z.zahl;   // 250 000 mit schmalem Abstand
 
-// ---------- Lehrkraftmenü ----------
-const bWahl = T.gruppe("Bereich", [{ wert: "1000", text: "0–1000" }, { wert: "zwei", text: "2 Zeilen" }, { wert: "aus", text: "Ausschnitt" }], "1000",
-  v => { bereich = v; vorher = []; neu(); }, "bereich");
-const mWahl = T.gruppe("Modus", [{ wert: "ablesen", text: "Ablesen" }, { wert: "zeigen", text: "Zeigen" }, { wert: "partner", text: "Partner" }], "zeigen",
-  v => { modus = v; neu(); }, "modus");
-const nWahl = T.niveaus(v => { niveau = v; vorher = []; neu(); });
-bereich = bWahl.wert; modus = mWahl.wert; niveau = nWahl.wert;
-const menue = T.kopf({ titel: "Wo wohnt die Zahl?", beschreibung: "Zahlenstrahl · Klasse 3 · Zahlen bis 1000",
-  onNeu: () => neu(), onLoesung: () => loesung(), extra: [bWahl, mWahl, nWahl] });
-const denkKn = menue.steuer("Denk-Anlass zeigen", () => { denk.hidden = !denk.hidden; denkKn.textContent = denk.hidden ? "Denk-Anlass zeigen" : "Denk-Anlass ausblenden"; });
-
-// ---------- Bühne: Auftrag oben, Aufgabe in der Mitte, Rückmeldung darunter, Kinderknöpfe unten rechts ----------
-const zielBox = T.blk(300, 110, 1000, 190, "ziel");
-const box = T.blk(30, 290, 1540, 400);
-const rueck = T.rueck(712);
-const denk = T.el("div", "denkanlass"); denk.hidden = true; S.appendChild(denk);
-const pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt");
-const aufKn = T.knopf("Aufdecken", () => aufdecken(), "haupt");
-const weiterKn = T.knopf("Weiter →", () => neu());
-weiterKn.dataset.runde = "aus";
-T.kinderknoepfe(pruefKn, aufKn, weiterKn);
+/* ---------- Darstellung je Zahlenraum (aus dem Klassenprofil) ----------
+   s Wert eines Strichs, L Abstand der beschrifteten Striche, faktor für Strichlängen und Farben,
+   zwei: Trennstelle der zwei Zeilen, aus: Ausschnitt (30 Striche um die Zahl) */
+const STUFEN = {
+  20:      { s: 1, L: 5, zwei: 10, aus: null, schrift: 40,
+             niveau: { 1: v => v % 5 === 0, 2: v => v < 10 && v % 5 !== 0, 3: v => v > 10 && v % 5 !== 0 } },
+  100:     { s: 1, L: 10, zwei: 50, aus: null, schrift: 34 },
+  1000:    { s: 10, L: 100, zwei: 500, aus: { s: 1, L: 10 }, schrift: 34 },
+  1000000: { s: 10000, L: 100000, faktor: 1000, zwei: 500000, aus: { s: 1000, L: 10000, faktor: 1000 }, schrift: 28 },
+};
+let K, G, ST, bereich = "ganz", modus = "zeigen", niveau = 1, ziel = 0, vorher = [], strahlen = [], zeiger = [], aktiv = 0, mark = null, versuche = 0, fertig = false;
+const skala = () => bereich === "aus" ? Object.assign({ faktor: ST.faktor }, ST.aus) : ST;
 
 // ---------- Zahlen nach Niveau ----------
 function kandidaten() {
-  const l = [];
-  if (bereich === "aus") {
-    for (let v = 11; v < 990; v++) if (niveau === 1 ? v % 10 === 0 : niveau === 2 ? v % 5 === 0 && v % 10 !== 0 : v % 5 !== 0) l.push(v);
-  } else {
-    for (let v = 10; v < 1000; v += 10) if (niveau === 1 ? v % 100 === 0 : niveau === 2 ? v % 50 === 0 && v % 100 !== 0 : true) l.push(v);
-  }
+  const k = skala(), l = [];
+  const regel = bereich !== "aus" && ST.niveau ? ST.niveau[niveau]
+    : niveau === 1 ? v => v % k.L === 0 : niveau === 2 ? v => v % (k.L / 2) === 0 && v % k.L !== 0 : v => v % (k.L / 2) !== 0;
+  const [a, b] = bereich === "aus" ? [11 * k.s, G - 11 * k.s] : [k.s, G - k.s];
+  for (let v = a; v <= b; v += k.s) if (regel(v)) l.push(v);
   return l;
 }
 function waehleZiel(aus = []) {
@@ -87,22 +83,33 @@ function waehleZiel(aus = []) {
 // ---------- Strahl(en) ----------
 function bauen() {
   box.innerHTML = ""; strahlen = []; zeiger = [];
+  const k = skala(), basis = { schritt: k.s, faktor: k.faktor, beschriftung: v => v % k.L === 0 };
   let zeilen;
-  if (bereich === "1000") zeilen = [{ von: 0, bis: 1000, schritt: 10, beschriftung: "hunderter" }];
-  else if (bereich === "zwei") zeilen = [{ von: 0, bis: 500, schritt: 10, beschriftung: "hunderter" }, { von: 500, bis: 1000, schritt: 10, beschriftung: "hunderter" }];
+  if (bereich === "ganz") zeilen = [{ von: 0, bis: G }];
+  else if (bereich === "zwei") zeilen = [{ von: 0, bis: ST.zwei }, { von: ST.zwei, bis: G }];
   else {
-    const a = Math.max(0, Math.min(970, Math.floor(ziel / 10) * 10 - 10 * (ziel % 10 === 0 ? T.zufall(1, 2) : T.zufall(0, 2))));
-    zeilen = [{ von: a, bis: a + 30, schritt: 1, beschriftung: "zehner" }];
+    const u = 10 * k.s;
+    const a = Math.max(0, Math.min(G - 3 * u, Math.floor(ziel / u) * u - u * (ziel % u === 0 ? T.zufall(1, 2) : T.zufall(0, 2))));
+    zeilen = [{ von: a, bis: a + 3 * u }];
   }
   const hoch = zeilen.length === 1 ? 400 : 200;
   zeilen.forEach((z, i) => {
     const d = T.el("div"); d.style.height = hoch + "px"; box.appendChild(d);
-    strahlen.push(Z.zeichneStrahl(d, Object.assign({ breite: 1540, hoehe: hoch, y: zeilen.length === 1 ? 230 : 104, links: 50, rechts: 70,
-      L: zeilen.length === 1 ? 84 : 70, schrift: 34, dicke: 5, antippbar: w => tippe(i, w) }, z)));
+    strahlen.push(Z.zeichneStrahl(d, Object.assign({ breite: 1540, hoehe: hoch, y: zeilen.length === 1 ? 230 : 104, links: 60, rechts: 80,
+      L: zeilen.length === 1 ? 84 : 70, schrift: ST.schrift, dicke: 5, antippbar: w => tippe(i, w) }, basis, z)));
   });
+  box.dataset.schritt = k.s;   // für die Tests (Lösungsweg mit der Tastatur)
 }
 const zeile = w => Math.max(0, strahlen.findIndex(s => w >= s.o.von && w <= s.o.bis));
+// Satzmuster: zwischen welchen beschrifteten Strichen wohnt die Zahl?
+function zwischen(z) {
+  const L = skala().L;
+  if (z % L === 0) return `Die Zahl ${f(z)} steht unter einem beschrifteten Strich.`;
+  const a = Math.floor(z / L) * L;
+  return `Die Zahl ${f(z)} wohnt zwischen ${f(a)} und ${f(a + L)}.`;
+}
 
+let zielBox, box, rueck, denk, pruefKn, aufKn, menue;
 function neu(aus) {
   T.stop(); mark = null; versuche = 0; fertig = false;
   ziel = waehleZiel(aus);
@@ -113,14 +120,17 @@ function neu(aus) {
   if (modus === "ablesen") {
     T.auftrag("Welche Zahl wohnt hier? Nenne sie.", "auftrag-sprechen");
     zielBox.innerHTML = `<div class="muster hilfe">Der Pfeil zeigt auf …</div>`;
-    mark = strahlen[zeile(ziel)].markiere({ wert: ziel, seite: "oben", text: "?", klasse: "leer", onTap: () => aufdecken(), kb: 130, kh: 60 });
+    // Bei zwei Zeilen sitzt das Kästchen dichter am Strahl, damit es die Zahlen der oberen Zeile nicht verdeckt
+    const st = strahlen[zeile(ziel)];
+    mark = st.markiere({ wert: ziel, seite: "oben", text: "?", klasse: "leer", onTap: () => aufdecken(), kb: G >= 10000 ? 200 : 130, kh: strahlen.length > 1 ? 52 : 60,
+      abstand: strahlen.length > 1 ? st.o.L * 1.1 : undefined });
     mark.setAttribute("role", "button"); mark.setAttribute("tabindex", "0"); mark.setAttribute("aria-label", "Kästchen aufdecken");
     mark.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aufdecken(); } });
     denk.innerHTML = T.symbol("auftrag-nachdenken", 48) + "<span>Woran erkennst du die Zahl? Begründe.</span>";
   } else {
     if (modus === "zeigen") {
       T.auftrag("Zeige die Zahl am Zahlenstrahl.", "auftrag-legen");
-      zielBox.innerHTML = `<div class="gross">${ziel}</div><div class="muster hilfe">Die Zahl ${ziel} wohnt zwischen ${Math.floor(ziel / 100) * 100} und ${Math.floor(ziel / 100) * 100 + 100}.</div>`;
+      zielBox.innerHTML = `<div class="gross">${f(ziel)}</div><div class="muster hilfe">${zwischen(ziel)}</div>`;
       denk.innerHTML = T.symbol("auftrag-nachdenken", 48) + "<span>Stimmt das? Begründe mit den langen Strichen.</span>";
     } else {
       T.auftrag("Nenne eine Zahl. Dein Partner zeigt sie.", "sozial-partner");
@@ -135,6 +145,7 @@ function neu(aus) {
     });
     aktiv = 0;
   }
+  S.dataset.klasse = K.klasse;
   return "wo-" + ziel;
 }
 
@@ -144,13 +155,13 @@ function tippe(i, w) {
   zeiger[i].setze(w); abgelegt();
 }
 function abgelegt() {
-  if (modus === "partner") { const w = zeiger[aktiv].wert; zeiger[aktiv].zahlZeigen(true); T.melde(rueck, "grau", `Der Zeiger steht bei ${Math.round(w)}.`); }
+  if (modus === "partner") { const w = zeiger[aktiv].wert; zeiger[aktiv].zahlZeigen(true); T.melde(rueck, "grau", `Der Zeiger steht bei ${f(Math.round(w))}.`); }
 }
 function aufdecken() {
   if (!mark || mark.classList.contains("ok")) return;
-  mark.setzeText(ziel); mark.classList.remove("leer"); mark.classList.add("ok");
+  mark.setzeText(f(ziel)); mark.classList.remove("leer"); mark.classList.add("ok");
   strahlen[zeile(ziel)].leuchte(ziel);
-  T.melde(rueck, "ok", `Der Pfeil zeigt auf ${ziel}.`);
+  T.melde(rueck, "ok", `Der Pfeil zeigt auf ${f(ziel)}.`);
   aufKn.disabled = true;
 }
 function pruefen() {
@@ -159,13 +170,13 @@ function pruefen() {
   if (w === ziel) {
     fertig = true; pruefKn.disabled = true;
     z.g.classList.add("ok"); z.zahlZeigen(true); z.aktiv = false; strahlen[aktiv].leuchte(ziel);
-    T.melde(rueck, "ok", `${T.lob()} Die Zahl ${ziel} wohnt hier.`);
+    T.melde(rueck, "ok", `${T.lob()} Die Zahl ${f(ziel)} wohnt hier.`);
     T.fertig(versuche === 0);
     return;
   }
   versuche++;
   const zz = zeile(ziel);
-  if (zz !== aktiv && strahlen.length > 1) { T.melde(rueck, "noch", `Noch nicht. ${ziel} wohnt in der ${zz === 0 ? "oberen" : "unteren"} Zeile.`); return; }
+  if (zz !== aktiv && strahlen.length > 1) { T.melde(rueck, "noch", `Noch nicht. ${f(ziel)} wohnt in der ${zz === 0 ? "oberen" : "unteren"} Zeile.`); return; }
   const d = Math.round((ziel - w) / schritt), n = Math.abs(d);
   T.melde(rueck, "noch", `${n <= 3 ? "Fast!" : "Noch nicht."} Noch ${n === 1 ? "1 Strich" : n + " Striche"} weiter nach ${d > 0 ? "rechts" : "links"}.`);
 }
@@ -175,11 +186,52 @@ function loesung() {
   const zz = zeile(ziel); zeiger.forEach((z, k) => z.zeige(k === zz)); aktiv = zz;
   zeiger[zz].setze(ziel, true); zeiger[zz].zahlZeigen(true); zeiger[zz].g.classList.add("ok"); strahlen[zz].leuchte(ziel);
   fertig = true; pruefKn.disabled = true;
-  T.melde(rueck, "grau", `Die Zahl ${ziel} wohnt hier.`);
+  T.melde(rueck, "grau", `Die Zahl ${f(ziel)} wohnt hier.`);
 }
 
-// Übungsrunde: immer Modus „Zeigen“, Niveau aus der Runde
-if (!T.runde({ id: "wo-wohnt", neu: (n, aus) => { niveau = n; modus = "zeigen"; return neu(aus); } })) neu();
+// ---------- Start: Klasse und Niveau lesen, Menü und Bühne bauen ----------
+(async function () {
+  K = await Klasse.start({ id: "wo-wohnt" });
+  const setzeKlasse = () => { G = K.profil.zahlenraum || 1000; ST = STUFEN[G] || STUFEN[1000]; niveau = K.niveau; };
+  setzeKlasse();
+
+  // Bereich: Knöpfe passend zum Zahlenraum (Ausschnitt nur ab Klasse 3)
+  const bereiche = () => [{ wert: "ganz", text: `0–${f(G)}` }, { wert: "zwei", text: "2 Zeilen" }].concat(ST.aus ? [{ wert: "aus", text: "Ausschnitt" }] : []);
+  const bereichBox = T.el("div");
+  const bauBereich = () => {
+    bereichBox.innerHTML = "";
+    const g = T.gruppe("Bereich", bereiche(), "ganz", v => { bereich = v; vorher = []; neu(); }, "bereich-" + G);
+    bereich = g.wert; bereichBox.appendChild(g);
+  };
+  bauBereich();
+  const mWahl = T.gruppe("Modus", [{ wert: "ablesen", text: "Ablesen" }, { wert: "zeigen", text: "Zeigen" }, { wert: "partner", text: "Partner" }], "zeigen",
+    v => { modus = v; neu(); }, "modus");
+  modus = mWahl.wert;
+  const beschreibung = () => `Zahlenstrahl · Klasse ${K.klasse} · Zahlen bis ${f(G)}`;
+  menue = T.kopf({ titel: "Wo wohnt die Zahl?", beschreibung: beschreibung(), klasse: K,
+    onNeu: () => neu(), onLoesung: () => loesung(), extra: [bereichBox, mWahl] });
+  const denkKn = menue.steuer("Denk-Anlass zeigen", () => { denk.hidden = !denk.hidden; denkKn.textContent = denk.hidden ? "Denk-Anlass zeigen" : "Denk-Anlass ausblenden"; });
+
+  // Bühne: Auftrag oben, Aufgabe in der Mitte, Rückmeldung darunter, Kinderknöpfe unten rechts
+  zielBox = T.blk(300, 110, 1000, 190, "ziel");
+  box = T.blk(30, 290, 1540, 400);
+  rueck = T.rueck(712);
+  denk = T.el("div", "denkanlass"); denk.hidden = true; S.appendChild(denk);
+  pruefKn = T.knopf("Prüfen", () => pruefen(), "haupt");
+  aufKn = T.knopf("Aufdecken", () => aufdecken(), "haupt");
+  const weiterKn = T.knopf("Weiter →", () => neu());
+  weiterKn.dataset.runde = "aus";
+  T.kinderknoepfe(pruefKn, aufKn, weiterKn);
+
+  // Klassen- oder Niveauwechsel im Menü: neue Aufgabe
+  K.wechsel((_, w) => {
+    if (w.klasse) { setzeKlasse(); bauBereich(); const b = menue.schublade.querySelector(".lkm-besch"); if (b) b.textContent = beschreibung(); }
+    niveau = K.niveau; vorher = []; neu();
+  });
+
+  // Übungsrunde: immer Modus „Zeigen“, Niveau aus der Runde
+  if (!T.runde({ id: "wo-wohnt", neu: (n, aus) => { niveau = n; modus = "zeigen"; return neu(aus); } })) neu();
+})();
 </script>
 </body>
 </html>
