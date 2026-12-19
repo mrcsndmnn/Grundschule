@@ -23,7 +23,7 @@ kern/               alles Gemeinsame
   runde/              Übungsrunde       paket/   Aufgaben-Pakete (iPads, QR-Code)
   druck/              Gerüst für Druck-Generatoren
   katalog.js, sammlung.js, seiten.css   Startseite und Themenseiten
-  symbole.svg         Arbeitsauftrags-Symbole     figuren/   Mia, Ben, Emre, Lina
+  symbole/            Symbole (Bogen 2)        figuren/   Mia, Ben, Emre, Lina
   lib/                jsPDF, html2canvas, qrcode, jsQR (mit LIZENZEN.md)
 lehrplan/           lehrplan-nrw.json, begriffe.json (erzeugt mit werkzeuge-dev/lehrplan.py)
 mathe/<thema>/      thema.json, Themenseite und je Tafelbild ein Ordner

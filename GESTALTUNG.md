@@ -36,11 +36,14 @@ Die Stellenwertfarben sind vorläufig die des alten Repos. Welche Farben an der 
 
 ### Arbeitsauftrags-Symbole (G10)
 
-Eigene Strich-SVGs in `kern/symbole.svg`, keine Verlagssymbole. Einbinden mit `T.auftrag(text, symbol)`:
+Bilder aus Bilderbogen 2 in `kern/symbole/` (600 × 600, WebP, eigene Canva-Grafiken, keine Verlagssymbole). Einbinden mit `T.auftrag(text, symbol)` oder `T.symbol(id, größe)`:
 
-`auftrag-lesen`, `auftrag-schreiben`, `auftrag-rechnen`, `auftrag-legen`, `auftrag-zeichnen`, `auftrag-sprechen`, `auftrag-zuhoeren`, `auftrag-nachdenken` (nachdenken und begründen), `sozial-partner`, `sozial-gruppe`.
-
-Die Namen entsprechen Bogen 2 in `auftraege/grafiken.md`. Sobald die Canva-Symbole zugeschnitten sind (`kern/symbole/`), können sie die Strich-Symbole ersetzen.
+- Arbeitsaufträge: `auftrag-lesen`, `auftrag-schreiben`, `auftrag-rechnen`, `auftrag-legen`, `auftrag-zeichnen`, `auftrag-sprechen`, `auftrag-zuhoeren`, `auftrag-nachdenken` (nachdenken und begründen)
+- Sozialformen: `sozial-allein`, `sozial-partner`, `sozial-gruppe`, `sozial-sitzkreis`
+- Regeln: `regel-leise`, `regel-fluestern`, `regel-melden`, `regel-aufraeumen`
+- Rechtschreibstrategien: `strategie-schwingen`, `strategie-verlaengern`, `strategie-ableiten`, `strategie-zerlegen`, `strategie-merken`, `strategie-nachschlagen`, `strategie-mitsprechen`, `strategie-detektiv`
+- Fächer: `fach-deutsch`, `fach-mathe`, `fach-sachunterricht`, `fach-englisch`, `fach-sport`, `fach-musik`, `fach-kunst`, `fach-religion`
+- Tagesplan: `tag-fruehstueck`, `tag-pause`, `tag-mittagessen`, `tag-morgenkreis`, `tag-klassenrat`, `tag-buecherei`, `tag-ausflug`, `tag-schulschluss`
 
 ## Prüfliste je Tafelbild
 

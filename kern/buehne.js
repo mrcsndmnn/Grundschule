@@ -115,10 +115,10 @@
   T.hilfen = () => !T.S.classList.contains("hilfen-aus");
 
   // ---------------- Arbeitsauftrag mit Symbol (G10) ----------------
-  // Symbole: kern/symbole.svg (auftrag-lesen, auftrag-schreiben, auftrag-rechnen, auftrag-legen, auftrag-zeichnen,
-  // auftrag-sprechen, auftrag-zuhoeren, auftrag-nachdenken, sozial-partner, sozial-gruppe)
-  T.symbol = (id, groesse = 56) =>
-    `<svg class="symbol" width="${groesse}" height="${groesse}" viewBox="0 0 48 48" aria-hidden="true"><use href="${T.WURZEL}kern/symbole.svg#${id}"/></svg>`;
+  // Symbole: kern/symbole/<id>.webp aus Bilderbogen 2 (auftrag-*, sozial-*, regel-*, strategie-*, fach-*, tag-*),
+  // Liste in GESTALTUNG.md. Das Bild ist Schmuck; der Auftrag steht als Text daneben.
+  T.symbol = (id, groesse = 72) =>
+    `<img class="symbol" src="${T.WURZEL}kern/symbole/${id}.webp" width="${groesse}" height="${groesse}" alt="" draggable="false">`;
   T.auftrag = (text, symbol) => {
     let a = T.S.querySelector(":scope > .auftrag-zeile");
     if (!a) { a = T.el("div", "auftrag-zeile"); a.setAttribute("aria-live", "polite"); T.S.appendChild(a); }

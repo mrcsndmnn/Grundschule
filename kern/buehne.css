@@ -54,7 +54,7 @@ body{margin:0;background:var(--room);color:var(--ink);font-family:var(--font);ov
 .ruhig,.ruhig #stage{background:#fff}
 .auftrag-zeile{position:absolute;left:80px;right:120px;top:30px;display:flex;align-items:center;gap:18px;
   font-size:34px;font-weight:700;line-height:1.25;color:var(--ink)}
-.auftrag-zeile .symbol{flex:none;color:var(--ink)}
+.auftrag-zeile .symbol{flex:none;object-fit:contain;user-select:none}
 .kinderknoepfe{position:absolute;right:40px;bottom:36px;display:flex;gap:18px;z-index:20}
 .knopf.kind{min-height:72px;font-size:30px;padding:0 34px;border-width:3px}
 .rueck{position:absolute;left:100px;right:100px;text-align:center;font-size:34px;line-height:1.3;min-height:46px;color:var(--ink)}

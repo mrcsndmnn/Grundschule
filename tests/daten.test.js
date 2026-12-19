@@ -99,3 +99,23 @@ test("Kern-Code liegt nur in kern/ (keine Kopien in Themenordnern)", () => {
   const kopien = dateien().filter(p => !p.startsWith(path.join(WURZEL, "kern")) && kern.includes(path.basename(p)));
   assert.deepEqual(kopien.map(p => path.relative(WURZEL, p)), []);
 });
+
+test("Symbole: jedes in T.auftrag oder T.symbol genutzte Symbol liegt in kern/symbole/", () => {
+  const html = [];
+  (function such(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (["node_modules", ".git", "lib", "tests"].includes(e.name)) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) such(p); else if (/\.(html|js)$/.test(e.name)) html.push(p);
+    }
+  })(WURZEL);
+  let n = 0;
+  for (const p of html) {
+    const text = fs.readFileSync(p, "utf8");
+    for (const m of text.matchAll(/T\.(?:auftrag\([^)]*?,\s*|symbol\()"([a-z0-9-]+)"/g)) {
+      n++;
+      assert.ok(fs.existsSync(path.join(WURZEL, "kern/symbole", m[1] + ".webp")), `Symbol fehlt: ${m[1]} (${path.relative(WURZEL, p)})`);
+    }
+  }
+  assert.ok(n > 0, "keine Symbol-Verwendung gefunden");
+});
