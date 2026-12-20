@@ -24,6 +24,8 @@ Auf einem Webhosting-Paket gibt es keinen Zugriff auf nginx-, Apache- oder syste
 4. Im Browser `https://grundschule.deine-domain.de/spiel-dienst/status` öffnen. Dort muss `{"ok":true,…}` stehen.
 5. An der Tafel `https://grundschule.deine-domain.de/spiel/team-rennen/` öffnen und „Spiel eröffnen“ tippen.
 
+**Assistent „Node.js-App bereitstellen“** (neuere Plesk-Versionen, Quelle z. B. das Git-Repo): Er liest die Startdatei aus `package.json` (`"main"` und `"start"` zeigen auf `spiel/dienst/server.js`). Framework „Vanilla Node.js“ und „Keine Abhängigkeiten“ sind richtig. Den Dokumentstamm wie oben auf den Ordner mit `index.html` setzen.
+
 Nach einem Update des Repos mit Änderungen in `spiel/dienst/` oder `kern/mathe/` in Plesk unter Node.js auf **App neu starten** tippen. Laufende Spiele werden dabei beendet.
 
 Hinweise zum Webhosting:
