@@ -12,7 +12,7 @@
    Start:  node spiel/dienst/server.js            (Einstellungen: LIESMICH.md)
            oder als Node.js-App in Plesk (Startdatei spiel/dienst/server.js)
    Umgebung: PORT (8790), HOST (127.0.0.1), PFAD (/spiel-dienst), HERKUNFT (*),
-             STATISCH (Ordner, der zusätzlich als Webseite ausgeliefert wird)
+             STATISCH (Ordner mit den Seiten; Standard: das Repo selbst, "aus" = nur der Dienst)
 
    Schnittstelle (alles unter PFAD, Antworten als JSON):
      GET  /status                         → { ok, version }
@@ -186,7 +186,7 @@ function fehler(status, text) { const e = new Error(text); e.status = status; re
 
 // ---------------- HTTP ----------------
 const TYPEN = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
+  ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".ico": "image/x-icon", ".pdf": "application/pdf", ".mp3": "audio/mpeg", ".woff": "font/woff", ".md": "text/plain; charset=utf-8",
   ".woff2": "font/woff2", ".ttf": "font/ttf", ".webmanifest": "application/manifest+json", ".txt": "text/plain; charset=utf-8" };
 
 function liesJson(req) {
@@ -294,14 +294,28 @@ function erstelle({ pfad = "/spiel-dienst", herkunft = "*", statisch = null } = 
     throw fehler(404, "unbekannt");
   }
 
+  // Seiten des Repos ausliefern (Webhosting mit Plesk: die Node.js-App bekommt dort alle Aufrufe der Domain).
+  // Gesperrt: versteckte Ordner und Dateien (.git, .env …), node_modules, tests, werkzeuge-dev.
+  const GESPERRT = new Set(["node_modules", "tests", "werkzeuge-dev"]);
   function datei(req, rsp, p) {
     if (!statisch) { rsp.writeHead(404); return rsp.end("nicht gefunden"); }
-    let d;
-    try { d = path.join(statisch, decodeURIComponent(p)); } catch (e) { rsp.writeHead(400); return rsp.end(); }
-    if (!d.startsWith(statisch)) { rsp.writeHead(403); return rsp.end(); }
-    if (fs.existsSync(d) && fs.statSync(d).isDirectory()) d = path.join(d, "index.html");
-    if (!fs.existsSync(d) || path.basename(d).startsWith(".")) { rsp.writeHead(404); return rsp.end("nicht gefunden"); }
-    rsp.writeHead(200, { "content-type": TYPEN[path.extname(d)] || "application/octet-stream", "x-content-type-options": "nosniff" });
+    if (req.method !== "GET" && req.method !== "HEAD") { rsp.writeHead(405); return rsp.end(); }
+    let rel;
+    try { rel = decodeURIComponent(p); } catch (e) { rsp.writeHead(400); return rsp.end(); }
+    const teile = rel.split("/").filter(Boolean);
+    if (teile.some(t => t.startsWith(".") || t.includes("\\")) || GESPERRT.has(teile[0])) { rsp.writeHead(404); return rsp.end("nicht gefunden"); }
+    let d = path.join(statisch, ...teile);
+    if (d !== statisch && !d.startsWith(statisch + path.sep)) { rsp.writeHead(403); return rsp.end(); }
+    let st = fs.existsSync(d) && fs.statSync(d);
+    if (st && st.isDirectory()) {
+      if (!p.endsWith("/")) { rsp.writeHead(301, { location: p + "/" + (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "") }); return rsp.end(); }
+      d = path.join(d, "index.html"); st = fs.existsSync(d) && fs.statSync(d);
+    }
+    if (!st || !st.isFile()) { rsp.writeHead(404, { "content-type": TYPEN[".txt"] }); return rsp.end("nicht gefunden"); }
+    const typ = TYPEN[path.extname(d)] || "application/octet-stream";
+    rsp.writeHead(200, { "content-type": typ, "content-length": st.size, "x-content-type-options": "nosniff",
+      "cache-control": /\.(png|webp|ttf|woff2|jpg)$/.test(d) ? "public, max-age=86400" : "no-cache" });
+    if (req.method === "HEAD") return rsp.end();
     fs.createReadStream(d).pipe(rsp);
   }
 
@@ -337,6 +351,6 @@ module.exports = { starte, erstelle, raeume, Quiz, MOTIVE };
 const unterPassenger = typeof PhusionPassenger !== "undefined" || !!process.env.PASSENGER_APP_ENV;
 if (require.main === module || unterPassenger) {
   const e = process.env;
-  starte({ port: +e.PORT || 8790, host: e.HOST || "127.0.0.1", pfad: e.PFAD || "/spiel-dienst", herkunft: e.HERKUNFT || "*", statisch: e.STATISCH || null })
-    .then(({ port }) => console.log(`Spiel-Dienst läuft auf Port ${port}, Pfad ${e.PFAD || "/spiel-dienst"}${e.STATISCH ? ", Seiten aus " + e.STATISCH : ""}.`));
+  starte({ port: +e.PORT || 8790, host: e.HOST || "127.0.0.1", pfad: e.PFAD || "/spiel-dienst", herkunft: e.HERKUNFT || "*", statisch: e.STATISCH === "aus" ? null : e.STATISCH || WURZEL })
+    .then(({ port }) => console.log(`Spiel-Dienst läuft auf Port ${port}, Pfad ${e.PFAD || "/spiel-dienst"}${e.STATISCH === "aus" ? "" : ", liefert auch die Seiten aus"}.`));
 }

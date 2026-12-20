@@ -6,7 +6,7 @@ Das Team-Rennen braucht einen kleinen Dienst, über den sich Tafel und iPads aus
 
 ## A. Webhosting mit Plesk (z. B. Netcup Webhosting)
 
-Auf einem Webhosting-Paket gibt es keinen Zugriff auf nginx-, Apache- oder systemd-Einstellungen. Dafür bietet Plesk eine Node.js-Funktion (Phusion Passenger). Der Dienst läuft dann **auf derselben Domain** wie die Seiten, z. B. `grundschule.deine-domain.de`. Vorhandene Dateien (alle Tafelbilder) liefert der Webserver weiter selbst aus. Nur Anfragen an `/spiel-dienst/…` gehen an den Dienst. `einstellungen/spiel.json` bleibt unverändert (`"dienst": "/spiel-dienst"`).
+Auf einem Webhosting-Paket gibt es keinen Zugriff auf nginx-, Apache- oder systemd-Einstellungen. Dafür bietet Plesk eine Node.js-Funktion (Phusion Passenger). Der Dienst läuft dann **auf derselben Domain** wie die Seiten, z. B. `grundschule.deine-domain.de`. In Plesk bekommt die Node.js-App meist alle Aufrufe der Domain. Deshalb liefert der Dienst die Seiten des Repos (alle Tafelbilder) selbst mit aus, versteckte Dateien wie `.git` und die Ordner `tests`, `node_modules` und `werkzeuge-dev` ausgenommen. `einstellungen/spiel.json` bleibt unverändert (`"dienst": "/spiel-dienst"`).
 
 1. In Plesk **Websites & Domains** öffnen und bei der Domain auf **Node.js** gehen.
 2. Die Felder so ausfüllen:
@@ -50,10 +50,10 @@ node spiel/dienst/server.js
 
 Der Dienst läuft dann auf `127.0.0.1:8790` und antwortet unter `http://127.0.0.1:8790/spiel-dienst/status` mit `{"ok":true,…}`.
 
-Für einen schnellen Test ohne Webserver liefert der Dienst die Seiten auch selbst aus:
+Der Dienst liefert die Seiten auch selbst aus. Für einen schnellen Test ohne Webserver:
 
 ```
-STATISCH=. HOST=0.0.0.0 node spiel/dienst/server.js
+HOST=0.0.0.0 node spiel/dienst/server.js
 ```
 
 Dann ist die Tafel unter `http://<server>:8790/spiel/team-rennen/` erreichbar. Für den Unterricht bitte über HTTPS und den Webserver gehen (Schritt 2).
@@ -66,7 +66,7 @@ Dann ist die Tafel unter `http://<server>:8790/spiel/team-rennen/` erreichbar. F
 | `HOST` | `127.0.0.1` | nur lokal erreichbar (hinter dem Webserver) |
 | `PFAD` | `/spiel-dienst` | Pfad, unter dem der Dienst antwortet |
 | `HERKUNFT` | `*` | erlaubte Herkunft (CORS), nur nötig, wenn Seiten und Dienst auf verschiedenen Domains liegen |
-| `STATISCH` | – | Ordner, der zusätzlich als Webseite ausgeliefert wird (nur zum Testen) |
+| `STATISCH` | das Repo | Ordner mit den Seiten, die der Dienst mit ausliefert; `aus` = nur der Dienst (wenn nginx/Apache die Seiten ausliefern) |
 
 Die Seiten finden den Dienst über `einstellungen/spiel.json` (`"dienst": "/spiel-dienst"`). Liegt der Dienst auf einer anderen Domain, dort die volle Adresse eintragen, z. B. `"https://spiel.meine-schule.de/spiel-dienst"`.
 
@@ -119,6 +119,7 @@ After=network.target
 WorkingDirectory=/var/www/grundschule
 ExecStart=/usr/bin/node spiel/dienst/server.js
 Environment=PORT=8790
+Environment=STATISCH=aus
 User=www-data
 Restart=on-failure
 NoNewPrivileges=true

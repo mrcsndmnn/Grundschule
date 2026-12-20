@@ -191,3 +191,15 @@ test("Dienst: Stand abfragen (Ersatz für die Live-Verbindung)", async () => {
   assert.equal((await post(`/raum/${C}/zustand`, { token: "falsch" })).status, 403);
   await post(`/raum/${C}/lehrkraft`, { token: raum.token, aktion: "beenden" });
 });
+
+test("Dienst liefert die Seiten mit aus, aber keine versteckten Dateien oder Tests", async () => {
+  const hole = async p => (await fetch(basis + p, { redirect: "manual" })).status;
+  assert.equal(await hole("/"), 200);
+  assert.equal(await hole("/spiel/team-rennen/"), 200);
+  assert.equal(await hole("/spiel/team-rennen"), 301);
+  assert.equal(await hole("/kern/spiel/grafik.js"), 200);
+  assert.equal(await hole("/.git/config"), 404);
+  assert.equal(await hole("/kern/.versteckt"), 404);
+  assert.equal(await hole("/tests/helfer.js"), 404);
+  assert.equal(await hole("/%2e%2e/%2e%2e/etc/passwd"), 404);
+});
