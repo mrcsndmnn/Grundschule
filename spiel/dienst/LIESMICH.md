@@ -14,17 +14,19 @@ Auf einem Webhosting-Paket gibt es keinen Zugriff auf nginx-, Apache- oder syste
    | Feld | Wert |
    | --- | --- |
    | Node.js-Version | die höchste angebotene, mindestens 18 |
-   | Dokumentstamm | der Ordner, in dem `index.html` und `katalog.json` des Repos liegen |
-   | Anwendungsstamm | derselbe Ordner |
+   | Anwendungsstamm | der Ordner, in dem `index.html`, `package.json` und `katalog.json` des Repos liegen |
+   | Dokumentstamm | der Unterordner `public` darin (z. B. `/grundschule.deine-domain.de/public`) |
    | Anwendungsstartdatei | `spiel/dienst/server.js` |
    | Anwendungsmodus | `production` |
+
+   Der Dokumentstamm muss auf `/public` enden, sonst leitet Plesk (Phusion Passenger) die Aufrufe nicht an die App weiter und zeigt die eigene Seite „404 Page Not Found“. Im Ordner `public` liegt absichtlich nur `robots.txt`: Alle Seiten liefert der Dienst selbst aus.
 
    „NPM install“ ist nicht nötig, der Dienst braucht keine Pakete. Umgebungsvariablen müssen nicht gesetzt werden.
 3. **Node.js aktivieren** bzw. **App neu starten** tippen.
 4. Im Browser `https://grundschule.deine-domain.de/spiel-dienst/status` öffnen. Dort muss `{"ok":true,…}` stehen.
 5. An der Tafel `https://grundschule.deine-domain.de/spiel/team-rennen/` öffnen und „Spiel eröffnen“ tippen.
 
-**Assistent „Node.js-App bereitstellen“** (neuere Plesk-Versionen, Quelle z. B. das Git-Repo): Er liest die Startdatei aus `package.json` (`"main"` und `"start"` zeigen auf `spiel/dienst/server.js`). Framework „Vanilla Node.js“ und „Keine Abhängigkeiten“ sind richtig. Den Dokumentstamm wie oben auf den Ordner mit `index.html` setzen.
+**Assistent „Node.js-App bereitstellen“** (neuere Plesk-Versionen, Quelle z. B. das Git-Repo): Er liest die Startdatei aus `package.json` (`"main"` und `"start"` zeigen auf `spiel/dienst/server.js`). Framework „Vanilla Node.js“ und „Keine Abhängigkeiten“ sind richtig. Den Dokumentstamm wie oben auf den Unterordner `public` setzen.
 
 Nach einem Update des Repos mit Änderungen in `spiel/dienst/` oder `kern/mathe/` in Plesk unter Node.js auf **App neu starten** tippen. Laufende Spiele werden dabei beendet.
 
