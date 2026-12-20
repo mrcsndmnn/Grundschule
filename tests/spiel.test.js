@@ -131,14 +131,21 @@ test("Dienst: Live-Stand für Kinder enthält keine Namen anderer Kinder", async
 });
 
 // ---------------- Probelauf im Browser ----------------
-test("Probelauf: Tafel eröffnet, zwei iPads spielen bis zum Sieg", async () => {
+async function probelauf({ ohneLive = false } = {}) {
   const browser = await playwright().chromium.launch();
   const fehler = [];
-  const seite = async opt => { const p = await browser.newPage(opt); p.on("pageerror", e => fehler.push(e.message)); p.on("console", m => { if (m.type() === "error") fehler.push(m.text()); }); return p; };
+  const seite = async opt => {
+    const p = await browser.newPage(opt);
+    p.on("pageerror", e => fehler.push(e.message));
+    p.on("console", m => { if (m.type() === "error" && !(ohneLive && /live\?token|ERR_FAILED/.test(m.text()))) fehler.push(m.text()); });
+    if (ohneLive) await p.route("**/live?*", r => r.abort());   // wie ein Webhosting, das die Live-Verbindung nicht durchlässt
+    return p;
+  };
   try {
     const tafel = await seite({ viewport: { width: 1600, height: 900 } });
     await tafel.goto(basis + "/spiel/team-rennen/");
     await tafel.locator(".tr-los").click();
+    await tafel.locator(".tr-code b").waitFor({ timeout: 10000 });
     const code = (await tafel.locator(".tr-code b").textContent()).trim();
     const r = raeume.get(code); r.einst.ziel = 3;
     const ipads = [];
@@ -146,7 +153,7 @@ test("Probelauf: Tafel eröffnet, zwei iPads spielen bis zum Sieg", async () => 
       const p = await seite({ viewport: { width: 1024, height: 768 } });
       await p.goto(`${basis}/s/?r=${code}`);
       await p.locator("input").fill(n); await p.locator("button.knopf").click();
-      await p.locator("h1", { hasText: "Hallo " + n }).waitFor();
+      await p.locator("h1", { hasText: "Hallo " + n }).waitFor({ timeout: 10000 });
       ipads.push(p);
     }
     await tafel.locator(".tr-chip").nth(1).waitFor();
@@ -169,4 +176,18 @@ test("Probelauf: Tafel eröffnet, zwei iPads spielen bis zum Sieg", async () => 
     await ipads[1].locator("h1", { hasText: "gewinnt" }).waitFor();
     assert.deepEqual(fehler, []);
   } finally { await browser.close(); }
+}
+test("Probelauf: Tafel eröffnet, zwei iPads spielen bis zum Sieg", () => probelauf());
+test("Probelauf ohne Live-Verbindung: Tafel und iPads fragen den Stand regelmäßig ab", () => probelauf({ ohneLive: true }));
+
+test("Dienst: Stand abfragen (Ersatz für die Live-Verbindung)", async () => {
+  const { j: raum } = await post("/raum", { einst: { klasse: 2, arten: ["plusminus"] } });
+  const C = raum.code, k = (await post(`/raum/${C}/beitreten`, { name: "Paul" })).j.token;
+  const l = (await post(`/raum/${C}/zustand`, { token: raum.token })).j;
+  assert.equal(l.lehrkraft, true); assert.equal(l.spieler[0].name, "Paul"); assert.equal(l.spieler[0].verbunden, false);
+  const kz = (await post(`/raum/${C}/zustand`, { token: k })).j;
+  assert.equal(kz.ich.name, "Paul"); assert.equal(kz.spieler, undefined);
+  assert.equal((await post(`/raum/${C}/zustand`, { token: raum.token })).j.spieler[0].verbunden, true, "abfragendes Kind gilt als verbunden");
+  assert.equal((await post(`/raum/${C}/zustand`, { token: "falsch" })).status, 403);
+  await post(`/raum/${C}/lehrkraft`, { token: raum.token, aktion: "beenden" });
 });

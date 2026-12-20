@@ -5,7 +5,8 @@
 
    const V = await Verbindung.start();           → liest die Adresse
    V.post("/raum", { einst })                     → Antwort als Objekt (wirft bei Fehler: e.status, e.message)
-   V.live(code, token, onZustand, onStatus)       → { schliessen() }  onStatus("verbunden" | "getrennt" | "weg")
+   V.live(code, token, onZustand, onStatus, { abfrageMs }) → { schliessen() }  onStatus("verbunden" | "getrennt" | "weg")
+   (fällt auf regelmäßiges Abfragen zurück, wenn der Webserver die Live-Verbindung puffert)
    Der Spielerkennung (token) steht nur in sessionStorage, nie ein Name.
    ===================================================================== */
 (function () {
@@ -36,16 +37,27 @@
 
   // Live-Stand. EventSource verbindet sich selbst neu; ist es endgültig zu,
   // prüfen wir, ob Raum und Kennung noch gelten, und versuchen es sonst weiter.
-  V.live = (code, token, onZustand, onStatus = () => {}) => {
-    let es = null, zu = false, timer = null;
-    const verbinde = () => {
+  // Kommt nach dem Verbinden 5 Sekunden lang kein Stand an (manche Webhostings puffern
+  // Server-Sent Events), fragt die Seite den Stand stattdessen regelmäßig ab.
+  V.live = (code, token, onZustand, onStatus = () => {}, { abfrageMs = 1000 } = {}) => {
+    let es = null, zu = false, timer = null, wache = null, abfrage = null, angekommen = false, letzter = "";
+    const melde = z => { angekommen = true; const t = JSON.stringify(z); if (t === letzter) return; letzter = t; onZustand(z); };   // gleicher Stand: nichts neu zeichnen
+    const frageAb = async () => {
       if (zu) return;
+      try { melde(await V.post(`/raum/${code}/zustand`, { token })); onStatus("verbunden"); }
+      catch (x) { if (x.status === 403 || x.status === 404) { onStatus("weg"); return; } onStatus("getrennt"); }
+      abfrage = setTimeout(frageAb, abfrageMs);
+    };
+    const aufAbfrage = () => { if (es) es.close(); es = null; clearTimeout(timer); V.abfrage = true; if (!abfrage) frageAb(); };
+    const verbinde = () => {
+      if (zu || V.abfrage) return aufAbfrage();
       es = new EventSource(`${V.basis}/raum/${code}/live?token=${encodeURIComponent(token)}`);
+      clearTimeout(wache); wache = setTimeout(() => { if (!angekommen) aufAbfrage(); }, 5000);
       es.addEventListener("open", () => onStatus("verbunden"));
-      es.addEventListener("zustand", e => { let z; try { z = JSON.parse(e.data); } catch (x) { return; } onZustand(z); });
+      es.addEventListener("zustand", e => { let z; try { z = JSON.parse(e.data); } catch (x) { return; } melde(z); });
       es.addEventListener("error", () => {
         onStatus("getrennt");
-        if (es.readyState !== EventSource.CLOSED) return;
+        if (!es || es.readyState !== EventSource.CLOSED) return;
         clearTimeout(timer);
         timer = setTimeout(async () => {
           try { const p = await V.post(`/raum/${code}/pruefen`, { token }); if (!p.rolle) { onStatus("weg"); return; } }
@@ -55,7 +67,7 @@
       });
     };
     verbinde();
-    return { schliessen() { zu = true; clearTimeout(timer); if (es) es.close(); } };
+    return { schliessen() { zu = true; clearTimeout(timer); clearTimeout(wache); clearTimeout(abfrage); if (es) es.close(); } };
   };
 
   // Spielerkennung je Spielcode, nur für diesen Tab

@@ -53,7 +53,7 @@
     live = V.live(code, token, zustand => { z = zustand; zeige(); }, status => {
       document.body.classList.toggle("getrennt", status === "getrennt");
       if (status === "weg") ende("Das Spiel ist beendet.");
-    });
+    }, { abfrageMs: 1500 });
   }
   function ende(text) {
     if (live) live.schliessen(); live = null;

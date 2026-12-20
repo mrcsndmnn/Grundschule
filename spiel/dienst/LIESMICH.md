@@ -1,16 +1,45 @@
 # Spiel-Dienst für das Team-Rennen (W9)
 
-Das Team-Rennen braucht einen kleinen Dienst, über den sich Tafel und iPads austauschen. Er ist ein einzelnes Node.js-Programm (`server.js`) ohne Zusatzpakete. Alle anderen Seiten des Repos funktionieren ohne ihn.
+Das Team-Rennen braucht einen kleinen Dienst, über den sich Tafel und iPads austauschen. Er ist ein einzelnes Node.js-Programm (`server.js`) ohne Zusatzpakete. Alle anderen Seiten des Repos funktionieren ohne ihn. Für ein Webhosting-Paket mit Plesk gilt Teil A, für einen eigenen Server Teil B.
 
 **Datenschutz:** Namen der Kinder liegen nur im Arbeitsspeicher. Der Dienst schreibt nichts auf die Festplatte und keine Namen ins Protokoll. Ein Spiel wird gelöscht, wenn die Lehrkraft es schließt oder 2 Stunden nichts passiert. Ein Neustart des Dienstes löscht alles.
 
-## Voraussetzungen
+## A. Webhosting mit Plesk (z. B. Netcup Webhosting)
+
+Auf einem Webhosting-Paket gibt es keinen Zugriff auf nginx-, Apache- oder systemd-Einstellungen. Dafür bietet Plesk eine Node.js-Funktion (Phusion Passenger). Der Dienst läuft dann **auf derselben Domain** wie die Seiten, z. B. `grundschule.deine-domain.de`. Vorhandene Dateien (alle Tafelbilder) liefert der Webserver weiter selbst aus. Nur Anfragen an `/spiel-dienst/…` gehen an den Dienst. `einstellungen/spiel.json` bleibt unverändert (`"dienst": "/spiel-dienst"`).
+
+1. In Plesk **Websites & Domains** öffnen und bei der Domain auf **Node.js** gehen.
+2. Die Felder so ausfüllen:
+
+   | Feld | Wert |
+   | --- | --- |
+   | Node.js-Version | die höchste angebotene, mindestens 18 |
+   | Dokumentstamm | der Ordner, in dem `index.html` und `katalog.json` des Repos liegen |
+   | Anwendungsstamm | derselbe Ordner |
+   | Anwendungsstartdatei | `spiel/dienst/server.js` |
+   | Anwendungsmodus | `production` |
+
+   „NPM install“ ist nicht nötig, der Dienst braucht keine Pakete. Umgebungsvariablen müssen nicht gesetzt werden.
+3. **Node.js aktivieren** bzw. **App neu starten** tippen.
+4. Im Browser `https://grundschule.deine-domain.de/spiel-dienst/status` öffnen. Dort muss `{"ok":true,…}` stehen.
+5. An der Tafel `https://grundschule.deine-domain.de/spiel/team-rennen/` öffnen und „Spiel eröffnen“ tippen.
+
+Nach einem Update des Repos mit Änderungen in `spiel/dienst/` oder `kern/mathe/` in Plesk unter Node.js auf **App neu starten** tippen. Laufende Spiele werden dabei beendet.
+
+Hinweise zum Webhosting:
+
+- Plesk hält den Dienst an, wenn einige Minuten lang niemand ein Spiel offen hat, und startet ihn bei der nächsten Anfrage automatisch neu. Während eines Spiels passiert das nicht, weil Tafel und iPads ständig verbunden sind. Ein Spiel, das vor einer längeren Pause eröffnet wurde, ist danach weg. Dann einfach neu eröffnen.
+- Manche Webhostings halten die Live-Verbindung (Server-Sent Events) zurück. Kommt 5 Sekunden lang kein Stand an, fragen Tafel und iPads den Stand von selbst regelmäßig ab (Tafel jede Sekunde, iPads alle 1,5 Sekunden). Für das Spiel ändert sich dadurch nichts.
+
+## B. Eigener Server (mit Root-Zugang)
+
+### Voraussetzungen
 
 - Node.js ab Version 18 (empfohlen 22) auf dem Webserver: `node -v`
 - Das Repo liegt auf dem Server, z. B. in `/var/www/grundschule`
 - Die Seiten werden wie bisher von nginx oder Apache ausgeliefert. Der Webserver leitet nur den Pfad `/spiel-dienst/` an den Dienst weiter.
 
-## 1. Ausprobieren
+### 1. Ausprobieren
 
 ```
 cd /var/www/grundschule
@@ -27,7 +56,7 @@ STATISCH=. HOST=0.0.0.0 node spiel/dienst/server.js
 
 Dann ist die Tafel unter `http://<server>:8790/spiel/team-rennen/` erreichbar. Für den Unterricht bitte über HTTPS und den Webserver gehen (Schritt 2).
 
-### Einstellungen (Umgebungsvariablen)
+#### Einstellungen (Umgebungsvariablen)
 
 | Variable | Standard | Bedeutung |
 | --- | --- | --- |
@@ -39,11 +68,11 @@ Dann ist die Tafel unter `http://<server>:8790/spiel/team-rennen/` erreichbar. F
 
 Die Seiten finden den Dienst über `einstellungen/spiel.json` (`"dienst": "/spiel-dienst"`). Liegt der Dienst auf einer anderen Domain, dort die volle Adresse eintragen, z. B. `"https://spiel.meine-schule.de/spiel-dienst"`.
 
-## 2. Weiterleitung im Webserver
+### 2. Weiterleitung im Webserver
 
 Wichtig ist, dass der Webserver die Live-Verbindung (Server-Sent Events) nicht puffert und nicht nach kurzer Zeit trennt.
 
-### nginx
+#### nginx
 
 Im `server { … }`-Block der Seite (mit HTTPS):
 
@@ -61,7 +90,7 @@ location /spiel-dienst/ {
 
 Danach: `sudo nginx -t && sudo systemctl reload nginx`
 
-### Apache
+#### Apache
 
 Module einschalten: `sudo a2enmod proxy proxy_http`, dann im `<VirtualHost *:443>` der Seite:
 
@@ -75,7 +104,7 @@ Danach: `sudo apachectl configtest && sudo systemctl reload apache2`
 
 Laufen nginx und Apache hintereinander (nginx vorne, Apache dahinter), reicht der nginx-Block. Der Dienst muss dann nicht durch Apache.
 
-## 3. Dauerhaft betreiben (systemd)
+### 3. Dauerhaft betreiben (systemd)
 
 Datei `/etc/systemd/system/spiel-dienst.service`:
 
@@ -107,7 +136,7 @@ systemctl status spiel-dienst
 
 Nach einem `git pull` mit Änderungen am Dienst: `sudo systemctl restart spiel-dienst` (laufende Spiele werden dabei beendet).
 
-## 4. Prüfen
+### 4. Prüfen
 
 1. `https://<ihre-domain>/spiel-dienst/status` zeigt `{"ok":true,…}`.
 2. An der Tafel `spiel/team-rennen/` öffnen und „Spiel eröffnen“ tippen. Es erscheint ein QR-Code.

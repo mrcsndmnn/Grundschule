@@ -10,6 +10,7 @@
    nichts passiert. Ein Neustart des Dienstes löscht alles.
 
    Start:  node spiel/dienst/server.js            (Einstellungen: LIESMICH.md)
+           oder als Node.js-App in Plesk (Startdatei spiel/dienst/server.js)
    Umgebung: PORT (8790), HOST (127.0.0.1), PFAD (/spiel-dienst), HERKUNFT (*),
              STATISCH (Ordner, der zusätzlich als Webseite ausgeliefert wird)
 
@@ -22,6 +23,7 @@
      POST /raum/<code>/aufgabe   { token }→ { aufgabe }
      POST /raum/<code>/antwort   { token, id, wahl } → { richtig, loesung, sperreMs, aufgabe }
      POST /raum/<code>/verlassen { token }
+     POST /raum/<code>/zustand   { token } → Stand wie bei „live“ (Ersatz, falls die Live-Verbindung gepuffert wird)
      POST /raum/<code>/pruefen   { token } → { ok, rolle: "lehrkraft" | "kind" | null }   (nach Verbindungsabbruch)
    ===================================================================== */
 "use strict";
@@ -100,7 +102,7 @@ function sicht(r, abo) {
   if (abo.lehrer) {
     return Object.assign(basis, {
       lehrkraft: true, einst: r.einst, teamsGebildet: r.teamsGebildet,
-      spieler: [...r.spieler.values()].map(s => ({ id: s.id, name: s.name, team: s.team, verbunden: s.verbunden > 0 })),
+      spieler: [...r.spieler.values()].map(s => ({ id: s.id, name: s.name, team: s.team, verbunden: s.verbunden > 0 || Date.now() - (s.zuletztDa || 0) < 5000 })),
       fehler: r.einst.fehlerAn ? Object.values(r.fehler).sort((a, b) => b.n - a.n).slice(0, 12) : null,
     });
   }
@@ -210,7 +212,7 @@ function erstelle({ pfad = "/spiel-dienst", herkunft = "*", statisch = null } = 
       const d = await liesJson(req), r = neuerRaum(d.einst);
       return json(rsp, 200, { code: r.code, token: r.lehrerToken, einst: r.einst });
     }
-    const m = /^\/raum\/(\d{4})\/(live|pruefen|lehrkraft|beitreten|aufgabe|antwort|verlassen)$/.exec(teil);
+    const m = /^\/raum\/(\d{4})\/(live|zustand|pruefen|lehrkraft|beitreten|aufgabe|antwort|verlassen)$/.exec(teil);
     if (!m) throw fehler(404, "unbekannt");
     const r = raeume.get(m[1]);
     if (!r) throw fehler(404, "Spiel nicht gefunden");
@@ -231,6 +233,14 @@ function erstelle({ pfad = "/spiel-dienst", herkunft = "*", statisch = null } = 
     }
     if (req.method !== "POST") throw fehler(405, "nur POST");
     const d = await liesJson(req);
+    // Ersatz für die Live-Verbindung, falls ein Webhosting sie puffert: Stand einmal abfragen
+    if (was === "zustand") {
+      const lehrer = d.token === r.lehrerToken, s = r.spieler.get(d.token);
+      if (!lehrer && !s) throw fehler(403, "unbekannt");
+      if (s) s.zuletztDa = Date.now();
+      r.aktiv = Date.now();
+      return json(rsp, 200, sicht(r, { token: d.token, lehrer }));
+    }
     if (was === "pruefen") return json(rsp, 200, { ok: true, rolle: d.token === r.lehrerToken ? "lehrkraft" : r.spieler.has(d.token) ? "kind" : null });
 
     if (was === "lehrkraft") {
@@ -323,7 +333,9 @@ function starte({ port = 8790, host = "127.0.0.1", pfad, herkunft, statisch, spe
 
 module.exports = { starte, erstelle, raeume, Quiz, MOTIVE };
 
-if (require.main === module) {
+// Direkt gestartet (node server.js) oder als Node.js-App in Plesk/cPanel (Phusion Passenger lädt die Datei selbst)
+const unterPassenger = typeof PhusionPassenger !== "undefined" || !!process.env.PASSENGER_APP_ENV;
+if (require.main === module || unterPassenger) {
   const e = process.env;
   starte({ port: +e.PORT || 8790, host: e.HOST || "127.0.0.1", pfad: e.PFAD || "/spiel-dienst", herkunft: e.HERKUNFT || "*", statisch: e.STATISCH || null })
     .then(({ port }) => console.log(`Spiel-Dienst läuft auf Port ${port}, Pfad ${e.PFAD || "/spiel-dienst"}${e.STATISCH ? ", Seiten aus " + e.STATISCH : ""}.`));
