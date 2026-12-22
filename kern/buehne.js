@@ -18,6 +18,9 @@
    ===================================================================== */
 (function () {
   "use strict";
+  // Fach aus dem Pfad (für die Fachfarbe im Buntstift-Rahmen, kern/buntstift.css)
+  const fachPfad = location.pathname.match(/\/(mathe|deutsch|sachunterricht|englisch)\//);
+  if (fachPfad) document.documentElement.dataset.fach = fachPfad[1];
   const T = {};
   // Wurzel der Seite (Ordner über kern/), für Symbole und Links aus jeder Ordnertiefe
   T.WURZEL = (document.currentScript && document.currentScript.src || "").replace(/kern\/buehne\.js.*$/, "");

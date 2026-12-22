@@ -1,0 +1,93 @@
+/* =====================================================================
+   Buntstift-Look (Vorschau): Papier, gemalte Rahmen, Schraffur, Kritzeleien.
+   Nur Bilddateien aus kern/buntstift/ (einmal vorab erzeugt), keine Filter zur Laufzeit.
+   Gilt nur im hellen Modus und nicht im Profil „Fokus“ (html.fokus).
+   Rahmen: border-image mit Schnitt 60 aus 240 px, Ecke wird auf die border-image-width verkleinert.
+   ===================================================================== */
+
+/* ---------- Übersichtsseiten (kern/seiten.css) ---------- */
+@media not (prefers-color-scheme: dark){
+  html:not(.fokus) body:has(.wrap){background:#fbf6ea url("buntstift/papier.webp")}
+  html:not(.fokus) header{position:relative;padding-right:min(26vw,300px)}
+  html:not(.fokus) header h1{display:inline-block;padding-bottom:16px;
+    background:url("buntstift/welle-orange.webp") left bottom/min(100%,520px) 26px no-repeat}
+  html:not(.fokus) header::before{content:"";position:absolute;right:120px;top:-6px;width:130px;height:130px;
+    background:url("buntstift/sonne.webp") center/contain no-repeat}
+  html:not(.fokus) header::after{content:"";position:absolute;right:20px;top:84px;width:70px;height:70px;transform:rotate(12deg);
+    background:url("buntstift/stern.webp") center/contain no-repeat}
+  html:not(.fokus) .wrap>main h2{display:inline-block;padding-bottom:10px;
+    background:url("buntstift/welle-mathe.webp") left bottom/220px 16px no-repeat}
+
+  /* gemalter Rahmen */
+  html:not(.fokus) .suche,html:not(.fokus) .chip,html:not(.fokus) a.kachel,html:not(.fokus) .kachel .kl,
+  html:not(.fokus) .knopf-link,html:not(.fokus) .leer{border-style:solid;background-clip:padding-box}
+  html:not(.fokus) .suche{border-image:url("buntstift/rahmen-stift.webp") 60/16px stretch;background-color:#fff;border-radius:14px}
+  html:not(.fokus) .chip{border-image:url("buntstift/rahmen-grau.webp") 60/15px stretch;background-color:#fffdf8;border-radius:13px;font-size:17px}
+  html:not(.fokus) .chip:hover{border-image-source:url("buntstift/rahmen-stift.webp")}
+  html:not(.fokus) .chip[aria-pressed="true"]{border-image-source:url("buntstift/rahmen-stift.webp");color:var(--ink);
+    background:#fff1b8 url("buntstift/schraffur-gelb.webp") 0 0/48px 48px}
+  html:not(.fokus) .kachel .kl{border-image:url("buntstift/rahmen-grau.webp") 60/12px stretch;border-radius:10px;border-width:2px}
+  html:not(.fokus) .knopf-link{border-image:url("buntstift/rahmen-stift.webp") 60/16px stretch;border-radius:14px}
+  html:not(.fokus) .leer{border-image:url("buntstift/rahmen-grau.webp") 60/16px stretch}
+
+  /* Kacheln: Rahmen und schraffierter Streifen in der Fachfarbe, leicht schräg beim Zeigen */
+  html:not(.fokus) a.kachel{--rahmen:url("buntstift/rahmen-ueber.webp");--streifen:url("buntstift/streifen-ueber.webp");
+    border-width:4px;border-image:var(--rahmen) 60/22px stretch;border-radius:18px;padding-left:34px;
+    background:var(--streifen) 12px 50%/14px calc(100% - 44px) no-repeat,url("buntstift/papier-hell.webp") 0 0/256px}
+  html:not(.fokus) a.kachel.fach-mathe{--rahmen:url("buntstift/rahmen-mathe.webp");--streifen:url("buntstift/streifen-mathe.webp")}
+  html:not(.fokus) a.kachel.fach-deutsch{--rahmen:url("buntstift/rahmen-deutsch.webp");--streifen:url("buntstift/streifen-deutsch.webp")}
+  html:not(.fokus) a.kachel.fach-su{--rahmen:url("buntstift/rahmen-su.webp");--streifen:url("buntstift/streifen-su.webp")}
+  html:not(.fokus) a.kachel.fach-englisch{--rahmen:url("buntstift/rahmen-englisch.webp");--streifen:url("buntstift/streifen-englisch.webp")}
+  html:not(.fokus) a.kachel:hover{transform:translateY(-3px) rotate(-.6deg)}
+  html:not(.fokus) a.kachel:nth-child(even):hover{transform:translateY(-3px) rotate(.6deg)}
+  html:not(.fokus) .kachel .sym{border-radius:12px}
+
+  html:not(.fokus) footer{border-top:0;padding-top:28px;background:url("buntstift/welle-orange.webp") left top/300px 18px no-repeat}
+}
+
+/* ---------- Tafelbilder (kern/buehne.css, kern/menue.css) ---------- */
+@media not (prefers-color-scheme: dark){
+  html:not(.fokus):not([data-theme="dark"]) body:has(#stage){background:#e9e1cf url("buntstift/papier-raum.webp")}
+}
+html:not(.fokus):not([data-theme="dark"]) body:has(#stage){--room:#e9e1cf}
+html:not(.fokus) #stage{background:#fffdf6 url("buntstift/papier-hell.webp");box-shadow:0 8px 30px rgba(80,60,20,.18)}
+/* Rahmen um die Bühne in der Fachfarbe (data-fach setzt kern/buehne.js) */
+html:not(.fokus) #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:70;
+  border:8px solid transparent;border-image:var(--buehnenrahmen,url("buntstift/rahmen-stift.webp")) 60/60px stretch}
+html[data-fach="mathe"]{--buehnenrahmen:url("buntstift/rahmen-mathe.webp")}
+html[data-fach="deutsch"]{--buehnenrahmen:url("buntstift/rahmen-deutsch.webp")}
+html[data-fach="sachunterricht"]{--buehnenrahmen:url("buntstift/rahmen-su.webp")}
+html[data-fach="englisch"]{--buehnenrahmen:url("buntstift/rahmen-englisch.webp")}
+
+html:not(.fokus) #stage .knopf,html:not(.fokus) #stage .karte,html:not(.fokus) #stage .streifen,html:not(.fokus) #stage .sprechblase,
+html:not(.fokus) #stage .zf-taste,html:not(.fokus) #stage .ziffernfeld{border-style:solid;background-clip:padding-box}
+html:not(.fokus) #stage .knopf{border-image:url("buntstift/rahmen-stift.webp") 60/20px stretch;border-width:4px;background-color:#fffdf8}
+html:not(.fokus) #stage .knopf:hover{background-color:#fff6dc}
+html:not(.fokus) #stage .knopf.haupt{border-image-source:url("buntstift/rahmen-ok.webp");background:#2f7d4f;color:#fff}
+html:not(.fokus) #stage .knopf.haupt:hover{background:#286b43}
+html:not(.fokus) #stage .knopf[aria-pressed="true"]{border-image-source:url("buntstift/rahmen-ok.webp");
+  background:#e6f4ea url("buntstift/schraffur-ok.webp") 0 0/64px 64px}
+html:not(.fokus) #stage .knopf.kind{border-image-width:22px}
+html:not(.fokus) #stage .karte{border-image:url("buntstift/rahmen-stift.webp") 60/22px stretch;border-width:4px;background-color:#fff}
+html:not(.fokus) #stage .karte:hover{background-color:#fff6dc}
+html:not(.fokus) #stage .karte.gewaehlt{border-image-source:url("buntstift/rahmen-mathe.webp");background:#e4eef8 url("buntstift/schraffur-mathe.webp") 0 0/72px 72px}
+html:not(.fokus) #stage .karte.ok,html:not(.fokus) #stage .streifen.ok{border-image-source:url("buntstift/rahmen-ok.webp");background:#e6f4ea url("buntstift/schraffur-ok.webp") 0 0/72px 72px}
+html:not(.fokus) #stage .karte.noch,html:not(.fokus) #stage .streifen.noch{border-image-source:url("buntstift/rahmen-noch.webp");background:#fff3e0 url("buntstift/schraffur-noch.webp") 0 0/72px 72px}
+html:not(.fokus) #stage .streifen{border-image:url("buntstift/rahmen-stift.webp") 60/20px stretch;border-width:4px}
+html:not(.fokus) #stage .streifen.muster{border-image-source:url("buntstift/rahmen-grau.webp")}
+html:not(.fokus) #stage .sprechblase{border-image:url("buntstift/rahmen-stift.webp") 60/26px stretch;border-width:4px;background-color:#fff}
+html:not(.fokus) #stage .ziffernfeld{border-image:url("buntstift/rahmen-grau.webp") 60/24px stretch;border-width:4px;background:#fbf6ea url("buntstift/papier.webp")}
+html:not(.fokus) #stage .zf-taste{border-image:url("buntstift/rahmen-stift.webp") 60/20px stretch;border-width:4px}
+html:not(.fokus) #stage .zf-taste.zf-ok{background:#2e3330}
+html:not(.fokus) .lkm-zahnrad,html:not(.fokus) .lkm-haus{background:#fffdf8;border-color:#8b938e}
+/* Haus und Zahnrad etwas nach innen, damit der Bühnenrahmen frei bleibt */
+html:not(.fokus) .lkm-haus{left:24px;top:24px}
+html:not(.fokus) .lkm-zahnrad{right:30px;top:28px}
+@media (prefers-reduced-motion: reduce){html:not(.fokus) a.kachel:hover{transform:none}}
+
+/* Arbeitsauftrag: kleine Buntstift-Welle als Akzent unter der Zeile */
+html:not(.fokus) #stage .auftrag-zeile{padding-bottom:14px;background:url("buntstift/welle-orange.webp") 72px bottom/360px 20px no-repeat}
+
+/* Hintergrund nur innerhalb des gemalten Rahmens (die Kurzschreibweise „background“ setzt clip zurück) */
+html:not(.fokus) a.kachel,html:not(.fokus) .chip,html:not(.fokus) #stage .knopf,html:not(.fokus) #stage .karte,
+html:not(.fokus) #stage .streifen,html:not(.fokus) #stage .ziffernfeld{background-clip:padding-box}
