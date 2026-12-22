@@ -10,7 +10,7 @@ Diese Regeln gelten für alle neuen Tafelbilder und für jede Überarbeitung. Gr
 | G2 | Ein Lernfokus pro Bildschirm | eine Aufgabe, eine Darstellung | eine Aufgabe; bis zu zwei verknüpfte Darstellungen, wenn der Darstellungswechsel das Lernziel ist (z. B. Punktefeld und Malaufgabe). Verknüpfung durch gemeinsames Hervorheben. |
 | G3 | Blickpunkt in der Mitte, groß | Zahlen ≥ 96 px, Wörter ≥ 72 px | Zahlen ≥ 72 px, Wörter ≥ 56 px |
 | G4 | Farbe hat genau eine Bedeutung | Stellenwertfarben einheitlich und im Menü umstellbar; Wortartfarben ebenfalls einheitlich und umstellbar | gleich |
-| G5 | Ansprechend, aber nicht überladen | Einheitlich illustrierte Bilder im Kinderbuch-Stil (Figuren Mia, Ben, Emre, Lina; Bildkarten; Szenen) sind erwünscht, wenn sie zur Aufgabe gehören. Keine Muster, Papiereffekte oder Zierrahmen. | gleich; realistische Sachsituationen sind Inhalt (Modellieren) |
+| G5 | Ansprechend, aber nicht überladen | Einheitlich illustrierte Bilder im Kinderbuch-Stil (Figuren Mia, Ben, Emre, Lina; Bildkarten; Szenen) sind erwünscht, wenn sie zur Aufgabe gehören. Der gemeinsame **Buntstift-Look** aus `kern/buntstift.css` (Papiergrund, gemalte Rahmen, Schraffur in der Fachfarbe, Wellenlinie unter dem Auftrag, Kritzeleien nur auf Übersichtsseiten) ist der Rahmen aller Seiten. Er kommt nur aus dem Kern; Tafelbilder fügen keine eigene Deko, Muster oder Zierrahmen hinzu, und die Aufgabenfläche bleibt ruhig. Im Profil „Fokus“ (`html.fokus`) und im dunklen Modus ist der Look aus. | gleich; realistische Sachsituationen sind Inhalt (Modellieren) |
 | G6 | Hilfen erst auf Anfrage | Startzustand ohne Satzmuster, Beschriftungen und Farbhilfen | gleich |
 | G7 | Immer gleicher Aufbau | Auftrag oben, Aufgabe in der Mitte, Rückmeldung unter der Aufgabe, Kinderknöpfe unten rechts, Zahnrad oben rechts | gleich |
 | G8 | Schrittweise statt gleichzeitig | Was nacheinander gedacht wird, erscheint nacheinander | dazu Knopf „Alles zeigen“ im Menü für die Sicherung |
@@ -54,7 +54,7 @@ Grenzwerte je nach Klasse aus der Tabelle oben.
 - [ ] Ein Lernfokus; bei zwei Darstellungen (Kl. 3/4) sind sie sichtbar verknüpft?
 - [ ] Zahlen und Wörter der Aufgabe groß genug (G3)?
 - [ ] Jede Farbe nur einmal belegt?
-- [ ] Bilder gehören zur Aufgabe (keine Deko, keine Muster, keine Zierrahmen)?
+- [ ] Bilder gehören zur Aufgabe; Deko nur über den Buntstift-Look aus `kern/`, keine eigenen Muster oder Zierrahmen im Tafelbild?
 - [ ] Startet die Seite ohne eingeblendete Hilfen?
 - [ ] Auftrag, Aufgabe, Knöpfe und Rückmeldung an den Standardplätzen (G7)?
 - [ ] Genug freie Fläche (G9)?

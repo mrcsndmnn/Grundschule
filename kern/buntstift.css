@@ -1,5 +1,5 @@
 /* =====================================================================
-   Buntstift-Look (Vorschau): Papier, gemalte Rahmen, Schraffur, Kritzeleien.
+   Buntstift-Look (G5): Papier, gemalte Rahmen, Schraffur, Kritzeleien.
    Nur Bilddateien aus kern/buntstift/ (einmal vorab erzeugt), keine Filter zur Laufzeit.
    Gilt nur im hellen Modus und nicht im Profil „Fokus“ (html.fokus).
    Rahmen: border-image mit Schnitt 60 aus 240 px, Ecke wird auf die border-image-width verkleinert.
